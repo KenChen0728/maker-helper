@@ -1,0 +1,27 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.length === 22 && (!data.exists() || data.child('t').val() > now - 10800000)",
+        ".write": "$room.length === 22 && !newData.exists()",
+        "t": {
+          ".write": "$room.length === 22 && !data.exists()",
+          ".validate": "newData.val() === now"
+        },
+        "phone": {
+          ".write": "data.parent().child('t').val() > now - 10800000",
+          ".validate": "newData.val() === now"
+        },
+        "items": {
+          "$item": {
+            ".write": "data.parent().parent().child('t').val() > now - 10800000 && (!data.exists() || !newData.exists())",
+            ".validate": "newData.isString() && newData.val().length < 400000"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
