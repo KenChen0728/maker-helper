@@ -63,6 +63,8 @@ h1,h2,h3{font-weight:700;text-wrap:balance}
 
 /* ---------- 版頭 ---------- */
 .top{background:var(--panel);border-top:4px solid var(--accent);padding-top:env(safe-area-inset-top,0px)}
+/* 加到 iPhone／iPad 主畫面開啟時，系統會在狀態列下面蓋一層霧，多留 40px 讓霧落在空白的色帶上 */
+:root[data-app] .top{border-top:0;padding-top:calc(40px + env(safe-area-inset-top,0px))}
 .top-in{display:flex;align-items:center;gap:12px;max-width:1660px;margin:auto;padding:12px max(var(--gut),env(safe-area-inset-right,0px)) 12px max(var(--gut),env(safe-area-inset-left,0px))}
 .brand{display:flex;align-items:center;gap:7px;margin-right:auto;background:none;border:0;padding:0;min-height:44px;font-size:23px;letter-spacing:.04em}
 .brand img{width:42px;height:42px}
@@ -143,9 +145,9 @@ select{border:1px solid var(--line);background:var(--surface);border-radius:7px;
 .left,.right{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border-radius:10px;padding:clamp(14px,1.5vw,24px);gap:10px}
 .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;overflow:auto;overscroll-behavior:contain;padding:3px}
 .body>*{flex:none}
-.hero{flex:1;min-height:0;display:grid;place-items:center}
-.hero .art{width:100%;height:100%;display:grid;place-items:center;min-height:0}
-.hero .art img,.hero canvas{width:auto;height:auto;max-width:100%;max-height:min(100%,480px)}
+/* 圖用絕對定位塞進框裡：Safari 不認格線裡的百分比高度，圖會超出去蓋到下面的字 */
+.hero{flex:1;min-height:0;position:relative;overflow:hidden}
+.hero .art img,.hero canvas{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:480px;aspect-ratio:auto;object-fit:contain}
 .mine{font-size:17px}
 .links{display:flex;justify-content:center;gap:10px;flex:none}
 .say{margin:auto 0;display:grid;gap:8px;max-width:565px}
@@ -154,6 +156,7 @@ select{border:1px solid var(--line);background:var(--surface);border-radius:7px;
 .tiplist{margin-top:6px}
 .tiplist p{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .tiplist svg{flex:none;color:var(--accent)}
+.startlinks{display:flex;flex-wrap:wrap;gap:0 24px}
 .ends{display:flex;justify-content:space-between}
 .plain{display:grid;gap:14px;justify-items:start}
 .dock{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:none;padding-top:4px}
@@ -197,7 +200,7 @@ select{border:1px solid var(--line);background:var(--surface);border-radius:7px;
 .pens button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 /* 畫紙：不管裝置多高，都縮到放得下（用容器單位，--ar 是紙的寬高比） */
 .stage{flex:1;min-height:0;container-type:size;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;overflow:hidden}
-canvas.sheet{display:block;width:min(100cqw,calc(100cqh*var(--ar,1)));height:auto;background:#fff;touch-action:none;cursor:crosshair}
+canvas.sheet{display:block;width:100%;width:min(100cqw,calc(100cqh*var(--ar,1)));height:auto;background:#fff;touch-action:none;cursor:crosshair}
 .stage.select canvas.sheet{cursor:default}
 .stage.ro canvas.sheet{pointer-events:none;touch-action:auto}
 #ctxbar{flex:none;max-height:34%;overflow:auto}#ctxbar:empty,#sampleBar:empty,#symBar:empty,#howtoBar:empty,#nameBar:empty,#draftSlot:empty{display:none}
@@ -379,7 +382,7 @@ textarea#textIn{font-size:22px;min-height:84px;resize:vertical}
   .maker[data-view="result"] .left,.maker[data-view="dl"] .left{display:none}
   .maker[data-view="result"] .right,.maker[data-view="dl"] .right{border-radius:10px}
   .body{overflow:visible}
-  .hero{height:clamp(120px,21vh,255px)}
+  .hero{flex:none;height:clamp(120px,24vh,300px)}
   .stage{flex:none;height:clamp(230px,40vh,560px)}
   .maker[data-view="check"] .links,.mine{display:none}
   .say{margin:0;max-width:none}
@@ -408,13 +411,14 @@ textarea#textIn{font-size:22px;min-height:84px;resize:vertical}
   .acts{flex-wrap:wrap;padding-block:14px}.act{display:block;padding:10px;font-size:16px;min-height:96px}.act svg{display:block;width:24px;height:24px;margin-bottom:6px}.act small{font-size:13px}
   .minor{flex:0 0 100%;flex-direction:row}.minor .btn{flex:1}
   .heading h1{font-size:17px}.heading .back{font-size:15px}.steps button{font-size:15px}.steps svg{width:14px}
+  .hero{height:clamp(100px,22vh,200px)}.tiplist{margin:0}.tiplist p{padding:7px 0}
   .tool{font-size:13px}.fields{gap:10px}.pane,.box{padding:14px}
 }
 @media (max-width:735px) and (max-height:765px){
   .top-in{padding-block:3px;gap:2px 6px}.intro{padding-block:5px;gap:3px}.intro h1{font-size:20px}.flow .step svg{height:38px;margin:0}.filters{padding-block:3px}
   .card .art img,.card canvas{height:76px}.card{padding-bottom:6px}.card b{margin:1px 0;font-size:17px}.cards{row-gap:6px}.card .d{line-height:1.3}
   .acts{padding-block:5px;gap:4px}.act{min-height:72px;padding:6px}.act svg{display:none}.card .meta{margin-top:3px;padding-top:3px;font-size:12px}
-  .tiplist p{padding:7px 0}.stage{height:clamp(200px,36vh,300px)}
+  .tiplist p{padding:7px 0}.stage{height:clamp(200px,36vh,300px)}.hero{height:clamp(90px,16vh,120px)}
 }
 @media (max-width:365px){:root{--gut:9px}.brand{font-size:17px}.flow .step,.filters button{font-size:14px}.filters button{padding:0 3px}.card{padding:0 7px 10px}.card b{font-size:17px}.number select{max-width:84px}.dock .btn{padding:0 9px;font-size:15px}.dock .cta{font-size:17px}}
 /* 手機橫放：版頭收起來，工具排到畫紙左邊，看成品時整個寬度給成品和選項 */
@@ -451,7 +455,7 @@ textarea#textIn{font-size:22px;min-height:84px;resize:vertical}
 <noscript><p style="padding:24px">這個網站需要開啟 JavaScript。</p></noscript>
 <script>
 "use strict";
-const APP_VERSION = "2026.12.22.4";
+const APP_VERSION = "2026.12.22.5";
 /* ===== raster: rectangular mm grids, masks, distance transforms, tracing ===== */
 /* Grid G: nx×ny cells, ppm cells per mm, W×H mm, origin at centre, y grows downward. */
 const R = (() => {
@@ -3726,7 +3730,7 @@ const APP = {
   card: null, params: {}, out: "3d", view: "3d", step: 1, stage: "start", group: "", lastShot: null, sheetInfo: null, res: null, meshes: null, dl: null, dlReady: false, inClaude: !!(window.claude && window.claude.use)
 };
 const sysDark = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
-function applyRoot() { const r = document.documentElement; r.dataset.mode = APP.mode; r.dataset.theme = APP.theme || (sysDark && sysDark.matches ? "dark" : "light"); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = r.dataset.theme === "dark" ? "#2f363a" : "#f8f8f6"; }
+function applyRoot() { const r = document.documentElement; r.dataset.mode = APP.mode; if (navigator.standalone) r.dataset.app = "1"; r.dataset.theme = APP.theme || (sysDark && sysDark.matches ? "dark" : "light"); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = r.dataset.theme === "dark" ? "#2f363a" : "#f8f8f6"; }
 if (sysDark && sysDark.addEventListener) sysDark.addEventListener("change", () => { if (!APP.theme) { applyRoot(); render(); } });
 const untoast = () => { const o = document.querySelector(".toast"); if (o) o.remove(); };
 function toast(t) { untoast(); const e = h("div", { class: "toast", role: "status" }, t); document.body.append(e); setTimeout(() => e.remove(), 2600); }
@@ -3960,7 +3964,7 @@ function renderMaker() {
   if (!eng.noDraw) body.append(
     V("start", h("div", { class: "say" }, h("h2", null, c.id === "hollow" ? "把你的畫變成吊飾" : "把你的畫變成作品"), h("p", null, "畫好學習單，拍張照就能看成品。"), h("div", { id: "draftSlot" }),
       h("div", { class: "tiplist" }, tip("pen", c.id === "hollow" ? "用粗黑筆畫，線要接到圓框。" : "用粗黑筆畫，鉛筆太淡拍不清楚。"), tip("corners", "四個角的記號都要拍到。"), tip("sun", "在明亮的地方拍照。")),
-      canShoot(c) && touch() ? h("button", { class: "linkbtn", onclick: () => pick.click() }, "照片已經拍好了，從相簿選") : null)),
+      canShoot(c) ? h("div", { class: "startlinks" }, touch() ? h("button", { class: "linkbtn", onclick: () => pick.click() }, "從相簿選照片") : null, h("button", { class: "linkbtn", onclick: () => printSheet(c) }, "印空白學習單")) : null)),
     V("check", h("div", { class: "say" }, h("h2", null, "這張畫有拍清楚嗎？"), h("p", { id: "checkMsg" }), h("div", { id: "checkTh" }))),
     V("retry", h("div", { class: "say" }, h("h2", { class: "bad", id: "retryT" }), h("p", { id: "retryP" }), h("p", { class: "tips" }, "把手機拿高一點，手指不要擋住記號，也不要有影子。"))));
   body.append(V("edit result", h("div", { class: "res" },
@@ -3996,14 +4000,16 @@ function renderDock() {
   const d = document.getElementById("dock"); if (!d) return; d.innerHTML = ""; const c = APP.card, v = viewNow(), eng = engineOf(c), can = canShoot(c), teacher = APP.mode === "teacher";
   const b = (t, fn, cls, icon, after) => h("button", { class: "btn " + (cls || ""), onclick: fn }, icon && !after ? ic(icon, 24) : null, t, icon && after ? ic(icon, 20) : null), cta = (t, fn, icon, after) => b(t, fn, "primary cta", icon, after);
   const shotT = touch() ? "拍我的畫" : "選照片";
-  if (v === "start") d.append(...(can ? [b("在電腦上畫", () => setStage("edit")), cta(shotT, shoot, "photo")] : [cta("開始畫", () => setStage("edit"), "pen")]));
+  if (v === "start") d.append(...(can ? [b(touch() ? "在螢幕上畫" : "在電腦上畫", () => setStage("edit")), cta(shotT, shoot, "photo")] : [cta("開始畫", () => setStage("edit"), "pen")]));
   else if (v === "check") d.append(b(touch() ? "重拍" : "換照片", retake, "small-only"), b("修一修", () => setStage("edit"), "small-only"), cta("用這張", () => setStep(2), "arrow", true));
-  else if (v === "retry") d.append(APP.lastShot ? b("直接用這張", usePlain) : b("在電腦上畫", () => setStage("edit")), cta(touch() ? "再拍一次" : "再選一次", shoot, "photo"));
+  else if (v === "retry") d.append(APP.lastShot ? b("直接用這張", usePlain) : b(touch() ? "在螢幕上畫" : "在電腦上畫", () => setStage("edit")), cta(touch() ? "再拍一次" : "再選一次", shoot, "photo"));
   else if (v === "edit") d.append(b("上一步", () => setStage(Editor.S.photo ? "check" : "start")), cta("看成品", () => setStep(2), "arrow", true));
   else if (v === "none") d.append(cta("選項目", () => setStep(2), "arrow", true));
   else if (v === "result") d.append(...(eng.noDraw ? [] : [b("修一修", () => setStage("edit"), "small-only"), can ? b(touch() ? "重拍" : "換照片", retake, "small-only") : null]).filter(Boolean), cta("下一步", () => setStep(3), "arrow", true));
   else { const outs = teacher ? eng.outs : [APP.out]; d.append(b("上一步", () => setStep(2)), ...outs.map(o => { const x = cta(teacher ? (o === "3d" ? "下載 STL" : "下載 SVG") : "下載給老師", () => download(o), "dl"); x.dataset.out = o; return x; })); refreshDl(); }
 }
+/* 從作品頁直接去印這件作品的學習單（空白的自由畫） */
+function printSheet(c) { store.set("sheetOpts", Object.assign({}, store.get("sheetOpts", {}), { card: c.id, tpl: 0, ideas: c.traces ? "過年" : "" })); go("sheets"); }
 /* ---------- 拍照 ---------- */
 function onShot(e) {
   const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; toast("讀取照片中…"); const c = APP.card;

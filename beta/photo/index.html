@@ -69,6 +69,7 @@ p{margin:0}
 .main{max-width:1180px;margin:0 auto;padding:0 16px 48px}
 
 /* 版頭：和首頁同一套（霧藍） */
+:root[data-app] .top{border-top:0;padding-top:calc(40px + env(safe-area-inset-top,0px))!important}
 .top{background:var(--brand);color:var(--ink);border-top:4px solid var(--accent);position:relative;z-index:20}
 @media (min-width:760px){.top{position:sticky;top:0}}
 @media (max-height:500px){.top{position:relative}}  /* 手機橫放、放大很多倍時版頭不要黏住，空間留給內容 */
@@ -332,11 +333,12 @@ body[data-step="2"] .update-bar{display:none}
 <div id="app"><p style="padding:24px">載入中…</p></div>
 <noscript><p style="padding:24px">這個網頁需要開啟 JavaScript。</p></noscript>
 <script>
+if (navigator.standalone) document.documentElement.dataset.app = "1";
 "use strict";
 /* ===== 創客小幫手（照片）：拍照或選照片 → 裁成形狀 → 雷射雕刻的點陣（SVG）或 3D 列印的透光片（STL） =====
    照片只在這台電腦處理，不上傳、不存檔；記住的只有形狀、大小這些選項。 */
 (() => {
-  const VERSION = "2026.12.22.4";
+  const VERSION = "2026.12.22.5";
 
   /* ---------- 小工具 ---------- */
   function h(tag, attrs, ...kids) {
