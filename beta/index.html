@@ -63,8 +63,9 @@ h1,h2,h3{font-weight:700;text-wrap:balance}
 
 /* ---------- 版頭 ---------- */
 .top{background:var(--panel);border-top:4px solid var(--accent);padding-top:env(safe-area-inset-top,0px)}
-/* 加到 iPhone／iPad 主畫面開啟時，系統會在狀態列下面蓋一層霧，多留 40px 讓霧落在空白的色帶上 */
-:root[data-app] .top{border-top:0;padding-top:calc(40px + env(safe-area-inset-top,0px))}
+/* 加到 iPhone／iPad 主畫面開啟時，系統會在狀態列下面蓋一層霧，多留 36px 讓霧落在空白的色帶上；版頭自己的上邊距就不用再加 */
+:root[data-app] .top{border-top:0;padding-top:calc(36px + env(safe-area-inset-top,0px))}
+:root[data-app] .top-in{padding-top:0!important}
 .top-in{display:flex;align-items:center;gap:12px;max-width:1660px;margin:auto;padding:12px max(var(--gut),env(safe-area-inset-right,0px)) 12px max(var(--gut),env(safe-area-inset-left,0px))}
 .brand{display:flex;align-items:center;gap:7px;margin-right:auto;background:none;border:0;padding:0;min-height:44px;font-size:23px;letter-spacing:.04em}
 .brand img{width:42px;height:42px}
@@ -148,6 +149,7 @@ select{border:1px solid var(--line);background:var(--surface);border-radius:7px;
 /* 圖用絕對定位塞進框裡：Safari 不認格線裡的百分比高度，圖會超出去蓋到下面的字 */
 .hero{flex:1;min-height:0;position:relative;overflow:hidden}
 .hero .art img,.hero canvas{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:480px;aspect-ratio:auto;object-fit:contain}
+.retryfig svg{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:480px}
 .mine{font-size:17px}
 .links{display:flex;justify-content:center;gap:10px;flex:none}
 .say{margin:auto 0;display:grid;gap:8px;max-width:565px}
@@ -231,11 +233,16 @@ canvas.sheet{display:block;width:100%;width:min(100cqw,calc(100cqh*var(--ar,1)))
 .preview .hint{inset:auto auto 0 0;width:auto;height:auto;font-size:13px;color:var(--faint);pointer-events:none}
 .preview .pvreset{inset:auto 0 0 auto;width:44px;height:44px;display:grid;place-items:center;color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:0}
 .infos{display:grid;gap:4px;font-size:15px;color:var(--muted)}
-.infos .msg{background:none;padding:0;color:inherit}
+.infos .msg.info{background:none;padding:0;color:inherit}
 .infos:empty{display:none}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:14px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:14px;height:14px;border-radius:4px;display:inline-block;box-shadow:0 0 0 1px var(--line-2) inset}
+/* 手機、平板直放：往下捲看不到成品時，上面留一條縮小版 */
+.mini{display:none;position:fixed;left:0;right:0;top:0;z-index:14;align-items:center;justify-content:center;gap:16px;width:100%;border:0;border-bottom:1px solid var(--line);background:var(--panel);color:var(--ink);padding:calc(6px + env(safe-area-inset-top,0px)) var(--gut) 6px;font-size:15px;font-weight:600;text-align:left}
+:root[data-app] .mini{padding-top:calc(26px + env(safe-area-inset-top,0px))}
+.mini svg{width:84px;height:84px;flex:none}
+.mini small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
 .facts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;color:var(--muted);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
 .fact small{font-size:13px;font-weight:400;margin-right:4px}
 .fact b{font-weight:600}
@@ -267,12 +274,16 @@ details.grp>summary{display:flex;align-items:center;min-height:44px;cursor:point
 details.grp[open]{padding-bottom:12px}
 
 /* 交給老師 */
+:root[data-view="dl"] .top .number{display:none}
+#dlSample:empty{display:none}
+#dlSample .msg{align-items:center}#dlSample .msg span{flex:1}
 .receipt{display:flex;align-items:center;gap:22px}
 .receipt>div:first-child{flex:none;width:clamp(110px,34%,220px);height:clamp(90px,22vh,190px)}
 .receipt svg{width:100%;height:100%}
 .receipt h2{font-size:21px}
-.fields{display:flex;gap:18px;align-items:flex-end}
-.fields .field:last-child{flex:1}
+.fields{display:grid;grid-template-columns:minmax(116px,auto) minmax(0,1fr);gap:18px;align-items:start}
+.fields .field{line-height:1.5}
+.fields :is(input,select){height:50px;min-height:0;margin:0;font-size:17px;line-height:1.3}
 .seats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .seats button{min-height:48px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-weight:600}
 .seats button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -345,6 +356,11 @@ textarea#textIn{font-size:22px;min-height:84px;resize:vertical}
 .bpv{display:grid;place-items:center;min-height:120px;border-radius:7px;background:var(--surface-2)}
 .bpv svg{width:100%;max-width:200px;height:auto}
 .bname{width:100%;border-radius:6px}
+.ways{display:grid;gap:16px}
+.way{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:7px;padding:16px;min-width:0}
+.way h2{font-size:18px}
+.way>:last-child{margin-top:auto}.ways:has(.syncrow) .way>.btn{margin-top:0}
+@media (min-width:760px){.ways.two{grid-template-columns:repeat(2,minmax(0,1fr))}.batchpage .way{padding:20px}}
 .syncbox{display:grid;gap:10px}
 .syncrow{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .syncrow .qr{width:220px;max-width:100%;border-radius:7px;overflow:hidden;line-height:0}
@@ -389,18 +405,35 @@ textarea#textIn{font-size:22px;min-height:84px;resize:vertical}
   .dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--panel);border-top:1px solid var(--line);padding:9px max(var(--gut),env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(var(--gut),env(safe-area-inset-left,0px));gap:8px}
   .dock .btn{padding:0 12px}.dock .cta{font-size:18px;padding:0 6px;gap:6px}
   .btn.small-only{display:inline-flex}
+  .mini.on{display:flex}
   .maker[data-view="edit"] .res{display:none}
   .res{grid-template-columns:minmax(0,1fr)}
   .preview{height:clamp(180px,27vh,400px)}
   .tplimgs{grid-template-columns:repeat(3,minmax(0,1fr))}
   #ctxbar{max-height:none}
 }
+/* 平板直放：把整個高度用滿，內容放在中間 */
+@media (min-width:660px) and (max-width:939px) and (min-height:850px){
+  body.mk{padding-bottom:0}
+  .mk #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  .mk .maker{flex:1;display:flex;flex-direction:column;gap:0}
+  .mk .right{flex:1}
+  .hero{height:clamp(300px,40vh,560px)}.hero .art img,.hero canvas,.retryfig svg{max-height:none}
+  .say h2{font-size:30px}.say p{font-size:19px}.say{gap:12px}.say .linkbtn{font-size:18px}
+  .stage{height:clamp(300px,50vh,680px)}
+  .maker[data-view="dl"] .body{justify-content:center}
+  .maker[data-view="dl"] .receipt{flex-direction:column;text-align:center;gap:14px}
+  .maker[data-view="dl"] .receipt>div:first-child{width:min(100%,420px);height:clamp(220px,34vh,420px)}
+  .maker[data-view="dl"] #dlbox{gap:22px;width:100%;max-width:560px;margin-inline:auto}
+  .preview{height:clamp(300px,40vh,520px)}
+}
 @media (max-width:735px){
   :root{--gut:14px}
   .top-in{flex-wrap:wrap;gap:6px;padding-block:8px}
   .brand{font-size:19px;gap:4px;flex:1 0 45%}.brand img{width:31px;height:31px}
   .seg.mode{flex:1}.seg.mode button{flex:1;padding:0 4px;font-size:15px}
-  :root[data-mode="teacher"] .brand{flex-basis:100%}
+  :root[data-mode="teacher"] .brand,:root[data-view="dl"] .brand{flex-basis:100%}
+  .maker[data-view="check"] .stage{height:clamp(180px,29vh,400px)}
   .number{font-size:14px}
   .intro{flex-direction:column;align-items:stretch;padding-block:15px 12px}.intro h1{font-size:23px;margin-bottom:1px}.intro p{max-width:none}
   .flow{margin:3px auto 0;width:100%}.flow .step svg{height:55px}.flow .step{font-size:15px;white-space:nowrap}.flow>svg{width:13px}
@@ -418,7 +451,7 @@ textarea#textIn{font-size:22px;min-height:84px;resize:vertical}
   .top-in{padding-block:3px;gap:2px 6px}.intro{padding-block:5px;gap:3px}.intro h1{font-size:20px}.flow .step svg{height:38px;margin:0}.filters{padding-block:3px}
   .card .art img,.card canvas{height:76px}.card{padding-bottom:6px}.card b{margin:1px 0;font-size:17px}.cards{row-gap:6px}.card .d{line-height:1.3}
   .acts{padding-block:5px;gap:4px}.act{min-height:72px;padding:6px}.act svg{display:none}.card .meta{margin-top:3px;padding-top:3px;font-size:12px}
-  .tiplist p{padding:7px 0}.stage{height:clamp(200px,36vh,300px)}.hero{height:clamp(90px,16vh,120px)}
+  .tiplist p{padding:7px 0}.stage{height:clamp(200px,36vh,300px)}.hero{height:clamp(90px,16vh,120px)}.maker[data-view="check"] .stage{height:clamp(150px,25vh,180px)}
 }
 @media (max-width:365px){:root{--gut:9px}.brand{font-size:17px}.flow .step,.filters button{font-size:14px}.filters button{padding:0 3px}.card{padding:0 7px 10px}.card b{font-size:17px}.number select{max-width:84px}.dock .btn{padding:0 9px;font-size:15px}.dock .cta{font-size:17px}}
 /* 手機橫放：版頭收起來，工具排到畫紙左邊，看成品時整個寬度給成品和選項 */
@@ -455,7 +488,7 @@ textarea#textIn{font-size:22px;min-height:84px;resize:vertical}
 <noscript><p style="padding:24px">這個網站需要開啟 JavaScript。</p></noscript>
 <script>
 "use strict";
-const APP_VERSION = "2026.12.22.5";
+const APP_VERSION = "2026.12.22.6";
 /* ===== raster: rectangular mm grids, masks, distance transforms, tracing ===== */
 /* Grid G: nx×ny cells, ppm cells per mm, W×H mm, origin at centre, y grows downward. */
 const R = (() => {
@@ -1917,11 +1950,11 @@ const FCACHE = { m: new Map(), get(k) { return this.m.get(k); }, set(k, v) { if 
   ENG.hollow = {
     outs: ["3d"], alwaysGuide: true, ringGuide: true,
     params: [
-      seg("style", "做法", [["open", "鏤空"], ["back", "薄底＋凸起"]], "open"),
+      seg("style", "做法", [["open", "鏤空"], ["back", "薄底＋凸起"]], "open", { kid: false }),
       seg("frame", "外框", FRAME_OPTS(["circle", "flower", "scallop", "hexagon"]), "circle"),
       rng("size", "大小", 45, 90, 5, 60, "mm", { kid: true, presets: [[50, "小"], [60, "中"], [75, "大"]] }),
       chk("loop", "加掛環", true, { kid: true }),
-      chk("gold", "外框凸起、換另一個顏色（例如紅底金框）", false, { kid: true, when: p => p.style === "open" }),
+      chk("gold", "外框凸起換色", false, { kid: false, hint: "外框多印一層，換另一個顏色，例如紅底金框。", when: p => p.style === "open" }),
       chk("join", "沒碰到框的地方，自動加連接線", true, { when: p => p.style === "open" }),
       rng("rimW", "外框寬度", 2, 5, .5, 3, "mm", { group: "machine" }),
       rng("thk", "厚度", 1.6, 4, .2, 2.4, "mm", { group: "machine" }),
@@ -1952,7 +1985,7 @@ const FCACHE = { m: new Map(), get(k) { return this.m.get(k); }, set(k, v) { if 
       const solids = [{ loops: tr(G, body), z0: 0, z1: p.thk, tone: "base" }]; if (p.gold) solids.push({ loops: tr(G, ringT), z0: p.thk, z1: p.thk + .8, tone: "top" });
       return {
         warn, size: [A.w, A.h], stray, parts3d: [{ name: "鏤空吊飾", solids, stray, bridges }], pause: p.gold ? p.thk : 0,
-        info3d: [`厚 ${fmt(p.thk)} mm，平放列印，不用支撐。` + (p.gold ? `印到 ${fmt(p.thk)} mm 時暫停換線，外框就是另一個顏色。` : ""), "印好後穿紅繩或中國結，就能掛在門上、書包上。"]
+        info3d: [`厚 ${fmt(p.thk)} mm，平放列印，不用支撐。` + (p.gold ? `印到 ${fmt(p.thk)} mm 時暫停換線，外框就是另一個顏色。` : "")]
       };
     }
   };
@@ -3370,10 +3403,10 @@ const CARDS = (() => {
 
   add({ id: "hollow", work: true, eng: "hollow", m: "3d", name: "過年鏤空吊飾", kid: "在圓框裡畫過年的圖，印成中間鏤空的吊飾", course: "3D：過年體驗課（2 小時）",
     textField: { label: "加字", ph: "福、名字（可以不填）" }, sample: { draw: KID.draw("nyLantern") }, col: { base: "#b5695c", top: "#d9be94" }, tips: "線要粗，而且要碰到圓框，印出來才不會散掉。",
-    traces: [["nySheep", "小羊（2027 羊年）"], ["nyLantern", "燈籠"], ["nyFish", "年年有魚"], ["nyPlum", "梅花"], ["nyLion", "醒獅"], ["nyIngot", "元寶銅錢"]],
+    traces: [["nySheep", "小羊"], ["nyLantern", "燈籠"], ["nyFish", "年年有魚"], ["nyPlum", "梅花"], ["nyLion", "醒獅"], ["nyIngot", "元寶銅錢"]],
     sheetHow: { free: "用粗的黑筆在圓圈裡畫過年的圖。線要連在一起，而且要碰到灰色的圓框，印出來才不會散掉。", trace: "用粗的黑筆描淡淡的線，再加上自己的東西。每一筆都要碰到別的線或灰色的圓框。" },
     use: ["把毛邊修掉。", "從上面的小圓環穿紅繩或中國結。", "掛在門上、書包上，或送給家人！"],
-    teacher: { grades: "1–6 年級", materials: ["PLA 紅色或金色（每人約 3–5 g）", "粗黑筆（筆尖約 2 mm）", "紅繩、流蘇或中國結"], flow: ["0:00 看實物、認識 3D 列印機（15 分）", "0:15 畫學習單（25 分）", "0:40 老師「全班一起轉檔」、排盤送印（10 分）", "0:50 列印；等待時編紅繩、做小卡片", "1:45 剪線、穿繩、分享（15 分）"], notes: ["圖案沒碰到框時，網站會自動加連接線。", "窗花可以用「萬花筒」學習單：畫一格，變成一整圈。", "列印時間要先實測一盤，再決定當堂印完還是課後領取。"] } });
+    teacher: { grades: "1–6 年級", materials: ["PLA 紅色或金色（每人約 3–5 g）", "粗黑筆（筆尖約 2 mm）", "紅繩、流蘇或中國結"], flow: ["0:00 看實物、認識 3D 列印機（15 分）", "0:15 畫學習單（25 分）", "0:40 老師「全班一起轉檔」、排盤送印（10 分）", "0:50 列印；等待時編紅繩、做小卡片", "1:45 剪線、穿繩、分享（15 分）"], notes: ["2027 是羊年，課堂示範可以用「小羊」。", "圖案沒碰到框時，網站會自動加連接線。", "窗花可以用「萬花筒」學習單：畫一格，變成一整圈。", "列印時間要先實測一盤，再決定當堂印完還是課後領取。"] } });
 
   /* ---------------- 照片（在另一個頁面：photo/） ---------------- */
   add({ id: "photoL", work: true, m: "laser", name: "照片雷雕", kid: "拍一張照片，雕刻在木頭上做成吊飾或立牌", course: "備選", href: "photo/?out=laser", teacher: { grades: "3–6 年級（初階）" } });
@@ -3954,7 +3987,7 @@ function renderMaker() {
   /* 左：圖 */
   const left = h("section", { class: "left", "aria-label": "我的畫" });
   if (eng.noDraw) left.append(V("none result dl", h("div", { class: "plain" }, h("p", null, c.m === "3d" ? "在「選項目」選要印的測試片，下載後用切片軟體列印。印好照說明測試，再到「機器校正」填結果。" : "在「選項目」選要切的測試片，下載後用 Beam Studio 開啟。切好照說明測試，再到「機器校正」填結果。"), h("button", { class: "btn", onclick: () => go("cal") }, ic("gauge", 18), "填測試結果（機器校正）"))));
-  else left.append(V("start retry", h("div", { class: "hero" }, workArt(c))), V("check result dl", h("h2", { class: "mine" }, "我的畫")), V("edit", toolbar()), V("edit", h("div", { class: "subtools", id: "subtools" })),
+  else left.append(V("start", h("div", { class: "hero" }, workArt(c))), V("retry", h("div", { class: "hero retryfig", id: "retryFig" })), V("check result dl", h("h2", { class: "mine" }, "我的畫")), V("edit", toolbar()), V("edit", h("div", { class: "subtools", id: "subtools" })),
     V("check edit result dl", stageEl()), V("edit", h("div", { id: "ctxbar" })), V("edit", h("div", { id: "sampleBar" })),
     V("check result dl", h("div", { class: "links" }, h("button", { class: "btn", onclick: () => setStage("edit") }, "修一修"), canShoot(c) ? h("button", { class: "btn", onclick: retake }, touch() ? "重拍" : "換照片") : null)));
   /* 右：說明、成品、下載 */
@@ -3974,10 +4007,16 @@ function renderMaker() {
     V("edit", h("div", { class: "side" }, templates(c), h("div", { id: "nameBar" }), h("div", { id: "symBar" }), h("div", { id: "howtoBar" }), h("p", { class: "tips", id: "tips" }, c.tips || ""))),
     V("dl", h("div", { id: "dlbox", class: "col" })));
   if (teacher) body.append(notesPane(c));
-  const maker = h("main", { class: "maker" }, left, h("section", { class: "right" }, body, h("div", { class: "dock", id: "dock" })), pick, shot);
+  const maker = h("main", { class: "maker" }, left, h("section", { class: "right" }, body, h("div", { class: "dock", id: "dock" })), V("result", h("button", { class: "mini", id: "mini", "aria-label": "回到成品預覽", onclick: () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }) })), pick, shot);
   document.body.classList.add("mk"); r.append(topBar(), head, maker);
   if (!eng.noDraw) { mountEditor(); renderNameBar(); updateTools(); }
-  mountPreview(); renderOptions(); renderDl(); setView(true);
+  mountPreview(); renderOptions(); renderDl(); setView(true); watchMini();
+}
+/* 大的預覽捲出畫面才出現縮小版 */
+let miniIO = null;
+function watchMini() {
+  if (miniIO) miniIO.disconnect(); const p = document.getElementById("preview"), m = document.getElementById("mini"); if (!p || !window.IntersectionObserver) return;
+  miniIO = new IntersectionObserver(es => { const e = es[es.length - 1]; m.classList.toggle("on", viewNow() === "result" && !!e.boundingClientRect.height && e.intersectionRatio < .3 && e.boundingClientRect.top < 0); }, { rootMargin: "-90px 0px 0px 0px", threshold: [0, .15, .3, .45, .6] }); miniIO.observe(p);
 }
 function setStep(n) { APP.step = n; setView(); }
 function setStage(s) { APP.stage = s; APP.step = 1; setView(); if (s === "edit") updateSampleBar(); }
@@ -4022,15 +4061,24 @@ function onShot(e) {
     APP.lastShot = shrink(g, 1100); APP.shotErr = "mark"; setStage("retry");
   }, 1800);
 }
+/* 要重拍的示意圖：左邊有一個角在鏡頭外面，右邊四個角都有拍到 */
+function shotFig() {
+  const mk = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0h14v14H0z" fill="#22282b"/><path d="M3 3h8v8H3z" fill="#fbfaf6"/><path d="M5 5h4v4H5z" fill="#22282b"/></g>`, M = [[7, 21], [79, 21], [7, 107], [79, 107]];
+  const paper = `<path d="M0 0h100v136H0z" fill="#fbfaf6" stroke="#7d8b92" stroke-width="1.5"/><path d="M8 9h34M58 9h32" stroke="#b9c3c7" stroke-width="3"/><circle cx="50" cy="71" r="29" fill="none" stroke="#c9cfd1" stroke-width="6"/><path d="M50 45v14M38 71a12 12 0 0 0 24 0 12 12 0 0 0-24 0M50 83v14" fill="none" stroke="#22282b" stroke-width="4" stroke-linecap="round"/>${M.map(p => mk(...p)).join("")}`;
+  const ring = (x, y, no) => `<circle cx="${x + 7}" cy="${y + 7}" r="13" fill="none" stroke="var(--${no ? "bad" : "accent"})" stroke-width="3"${no ? ' stroke-dasharray="5 4"' : ""}/>`;
+  const cam = c => `<path d="M0 16V6a6 6 0 0 1 6-6h12M112 0h12a6 6 0 0 1 6 6v10M130 144v10a6 6 0 0 1-6 6h-12M18 160H6a6 6 0 0 1-6-6v-10" fill="none" stroke="var(--${c})" stroke-width="4" stroke-linecap="round"/>`;
+  const one = (x, id, tx, ty, ok) => `<g transform="translate(${x} 8)"><clipPath id="${id}"><path d="M0 0h130v160H0z"/></clipPath><path d="M0 0h130v160H0z" fill="var(--surface-2)"/><g clip-path="url(#${id})"><g transform="translate(${tx} ${ty})">${paper}${ok ? M.map(p => ring(...p)).join("") : ""}</g></g>${ok ? "" : `<g transform="translate(${tx} ${ty})">${ring(79, 107, 1)}${ring(79, 21, 1)}</g>`}${cam(ok ? "accent" : "bad")}<g transform="translate(65 180)"><circle r="11" fill="var(--${ok ? "accent" : "bad"})"/><path d="${ok ? "M-5 0l4 4 7-8" : "M-4-4l8 8M4-4l-8 8"}" fill="none" stroke="var(--panel)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+  return `<svg viewBox="0 0 340 204" role="img" aria-label="左邊：右側的記號跑到鏡頭外面，要重拍。右邊：四個角的記號都有拍到。">${one(8, "sfA", 46, 12, false)}${one(188, "sfB", 15, 12, true)}</svg>`;
+}
 function fillRetry() {
-  const open = APP.shotErr === "open"; document.getElementById("retryT").textContent = open ? "這張照片打不開" : "找不到學習單的記號";
+  const open = APP.shotErr === "open"; document.getElementById("retryFig").innerHTML = shotFig(); document.getElementById("retryT").textContent = open ? "這張照片打不開" : "找不到學習單的記號";
   document.getElementById("retryP").textContent = open ? "請換一張 JPG 或 PNG 照片。" : "請把整張紙拍進來，四個角的黑色記號都要看得到。畫在白紙上、沒有用學習單的話，按「直接用這張」。";
 }
 function usePlain() { const g = APP.lastShot; if (!g) return; Editor.clear(); Editor.addPhotoCanvas(g); Editor.select(-1); APP.isSample = false; APP.sheetInfo = null; setStage("check"); }
 function fillCheck() {
   const p = Editor.S.photo, s = APP.sheetInfo, box = document.getElementById("checkTh"), msg = document.getElementById("checkMsg"); box.innerHTML = "";
-  msg.textContent = s ? `已經幫你把照片拉正了${s.tpl === "mirror" ? "，也做成左右對稱" : s.tpl[0] === "k" ? "，也做成萬花筒" : ""}。看看線條有沒有拍完整。` : "沒有學習單的記號，所以用整張照片。看看線條清不清楚，位置和大小可以按「修一修」調整。";
-  if (p) box.append(h("label", { class: "opt" }, h("span", { class: "l" }, "線條深淺"), h("input", { type: "range", min: "40", max: "95", step: "1", value: String(Math.round(p.thresh * 100)), oninput: e => Editor.setPhoto({ thresh: +e.target.value / 100 }) }), h("small", { class: "ends" }, h("span", null, "髒髒的往左"), h("span", null, "線斷掉往右"))));
+  msg.textContent = s ? `照片已經拉正了${s.tpl === "mirror" ? "，也做成左右對稱" : s.tpl[0] === "k" ? "，也做成萬花筒" : ""}。看看線條完不完整。` : "沒有學習單的記號，所以用整張照片。看看線條清不清楚，位置和大小可以按「修一修」調整。";
+  if (p) box.append(h("label", { class: "opt" }, h("span", { class: "l" }, "調整線條"), h("input", { type: "range", min: "40", max: "95", step: "1", value: String(Math.round(p.thresh * 100)), oninput: e => Editor.setPhoto({ thresh: +e.target.value / 100 }) }), h("small", { class: "ends" }, h("span", null, "去掉髒點"), h("span", null, "補回線條"))));
 }
 /* ---------- 圖案模板 ---------- */
 function templates(c) {
@@ -4264,6 +4312,7 @@ function visibleParam(d) {
   if (d.out && d.out !== APP.out) return false;
   if (!teacher && (d.kid === false || (d.kid !== true && !d.presets && d.type !== "seg" && d.type !== "check") || d.group === "machine" || (d.group === "draw" && !d.kid))) return false;
   if (!teacher && d.type === "check" && !d.kid) return false;
+  if (!teacher && d.id === "scale" && engineOf(APP.card).ringGuide) return false; // 縮小會碰不到外框
   return true;
 }
 function renderOptions() {
@@ -4382,8 +4431,9 @@ function showResult() {
   if (APP.isSample) say("warn", "bang", "現在是範例圖，還沒換成你的畫。");
   for (const w of r.warn || []) say("warn", "bang", w);
   if (engineOf(APP.card) === ENG.hollow && !APP.isSample && !(r.warn || []).length) say("ok", "ok", "線都有接到外框。");
-  for (const t of (APP.out === "3d" ? r.info3d : r.infoLaser) || []) say("info", "", t);
+  if (teacher) for (const t of (APP.out === "3d" ? r.info3d : r.infoLaser) || []) say("info", "", t); // 列印、切割參數只給老師看，孩子看「做好之後」
   const th = document.getElementById("dlThumb"); if (th) th.innerHTML = flatView(r);
+  const mi = document.getElementById("mini"); if (mi) { mi.innerHTML = flatView(r); const est = APP.est; mi.append(h("span", null, r.size && r.size[0] > 1 ? `${PL.fmt(r.size[0])}×${PL.fmt(r.size[1])} mm` : "成品", est ? h("small", null, `約 ${est.minutes} 分（粗估）`) : null)); }
   refreshDl();
 }
 /* ---------- 怎麼用：組裝動畫＋步驟 ---------- */
@@ -4448,13 +4498,15 @@ function lithoSvg(L) {
 function renderDl() {
   const box = document.getElementById("dlbox"); if (!box) return; box.innerHTML = ""; const teacher = APP.mode === "teacher";
   const who = h("input", { id: "whoIn", maxlength: "12", placeholder: "可以不填", value: APP.who, autocomplete: "off", oninput: e => { APP.who = e.target.value.trim(); store.set("who", APP.who); } });
-  box.append(h("p", { class: "status", id: "dlStatus", role: "status" }), h("div", { class: "receipt" }, h("div", { id: "dlThumb" }), h("div", null, h("h2", null, teacher ? "下載檔案" : "交給老師"), h("p", null, APP.card.name))),
+  box.append(h("div", { id: "dlSample" }), h("p", { class: "status", id: "dlStatus", role: "status" }), h("div", { class: "receipt" }, h("div", { id: "dlThumb" }), h("div", null, h("h2", null, teacher ? "下載檔案" : "交給老師"), h("p", null, APP.card.name))),
     h("div", { class: "fields" }, seatSel("電腦號碼"), h("label", { class: "field" }, "名字", who)), h("p", { class: "tips", id: "dlNote" }));
   if (APP.res && !APP.res.empty) document.getElementById("dlThumb").innerHTML = flatView(APP.res);
   refreshDl();
 }
 function refreshDl() {
   const r = APP.res, note = document.getElementById("dlNote"); if (!note) return;
+  const sm = document.getElementById("dlSample"); sm.innerHTML = "";
+  if (APP.isSample) sm.append(h("div", { class: "msg warn" }, ic("bang", 20), h("span", null, "現在是範例圖，還沒換成你的畫。"), h("button", { class: "btn", onclick: () => setStage("start") }, "回去畫")));
   document.querySelectorAll("#dock button[data-out]").forEach(b => b.disabled = !r || !!r.empty || (b.dataset.out === "3d" ? !r.parts3d : !r.laser));
   if (r && r.empty) note.textContent = r.empty;
   else if (APP.inClaude && APP.dlReady && !APP.dl) note.textContent = "這個畫面不能下載檔案，請老師改用網站開啟。";
@@ -4464,9 +4516,9 @@ function stamp() { const d = new Date(), p = n => String(n).padStart(2, "0"); re
 async function download(out, ok) {
   const r = APP.res, st = document.getElementById("dlStatus"); if (!r || r.empty) return;
   const kid = APP.mode !== "teacher";
-  if (kid && !APP.seat) return seatSheet(() => download(out, ok));
   if (kid && APP.isSample && !ok) return sheet("還沒有畫自己的圖喔！", body => body.append(h("p", null, "現在下載的會是範例圖。要先畫自己的嗎？"),
-    h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { closeSheet(); setStep(1); } }, "回去畫"), h("button", { class: "btn", onclick: () => { closeSheet(); download(out, true); } }, "還是下載範例"))));
+    h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { closeSheet(); setStage("start"); } }, "回去畫"), h("button", { class: "btn", onclick: () => { closeSheet(); download(out, true); } }, "還是下載範例"))));
+  if (kid && !APP.seat) return seatSheet(() => download(out, ok));
   const nm = Editor.nameObj && Editor.nameObj(), who = APP.who || (nm && APP.card.textField && APP.card.textField.label === "名字" ? nm.text : "");
   const c = APP.card, base = `${c.name}_${APP.seat ? APP.seat + "號" : "未設號碼"}${who ? "_" + who : ""}_${stamp()}`.replace(/[\\/:*?"<>|\s]+/g, "");
   st.className = "status"; st.textContent = "準備檔案中…";
@@ -4652,7 +4704,7 @@ function hostPanel() {
   const T = { opening: "連線中…", fail: "連不上網路，請確認電腦有上網，再按一次。", retry: "連線中斷，重新連線中…", expired: "連線已過期，請重新開始。" };
   const draw = () => {
     if (!box.isConnected && box.dataset.shown) { if (HOST.ui === draw) HOST.ui = null; return; } box.innerHTML = "";
-    if (!HOST.r) { box.append(h("button", { class: "btn primary big", disabled: HOST.state === "opening", onclick: hostStart }, "用手機拍照傳過來"), h("p", { class: "status", role: "status" }, T[HOST.state] || "手機掃 QR code 就能連上，不用登入。拍一張，這裡就多一件。")); return; }
+    if (!HOST.r) { box.append(h("button", { class: "btn primary big", disabled: HOST.state === "opening", onclick: hostStart }, "顯示 QR code"), h("p", { class: "status", role: "status" }, T[HOST.state] || "")); return; }
     const qr = h("div", { class: "qr" }); qr.innerHTML = qrSvg(SYNC.link(HOST.r));
     box.append(h("div", { class: "syncrow" }, qr, h("div", { class: "col" }, h("b", null, "用手機的相機掃這個 QR code"),
       h("p", { class: "status" + (HOST.phone && HOST.state === "on" ? " ok" : ""), role: "status" }, T[HOST.state] || (HOST.phone ? "手機已連線，可以開始拍。" : "等手機掃描…")),
@@ -4714,7 +4766,7 @@ function renderBatch() {
   const r = root(); r.innerHTML = "";
   const list = h("div", { class: "batch" }), msg = h("p", { class: "status", role: "status" }), foot = h("div", { class: "col" });
   const input = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: async e => { const fs = [...e.target.files]; e.target.value = ""; await add(fs); } });
-  const pick = h("button", { class: "btn big" + (SYNC.on() ? "" : " primary"), onclick: () => { if (!BATCH.busy) input.click(); } }, ic("photo", 20), "選照片（可以一次選很多張）");
+  const pick = h("button", { class: "btn big" + (SYNC.on() ? "" : " primary"), onclick: () => { if (!BATCH.busy) input.click(); } }, ic("photo", 20), "選照片");
   const clean = t => String(t || "").replace(/[\\/:*?"<>|\s]+/g, "");
   async function add(fs) {
     if (!fs.length || BATCH.busy) return; BATCH.busy = true; pick.disabled = true; let i = 0;
@@ -4751,7 +4803,9 @@ function renderBatch() {
       const fn = `全班作品_${stamp()}.zip`, res = await saveFile(fn, OUT.zip(files)); if (res === "saved") BATCH.saved = true; msg.textContent = res === "saved" ? "已下載：" + fn : res === "declined" ? "已取消下載。" : "這個畫面不能下載，請改用 Chrome 或 Safari 開啟。";
     } catch (e) { msg.textContent = "打包時出了問題：" + e.message; }
   }
-  r.append(pageBar("全班一起轉檔"), h("div", { class: "batchpage" }, h("section", { class: "pane" }, h("p", null, "一張照片拍一張學習單，四個黑色記號都要拍進去。" + (SYNC.on() ? "" : "照片只在這台裝置處理，不會上傳。")), hostPanel(), pick, input, msg, foot), list));
+  r.append(pageBar("全班一起轉檔"), h("div", { class: "batchpage" }, h("section", { class: "pane" }, h("p", null, "一張照片拍一張學習單，四個黑色記號都要拍進去。" + (SYNC.on() ? "" : "照片只在這台裝置處理，不會上傳。")), h("div", { class: "ways" + (SYNC.on() ? " two" : "") },
+    SYNC.on() ? h("section", { class: "way" }, h("h2", null, "手機拍照傳過來"), h("p", { class: "tips" }, "手機掃 QR code 就能連上，不用登入。拍一張，這裡就多一件。"), hostPanel()) : null,
+    h("section", { class: "way" }, h("h2", null, "從這台裝置選照片"), h("p", { class: "tips" }, "照片已經在這台裝置裡，可以一次選很多張。"), pick)), input, msg, foot), list));
   /* 手機傳來新作品時重畫清單；正在打名字就等打完，免得游標不見 */
   HOST.fill = () => { if (!list.isConnected) return; if (list.contains(document.activeElement) && document.activeElement.tagName === "INPUT") { document.activeElement.addEventListener("blur", () => setTimeout(fill, 150), { once: true }); return; } fill(); };
   fill();
