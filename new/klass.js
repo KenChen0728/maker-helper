@@ -1,7 +1,7 @@
 /* 教室：老師在自己的手機按「開教室」，才會有兩個號碼。別人的電腦不用登入，輸入號碼就進來。
    號碼用到活動最後一天的半夜十二點；好幾天的活動，每天開都是同一組。
    按「下課」，大螢幕馬上關；孩子的號碼留著，回家還能玩，要提早關就按「現在就關掉」。 */
-import { get, put, all, time } from "./store.js?v=2026.12.23.10";
+import { get, put, all, time } from "./store.js?v=2026.12.23.11";
 
 export const MANY = 36; // 一堂最多收幾片剪紙
 const four = no => { for (; ;) { const n = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); if (!no.includes(n) && !/(\d)\1\1/.test(n)) return n; } };
@@ -27,12 +27,12 @@ export const cuts = () => { const at = Object.keys(all("room")).filter(k => /^cu
 const pack = part => ({ l: part.loops.map(l => l.map(p => `${Math.round(p[0] * 1000)} ${Math.round(p[1] * 1000)}`).join(" ")), t: part.turn, h: part.hang, a: Math.round(part.area) });
 export const hang = (i, part) => put("room", cutId(i), pack(part));
 export const take = i => put("room", cutId(i), null);
-/* 要印的：每堂課一疊，只有老師看得到，下課了也留著，印完自己清。上課中掛在大螢幕上的也算 */
+/* 剪好的紙：每堂課一疊，只有老師看得到，下課了也留著，印完自己清。上課中掛在大螢幕上的也算 */
 let nth = 0; const slot = id => `cut-${id}-${Date.now().toString(36)}${String(nth++ % 1000).padStart(3, "0")}`;
 export const keep = (id, part) => put("teacher", slot(id), pack(part));
 export const tray = id => { const k = get("room", "now"), pre = `cut-${id}-`; return [...Object.keys(all("teacher")).filter(x => x.startsWith(pre)).sort().map(x => ["teacher", x]), ...(k && k.id === id ? Object.keys(all("room")).filter(x => /^cut\d+$/.test(x)).sort((a, b) => a.slice(3) - b.slice(3)).map(x => ["room", x]) : [])].filter(([c, x]) => get(c, x)).map(([c, x]) => ({ c, x, raw: get(c, x), part: read(get(c, x)) })); };
 export const toss = list => { for (const o of list) put(o.c, o.x, null); }, untoss = list => { for (const o of list) put(o.c, o.x, o.raw); };
-/* 換一間或下課：掛著的收進那堂課的「要印的」 */
+/* 換一間或下課：掛著的收進那堂課的「剪好的紙」 */
 const clear = () => { const k = get("room", "now"); for (const id of Object.keys(all("room"))) if (/^cut/.test(id)) { if (k && k.id) put("teacher", slot(k.id), get("room", id)); put("room", id, null); } };
 /* 這台裝置進的是哪一間：重新整理也還在，關掉分頁就沒有 */
 const PASS = "mh-pass";

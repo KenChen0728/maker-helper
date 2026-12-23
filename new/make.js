@@ -1,19 +1,19 @@
 /* 孩子那一頁：剪紙變立體。窗花（摺三次，8 層）和雪花（摺三等份，12 層）是同一套，只換紙和顏色。
    挑紙 → 摺 → 剪 → 打開 → 選掛環的位置 → 一層一層印 → 掛起來（窗花掛窗上，雪花掛樹上）。隨時可以換一張紙，也可以直接拍真的剪紙。 */
-import { Paper, SHEETS, INKS, FOLDS } from "./paper.js?v=2026.12.23.10";
-import { readPhoto } from "./photo.js?v=2026.12.23.10";
-import { Scan } from "./scan.js?v=2026.12.23.10";
+import { Paper, SHEETS, INKS, FOLDS } from "./paper.js?v=2026.12.23.11";
+import { readPhoto } from "./photo.js?v=2026.12.23.11";
+import { Scan } from "./scan.js?v=2026.12.23.11";
 /* 手機、平板用相機掃；有滑鼠的電腦多半沒有好的鏡頭，選照片 */
 export const snap = id => { const f = $("shot"); f.dataset.for = id; matchMedia("(hover:hover)").matches ? f.click() : Scan.open({ file: f, use: r => Make.use(r, id) }); };
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.10";
-import { toPart, estimate, LAYERS } from "./part.js?v=2026.12.23.10";
-import { Bed } from "./bed.js?v=2026.12.23.10";
-import { Ring } from "./ring.js?v=2026.12.23.10";
-import { opened } from "./plates.js?v=2026.12.23.10";
-import { themes } from "./courses.js?v=2026.12.23.10";
-import * as K from "./klass.js?v=2026.12.23.10";
-import { Tree } from "./tree.js?v=2026.12.23.10";
-import { save, signed } from "./teacher.js?v=2026.12.23.10";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.11";
+import { toPart, estimate, LAYERS } from "./part.js?v=2026.12.23.11";
+import { Bed } from "./bed.js?v=2026.12.23.11";
+import { Ring } from "./ring.js?v=2026.12.23.11";
+import { opened } from "./plates.js?v=2026.12.23.11";
+import { themes } from "./courses.js?v=2026.12.23.11";
+import * as K from "./klass.js?v=2026.12.23.11";
+import { Tree } from "./tree.js?v=2026.12.23.11";
+import { save, signed } from "./teacher.js?v=2026.12.23.11";
 
 const $ = id => document.getElementById(id);
 export const wide = matchMedia("(min-width:600px) and (min-height:480px)"); const still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
@@ -25,7 +25,7 @@ const KIT = {
 /* 三維的窗子：整個網站共用一個。雪花的樹也是 */
 let room = null, loading = null, tree = null;
 const getTree = (svg, n) => { tree = tree || new Tree(svg); if (tree.cap !== n) tree.build(n); return tree; };
-export const getRoom = (canvas, cols, rows) => (loading = loading || import("./room.js?v=2026.12.23.10")).then(({ Room }) => { if (room && room.cv === canvas && !room.dead) { if (room.cols !== cols || room.rows !== rows) room.build(cols, rows); } else { if (room) room.off(); room = new Room(canvas, cols, rows); } room.fit(); return room; }).catch(() => null);
+export const getRoom = (canvas, cols, rows) => (loading = loading || import("./room.js?v=2026.12.23.11")).then(({ Room }) => { if (room && room.cv === canvas && !room.dead) { if (room.cols !== cols || room.rows !== rows) room.build(cols, rows); } else { if (room) room.off(); room = new Room(canvas, cols, rows); } room.fit(); return room; }).catch(() => null);
 
 export const Make = {
   step: PICK, ring: false, who: 0, parts: [null, null], paper: null, kit: null,
@@ -97,8 +97,8 @@ export const Make = {
   /* 老師自己的手機：列印檔存在手機裡沒有用，傳到電腦那邊 */
   far() { return signed.ok && !mouse.matches; },
   async save() {
-    const p = this.parts[this.last || 0]; if (!p) return; if (this.far()) { const t = themes().find(t => t.kid === this.id), ok = this.sent === p || await K.keep(t.id, p); this.sent = p; this.show(); return this.tell(ok ? "傳過去了" : "先記著了", (ok ? "" : "連上網路會自己傳。") + `電腦打開「${t.name}」，在「要印的」下載。`); }
-    const { toSTL } = await import("./room.js?v=2026.12.23.10"), e = estimate(p), name = await save(this.id === "snow" ? "snowflake.zip" : "window-flower.zip", [[this.id === "snow" ? "snowflake.stl" : "window-flower.stl", new Uint8Array(toSTL(p))]]); name ? this.tell("存好了", `${opened(name)}。直徑 6 公分、厚 1.6 公釐，大約印 ${e.min} 分鐘。`) : this.tell("沒有存成", "再按一次「存成列印檔」，跳出來的視窗要按允許。");
+    const p = this.parts[this.last || 0]; if (!p) return; if (this.far()) { const t = themes().find(t => t.kid === this.id), ok = this.sent === p || await K.keep(t.id, p); this.sent = p; this.show(); return this.tell(ok ? "傳過去了" : "先記著了", (ok ? "" : "連上網路會自己傳。") + `電腦打開「${t.name}」，在「剪好的紙」下載。`); }
+    const { toSTL } = await import("./room.js?v=2026.12.23.11"), e = estimate(p), name = await save(this.id === "snow" ? "snowflake.zip" : "window-flower.zip", [[this.id === "snow" ? "snowflake.stl" : "window-flower.stl", new Uint8Array(toSTL(p))]]); name ? this.tell("存好了", `${opened(name)}。直徑 6 公分、厚 1.6 公釐，大約印 ${e.min} 分鐘。`) : this.tell("沒有存成", "再按一次「存成列印檔」，跳出來的視窗要按允許。");
   },
   sheets() {
     const C = INKS[this.kit.ink], c = `rgb(${C.top})`; $("pick").innerHTML = ""; for (const k of this.kit.sheets) { const b = document.createElement("button"), f = SHEETS[k][1], t = []; b.type = "button"; for (let i = 0; i < 180; i++) { const g = i * Math.PI / 90; let r = 300; while (r > 0 && !f(Math.cos(g) * r, Math.sin(g) * r)) r -= 1; t.push((Math.cos(g) * r).toFixed(1) + " " + (Math.sin(g) * r).toFixed(1)); } const d = "M" + t.join("L") + "Z"; b.innerHTML = `<svg viewBox="-290 -290 580 600" aria-hidden="true"><path d="${d}" transform="translate(3 13)" fill="#3f5a54"/><path d="${d}" transform="translate(0 5)" fill="${C.dark}"/><path d="${d}" fill="${c}"/></svg>${SHEETS[k][0]}`; b.addEventListener("click", () => this.pick(k)); $("pick").append(b); }

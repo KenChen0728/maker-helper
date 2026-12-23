@@ -1,12 +1,12 @@
 /* 每一堂課的圖：作品最後會在哪裡，就畫那個地方。窗花在窗上、雪花在樹上、萬花筒從圓筒的洞看、年獸在晚上的村子外。
    都用剪紙的畫法：一片一片疊，邊緣一條暗邊，不用漸層。 */
-import { autoCut, Paper } from "./paper.js?v=2026.12.23.10";
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.10";
-import { toPart } from "./part.js?v=2026.12.23.10";
-import { CUTS } from "./cuts.js?v=2026.12.23.10";
-import { toPath } from "./geo.js?v=2026.12.23.10";
-import { face, curve, maskPath } from "./nian.js?v=2026.12.23.10";
-import { tree, tiers, flake, field } from "./tree.js?v=2026.12.23.10";
+import { autoCut, Paper } from "./paper.js?v=2026.12.23.11";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.11";
+import { toPart } from "./part.js?v=2026.12.23.11";
+import { CUTS } from "./cuts.js?v=2026.12.23.11";
+import { toPath } from "./geo.js?v=2026.12.23.11";
+import { face, curve, maskPath } from "./nian.js?v=2026.12.23.11";
+import { tree, tiers, flake, field } from "./tree.js?v=2026.12.23.11";
 
 /* cuts.js 有先算好的就直接用，沒有才當場算 */
 const ready = c => ({ loops: c.l.map(s => { const n = s.split(" "), p = []; for (let j = 0; j < n.length; j += 2) p.push([n[j] / 100, n[j + 1] / 100]); return p; }), turn: 0, hang: c.h, area: c.a });

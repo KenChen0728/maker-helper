@@ -1,7 +1,7 @@
 /* 印：噴頭走到哪，線就擠到哪。先描邊，再來回填滿，下一層換個方向，一層一層疊起來。
    真的線只有 0.4 公釐寬，這裡畫成 1.7 公釐，才看得到是怎麼擠的。 */
-import { toPath } from "./geo.js?v=2026.12.23.10";
-import { THICK, LAYERS } from "./part.js?v=2026.12.23.10";
+import { toPath } from "./geo.js?v=2026.12.23.11";
+import { THICK, LAYERS } from "./part.js?v=2026.12.23.11";
 
 const A = Math.sqrt(3) / 2, E = .5, HALF = 36, Q = Math.PI / 4, ROAD = 1.7, GAP = 1.95, still = matchMedia("(prefers-reduced-motion:reduce)");
 const TINT = { red: { side: "#7d2017", now: "#d9523f", top: "#b5352a", line: "rgba(255,214,202,.5)", hot: "#ffb48a" }, snow: { side: "#8d9fa8", now: "#ffffff", top: "#e1e8ea", line: "rgba(255,255,255,.75)", hot: "#ffe2c4" } };

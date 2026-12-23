@@ -1,6 +1,6 @@
 /* 剪好的紙 → 可以印的零件（單位 mm）：太細的地方補粗、在你選的地方加上掛環、轉到掛環朝上。 */
-import { R } from "./geo.js?v=2026.12.23.10";
-import { N, PPM } from "./paper.js?v=2026.12.23.10";
+import { R } from "./geo.js?v=2026.12.23.11";
+import { N, PPM } from "./paper.js?v=2026.12.23.11";
 
 const GM = { nx: N, ny: N, ppm: PPM, W: N / PPM, H: N / PPM }, PAD = 40, big = { nx: N + 2 * PAD, ny: N + 2 * PAD, ppm: PPM, W: (N + 2 * PAD) / PPM, H: (N + 2 * PAD) / PPM };
 export const THICK = 1.6, LAYERS = 8; // 2.4 的時候三片要印 44 分鐘，他改薄的
