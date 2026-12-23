@@ -1,7 +1,7 @@
 /* 把翹翹的紙拉平。摺過再剪的紙，打開來每一份本來都一樣；拍起來不一樣，多半是紙凸起來。
    1 先找它摺了幾份、對稱的方向   2 找一個平滑的拉法，讓每一份疊得最像   3 只差一點點的邊修一下，差很多的是故意剪的，留著 */
-import { N } from "./paper.js?v=2026.12.23.5";
-import { R } from "./geo.js?v=2026.12.23.5";
+import { N } from "./paper.js?v=2026.12.23.6";
+import { R } from "./geo.js?v=2026.12.23.6";
 
 const Z = 128, K = Z / N;
 const blur = (a, n, s) => { const r = Math.ceil(s * 2.5), k = []; let t = 0; for (let i = -r; i <= r; i++) { const g = Math.exp(-i * i / (2 * s * s)); k.push(g); t += g; } let b = a; for (const [dx, dy] of [[1, 0], [0, 1]]) { const o = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let q = 0; for (let i = -r; i <= r; i++) { const X = x + i * dx, Y = y + i * dy; if (X >= 0 && Y >= 0 && X < n && Y < n) q += k[i + r] * b[Y * n + X]; } o[y * n + x] = q / t; } b = o; } return b; };
@@ -43,7 +43,8 @@ export function flatten(F) {
   }
   if (!win || win.after < .8) return { F, n: 1, before: order[0].s, after: win ? win.after : 0 };
   /* 照拉法重畫一張 */
-  const C = N / 2 - .5, P = new Uint8Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const [u, v] = win.at(win.p, (x - C) * K / c, (y - C) * K / c); P[y * N + x] = pick(full, N, x - C + mx + u / K, y - C + my + v / K) > .5 ? 1 : 0; }
+  const C = N / 2 - .5, P = new Uint8Array(N * N), gap = Math.PI / win.n, tilt = Math.PI / 2 - win.f, turn = tilt - Math.round(tilt / gap) * gap, tc = Math.cos(turn), ts = Math.sin(turn); // 順便轉正：對稱的軸轉到正上方
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = (x - C) * tc + (y - C) * ts, Y = (y - C) * tc - (x - C) * ts, [u, v] = win.at(win.p, X * K / c, Y * K / c); P[y * N + x] = pick(full, N, X + mx + u / K, Y + my + v / K) > .5 ? 1 : 0; }
   /* 邊：每一份的平均。差一公釐多以內的靠過去，差更多的照他剪的 */
-  const d = dist(P, N), A = mean(d, N, win.L, C, 99), lo = N * .016, hi = N * .034, O = new Uint8Array(N * N); for (let i = 0; i < O.length; i++) { const g = A[i] - d[i], w = Math.max(0, Math.min(1, (hi - Math.abs(g)) / (hi - lo))) * .8; O[i] = d[i] + g * w < 0 ? 1 : 0; } return { F: join(O), n: win.n, before: win.before, after: win.after, big: win.big / Z };
+  const d = dist(P, N), A = mean(d, N, moves(win.n, win.f + turn), C, 99), lo = N * .016, hi = N * .034, O = new Uint8Array(N * N); for (let i = 0; i < O.length; i++) { const g = A[i] - d[i], w = Math.max(0, Math.min(1, (hi - Math.abs(g)) / (hi - lo))) * .8; O[i] = d[i] + g * w < 0 ? 1 : 0; } return { F: join(O), n: win.n, before: win.before, after: win.after, big: win.big / Z };
 }

@@ -1,39 +1,62 @@
-/* 印：把同一個形狀一層一層疊起來。畫成斜斜看的樣子，看得到每一層。 */
-import { toPath } from "./geo.js?v=2026.12.23.5";
-import { THICK, LAYERS } from "./part.js?v=2026.12.23.5";
+/* 印：噴頭走到哪，線就擠到哪。先描邊，再來回填滿，下一層換個方向，一層一層疊起來。
+   真的線只有 0.4 公釐寬，這裡畫成 1.7 公釐，才看得到是怎麼擠的。 */
+import { toPath } from "./geo.js?v=2026.12.23.6";
+import { THICK, LAYERS } from "./part.js?v=2026.12.23.6";
 
-const A = Math.sqrt(3) / 2, E = .5, HALF = 35, Q = Math.PI / 4;
-const TINT = { red: { side: "#7d2017", now: "#cb4433", top: "#b5352a", line: "rgba(255,208,196,.4)" }, snow: { side: "#8d9fa8", now: "#ffffff", top: "#e1e8ea", line: "rgba(110,132,142,.34)" } };
+const A = Math.sqrt(3) / 2, E = .5, HALF = 36, Q = Math.PI / 4, ROAD = 1.7, GAP = 1.95, still = matchMedia("(prefers-reduced-motion:reduce)");
+const TINT = { red: { side: "#7d2017", now: "#d9523f", top: "#b5352a", line: "rgba(255,214,202,.5)", hot: "#ffb48a" }, snow: { side: "#8d9fa8", now: "#ffffff", top: "#e1e8ea", line: "rgba(255,255,255,.75)", hot: "#ffe2c4" } };
+
+/* 一層的路線：[x0, y0, x1, y1, 有沒有在擠] */
+function route(loops, g) {
+  const out = [], c = Math.cos(g), s = Math.sin(g); let at = null; const go = (x, y, on) => { if (at && (at[0] !== x || at[1] !== y)) out.push([at[0], at[1], x, y, on]); at = [x, y]; };
+  for (const l of loops) { l.forEach((p, i) => go(p[0], p[1], i > 0)); go(l[0][0], l[0][1], true); } const edge = out.length;
+  const L = loops.map(l => l.map(([x, y]) => [x * c + y * s, y * c - x * s])); let back = false;
+  for (let v = -40; v <= 40; v += GAP) { const X = []; for (const l of L) for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length]; if ((a[1] > v) !== (b[1] > v)) X.push(a[0] + (v - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); } X.sort((a, b) => a - b); const S = []; for (let i = 0; i + 1 < X.length; i += 2) if (X[i + 1] - X[i] > 3.4) S.push([X[i] + 1.5, X[i + 1] - 1.5]); if (!S.length) continue; if (back) S.reverse(); for (const [a, b] of S) { const [p, q] = back ? [b, a] : [a, b]; go(p * c - v * s, p * s + v * c, false); go(q * c - v * s, q * s + v * c, true); } back = !back; }
+  let len = 0, rim = 0; const R = out.map((o, i) => { const d = Math.hypot(o[2] - o[0], o[3] - o[1]) * (o[4] ? 1 : .3); len += d; if (i < edge) rim = len; return { o, d, end: len }; }); // 空走比較快
+  const all = [new Path2D(), new Path2D()]; R.forEach(({ o }, i) => { if (o[4]) { const p = all[i < edge ? 0 : 1]; p.moveTo(o[0], o[1]); p.lineTo(o[2], o[3]); } }); return { R, len, rim: rim / len, edge, all };
+}
 
 export class Bed {
-  constructor(canvas) { this.cv = canvas; this.x = canvas.getContext("2d"); this.n = 0; this.part = null; new ResizeObserver(() => this.draw()).observe(canvas); }
-  set(part, ink = "red") { this.part = part; this.tint = TINT[ink]; const p = new Path2D(); p.addPath(new Path2D(toPath(part.loops)), new DOMMatrix().rotate(part.turn * 180 / Math.PI)); this.path = p; this.n = 0; this.draw(); }
-  /* n 可以有小數：5.4 = 第 6 層印到四成 */
-  to(n) { this.n = Math.max(0, Math.min(LAYERS, n)); this.draw(); }
+  constructor(canvas) { this.cv = canvas; this.x = canvas.getContext("2d"); this.n = 0; this.zoom = 0; this.part = null; new ResizeObserver(() => this.draw()).observe(canvas); }
+  set(part, ink = "red") { this.part = part; this.tint = TINT[ink]; this.path = new Path2D(toPath(part.loops)); this.ways = [route(part.loops, -Q), route(part.loops, Q)]; this.wide = 2 * A * Math.max(...part.loops.flat().map(p => Math.abs(p[0] - p[1]))); this.n = 0; this.zoom = 0; this.draw(); }
+  /* n 可以有小數：5.4 = 第 6 層走到四成 */
+  to(n) { this.n = Math.max(0, Math.min(LAYERS, n)); if (this.n >= LAYERS) this.zoom = 0; this.draw(); }
+  get rim() { return this.n % 1 < this.ways[Math.floor(this.n) % 2].rim; } // 還在描邊
+  /* 過了 dt 秒。慢：一秒擠 80 公釐左右，眼睛跟得上；快：一秒一層多 */
+  tick(dt, slow) {
+    dt = Math.max(0, dt); // 第一格的時間有時候會是負的
+    const way = this.ways[Math.floor(this.n) % 2], next = Math.floor(this.n + 1e-6) + 1, n = this.n + dt * (slow ? 80 / way.len : 1.4); this.n = Math.min(LAYERS, slow ? Math.min(next, n) : n);
+    const want = slow && !still.matches && this.n < LAYERS ? 1 : 0; this.zoom += (want - this.zoom) * Math.min(1, dt * (want ? 1.2 : 2.5)); if (this.n >= LAYERS) this.rest(); this.draw();
+  }
+  /* 印好了：鏡頭慢慢退回來 */
+  rest() { const f = () => { if (this.n < LAYERS || this.zoom < .004) { if (this.n >= LAYERS) this.zoom = 0; return this.draw(); } this.zoom *= .86; this.draw(); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  /* 噴頭現在在哪、走到第幾段 */
+  head() { const w = this.ways[Math.floor(this.n) % 2], d = (this.n % 1) * w.len; let a = 0, b = w.R.length - 1; while (a < b) { const m = a + b >> 1; if (w.R[m].end < d) a = m + 1; else b = m; } const { o, d: l, end } = w.R[a], t = l ? Math.max(0, Math.min(1, 1 - (end - d) / l)) : 1; return [o[0] + (o[2] - o[0]) * t, o[1] + (o[3] - o[1]) * t, a, o[4]]; }
   draw() {
     const b = this.cv.getBoundingClientRect(), w = b.width, h = b.height; if (!w || !h) return; const d = Math.min(2.5, devicePixelRatio || 1), cv = this.cv, x = this.x;
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
-    const s = Math.min(w / 100, h * .9 / 78), up = s * THICK / LAYERS * 2.4, cx = w / 2, cy = h * .53; // 厚度畫成實際的 2.4 倍，才看得到層
+    const s0 = Math.min(w / 102, h * .9 / 80), near = this.part ? Math.max(1, Math.min(1.7, w * .92 / this.wide / s0, h * .7 / (this.wide * .58) / s0)) : 1, s = s0 * (1 + this.zoom * (near - 1)), up = s * THICK / LAYERS * 3, cx = w / 2, cy = h * (.54 + .05 * this.zoom); // 慢慢看的時候靠近一點，但整片都在畫面裡。 厚度畫成實際的 3 倍，才看得到層
     const iso = lift => x.setTransform(d * s * A, d * s * E, -d * s * A, d * s * E, d * cx, d * (cy - lift));
     const plate = c => { x.beginPath(); rr(x, -HALF, -HALF, 2 * HALF, 2 * HALF, 3.5); x.fillStyle = c; x.fill(); };
     x.save(); iso(-s * 1.8); plate("#171d20"); x.restore();
     x.save(); iso(0); plate("#353e42"); x.clip(); x.strokeStyle = "rgba(255,255,255,.06)"; x.lineWidth = .2; x.beginPath(); for (let i = -40; i <= 40; i += 5) { x.moveTo(i, -40); x.lineTo(i, 40); x.moveTo(-40, i); x.lineTo(40, i); } x.stroke(); x.restore();
-    if (!this.part) return; const full = Math.floor(this.n + 1e-6), f = this.n - full, busy = f > 0;
-    const sweep = i => { const g = (i % 2 ? 1 : -1) * Q, c = Math.cos(g), q = Math.sin(g), v = -36 + 72 * f, P = (u, t) => [u * c - t * q, u * q + t * c]; x.beginPath(); [P(-70, -70), P(70, -70), P(70, v), P(-70, v)].forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.clip(); };
-    const lay = (i, now) => {
-      if (!now) { x.save(); iso(i * up); x.fillStyle = this.tint.side; x.fill(this.path, "evenodd"); x.restore(); }
-      x.save(); iso(i * up + up * .62); if (now) sweep(i); x.fillStyle = now ? this.tint.now : this.tint.top; x.fill(this.path, "evenodd"); x.restore();
-    };
-    for (let i = 0; i < full; i++) lay(i, false); if (busy) lay(full, true);
-    const top = busy ? full : full - 1; // 最上面那一層看得到噴頭畫的線
-    if (top >= 0) { x.save(); iso(top * up + up * .62); if (busy) sweep(top); x.clip(this.path, "evenodd"); x.rotate((top % 2 ? 1 : -1) * Q); x.strokeStyle = this.tint.line; x.lineWidth = .22; x.beginPath(); for (let y = -36; y <= 36; y += .8) { x.moveTo(-40, y); x.lineTo(40, y); } x.stroke(); x.restore(); }
-    if (this.n < LAYERS) { const g = (full % 2 ? 1 : -1) * Q, u = Math.sin(this.n * 46) * 25 * Math.sqrt(Math.max(.08, 1 - Math.pow(2 * f - 1, 2))), v = -30 + 60 * f, px = u * Math.cos(g) - v * Math.sin(g), py = u * Math.sin(g) + v * Math.cos(g); nozzle(x, d, cx + (px - py) * s * A, cy - (full + .7) * up + (px + py) * s * E, s * 1.15); }
+    if (!this.part) return; const T = this.tint, full = Math.floor(this.n + 1e-6), busy = this.n - full > 1e-6; x.lineCap = "round"; x.lineJoin = "round";
+    /* 擠出來的線：底下一條深的，上面一條亮的，看起來是圓圓的一條 */
+    const roads = (i, rim, fill, c) => { const lines = (lift, col, wd) => { x.save(); iso(lift); x.clip(this.path, "evenodd"); x.strokeStyle = col; x.lineWidth = wd * 2; x.stroke(rim); x.lineWidth = wd; x.stroke(fill); x.restore(); }; lines(i * up, T.side, ROAD); lines(i * up + up * .62, c, ROAD - .1); x.save(); iso(i * up + up * .75); x.clip(this.path, "evenodd"); x.strokeStyle = T.line; x.lineWidth = .3; x.stroke(fill); x.restore(); };
+    for (let i = 0; i < full; i++) { x.save(); iso(i * up); x.fillStyle = T.side; x.fill(this.path, "evenodd"); x.restore(); if (i < full - 1) { x.save(); iso(i * up + up * .62); x.fillStyle = T.top; x.fill(this.path, "evenodd"); x.restore(); } else roads(i, this.ways[i % 2].all[0], this.ways[i % 2].all[1], T.top); }
+    if (this.n >= LAYERS) return; const p = this.head();
+    if (busy) {
+      const { R, edge } = this.ways[full % 2], rim = new Path2D(), fill = new Path2D(), hot = new Path2D(); let left = 9;
+      for (let i = 0; i <= p[2]; i++) { const o = R[i].o; if (!o[4]) continue; const q = i < edge ? rim : fill; q.moveTo(o[0], o[1]); if (i === p[2]) q.lineTo(p[0], p[1]); else q.lineTo(o[2], o[3]); } roads(full, rim, fill, T.now);
+      if (p[3]) { let e = [p[0], p[1]]; for (let i = p[2]; i >= 0 && left > 0 && R[i].o[4]; i--) { const o = R[i].o, l = Math.hypot(e[0] - o[0], e[1] - o[1]), t = Math.min(1, left / (l || 1)); hot.moveTo(e[0], e[1]); hot.lineTo(e[0] + (o[0] - e[0]) * t, e[1] + (o[1] - e[1]) * t); left -= l; e = [o[0], o[1]]; } x.save(); iso(full * up + up * .7); x.clip(this.path, "evenodd"); x.strokeStyle = T.hot; x.globalAlpha = .75; x.lineWidth = p[2] < edge ? 2.6 : 1.1; x.stroke(hot); x.restore(); } // 剛擠出來的還是熱的
+    }
+    nozzle(x, d, cx + (p[0] - p[1]) * s * A, cy - (full + (busy && !p[3] ? 1.6 : .8)) * up + (p[0] + p[1]) * s * E, s * .95);
   }
 }
 function rr(x, l, t, w, h, r) { x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
 function nozzle(x, d, X, Y, s) {
   x.setTransform(d * s, 0, 0, d * s, d * X, d * Y); const p = (c, ...n) => { x.beginPath(); for (let i = 0; i < n.length; i += 2) i ? x.lineTo(n[i], n[i + 1]) : x.moveTo(n[i], n[i + 1]); x.closePath(); x.fillStyle = c; x.fill(); };
-  p("#c9a25f", -.35, 0, .35, 0, 2.2, -3.2, 2.2, -5, -2.2, -5, -2.2, -3.2); p("#a5803f", 0, 0, .35, 0, 2.2, -3.2, 2.2, -5, .5, -5);
-  p("#b4bdbf", -4, -5, 4, -5, 4, -9.6, -4, -9.6); p("#8f9a9d", 1.2, -5, 4, -5, 4, -9.6, 1.2, -9.6); p("#e2e6e4", -2.7, -9.6, 2.7, -9.6, 2.7, -90, -2.7, -90); p("#c5cdcd", 1, -9.6, 2.7, -9.6, 2.7, -90, 1, -90);
+  p("#c9a25f", -.5, 0, .5, 0, 2.2, -3.2, 2.2, -5, -2.2, -5, -2.2, -3.2); p("#a5803f", 0, 0, .5, 0, 2.2, -3.2, 2.2, -5, .5, -5);
+  p("#b4bdbf", -4, -5, 4, -5, 4, -9.6, -4, -9.6); p("#8f9a9d", 1.2, -5, 4, -5, 4, -9.6, 1.2, -9.6); p("#e2e6e4", -2.7, -9.6, 2.7, -9.6, 2.7, -260, -2.7, -260); p("#c5cdcd", 1, -9.6, 2.7, -9.6, 2.7, -260, 1, -260);
 }

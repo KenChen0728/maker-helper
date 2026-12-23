@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.23.5";
-import { MINE } from "./mine.js?v=2026.12.23.5";
+import { all, get, put, time } from "./store.js?v=2026.12.23.6";
+import { MINE } from "./mine.js?v=2026.12.23.6";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -15,7 +15,7 @@ const COURSES = [
 ];
 const THEMES = [
   { id: "nian", course: "paper", name: "不會破的窗花", tag: "過年", hours: "2 小時", pic: "cut", kid: "paper", plan: "paper",
-    todo: ["試印一盤 5 片，記下幾分鐘", "剪一片真的紙，用手機拍拍看", "紅紙一人 3 張：印紅色形狀，或買色紙", "做兩片樣品：一片印好的，一片打開就散的", "備齊紅繩、剪刀、膠水、手電筒、厚卡片", "問場地：大螢幕接的電腦能不能上網"],
+    todo: ["試印一盤 5 片，記下幾分鐘", "剪一片真的紙，用手機拍拍看", "紅紙一人 3 張：印紅色形狀，或買色紙", "做樣品：印好的、紙的、打開就散的各一片，吊卡一張", "備齊紅繩、剪刀、膠水、打洞器、手電筒、B5 厚卡片", "問場地：大螢幕接的電腦能不能上網"],
     files: [["紅色形狀", "red-shapes.pdf", "彩色印表機，印好直接剪"], ["形狀的線", "line-shapes.pdf", "黑白印表機，印在紅紙上剪"], ["外框，畫圖用", "frames.pdf", "給不想剪的孩子"], ["流程表", "plan-paper.pdf", "網路不穩時用"], ["試印檔", "test-plate.zip", "一盤 5 片"]] },
   { id: "snow", course: "paper", name: "六個角的雪花", tag: "適合 12 月", idea: "雪花為什麼都是六個角？紙要先摺成三等份，剪一刀會出現 12 個。用白色線材印。", pic: "snow", kid: "snow" },
   { id: "kalei", course: "paper", name: "萬花筒", tag: "哪個月都能上", idea: "剪兩片，用不同顏色印，中間穿一根軸疊在一起。轉一下，圖案就變。十片兩兩疊，配得出 45 種。", pic: "kalei" },

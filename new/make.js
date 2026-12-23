@@ -1,15 +1,19 @@
 /* 孩子那一頁：剪紙變立體。窗花（摺三次，8 層）和雪花（摺三等份，12 層）是同一套，只換紙和顏色。
-   挑紙 → 摺 → 剪 → 打開 → 一層一層印 → 掛起來（窗花掛窗上，雪花掛樹上）。隨時可以換一張紙，也可以直接拍真的剪紙。 */
-import { Paper, SHEETS, INKS, FOLDS } from "./paper.js?v=2026.12.23.5";
-import { readPhoto } from "./photo.js?v=2026.12.23.5";
-import { Scan } from "./scan.js?v=2026.12.23.5";
+   挑紙 → 摺 → 剪 → 打開 → 選掛環的位置 → 一層一層印 → 掛起來（窗花掛窗上，雪花掛樹上）。隨時可以換一張紙，也可以直接拍真的剪紙。 */
+import { Paper, SHEETS, INKS, FOLDS } from "./paper.js?v=2026.12.23.6";
+import { readPhoto } from "./photo.js?v=2026.12.23.6";
+import { Scan } from "./scan.js?v=2026.12.23.6";
 /* 手機、平板用相機掃；有滑鼠的電腦多半沒有好的鏡頭，選照片 */
 export const snap = id => { const f = $("shot"); f.dataset.for = id; matchMedia("(hover:hover)").matches ? f.click() : Scan.open({ file: f, use: r => Make.use(r, id) }); };
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.5";
-import { toPart, estimate, LAYERS } from "./part.js?v=2026.12.23.5";
-import { Bed } from "./bed.js?v=2026.12.23.5";
-import { Tree } from "./tree.js?v=2026.12.23.5";
-import { save } from "./teacher.js?v=2026.12.23.5";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.6";
+import { toPart, estimate, LAYERS } from "./part.js?v=2026.12.23.6";
+import { Bed } from "./bed.js?v=2026.12.23.6";
+import { Ring } from "./ring.js?v=2026.12.23.6";
+import { opened } from "./plates.js?v=2026.12.23.6";
+import { themes } from "./courses.js?v=2026.12.23.6";
+import * as K from "./klass.js?v=2026.12.23.6";
+import { Tree } from "./tree.js?v=2026.12.23.6";
+import { save, signed } from "./teacher.js?v=2026.12.23.6";
 
 const $ = id => document.getElementById(id);
 export const wide = matchMedia("(min-width:600px) and (min-height:480px)"); const still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
@@ -21,11 +25,11 @@ const KIT = {
 /* 三維的窗子：整個網站共用一個。雪花的樹也是 */
 let room = null, loading = null, tree = null;
 const getTree = (svg, n) => { tree = tree || new Tree(svg); if (tree.cap !== n) tree.build(n); return tree; };
-export const getRoom = (canvas, cols, rows) => (loading = loading || import("./room.js?v=2026.12.23.5")).then(({ Room }) => { if (room && room.cv === canvas && !room.dead) { if (room.cols !== cols || room.rows !== rows) room.build(cols, rows); } else { if (room) room.off(); room = new Room(canvas, cols, rows); } room.fit(); return room; }).catch(() => null);
+export const getRoom = (canvas, cols, rows) => (loading = loading || import("./room.js?v=2026.12.23.6")).then(({ Room }) => { if (room && room.cv === canvas && !room.dead) { if (room.cols !== cols || room.rows !== rows) room.build(cols, rows); } else { if (room) room.off(); room = new Room(canvas, cols, rows); } room.fit(); return room; }).catch(() => null);
 
 export const Make = {
-  step: PICK, who: 0, parts: [null, null], paper: null, kit: null,
-  init() { if (this.paper) return; this.paper = new Paper($("cv")); this.bed = new Bed($("bed")); this.bind(); },
+  step: PICK, ring: false, who: 0, parts: [null, null], paper: null, kit: null,
+  init() { if (this.paper) return; this.paper = new Paper($("cv")); this.bed = new Bed($("bed")); this.hook = new Ring($("ring"), p => { this.part = p; }); this.bind(); },
   on() { return !$("papermake").hidden; },
   /* id：paper 或 snow。換了一種就從頭來 */
   enter(id) {
@@ -38,13 +42,18 @@ export const Make = {
   btn(b1, b2) { for (const [id, t] of [["b1", b1], ["b2", b2]]) { $(id).textContent = t || ""; $(id).hidden = !t; } },
   show() {
     const s = this.step, P = this.paper, L = P.layers; [...$("steps").children].forEach((li, i) => { li.className = i < s ? "done" : i === s ? "now" : ""; if (i === s) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
-    $("papermake").dataset.step = s; $("mat").className = "mat" + (s === FOLD ? " folding" : s === CUT ? " cutting" : ""); $("pick").hidden = s !== PICK; $("cv").hidden = s < FOLD || s > OPEN; $("bed").hidden = s < PRINT; $("swap").hidden = s === PICK || s > OPEN;
+    $("papermake").dataset.step = s; $("mat").className = "mat" + (s === FOLD ? " folding" : s === CUT ? " cutting" : ""); $("pick").hidden = s !== PICK; $("cv").hidden = s < FOLD || s > OPEN; $("bed").hidden = s < PRINT || this.ring; $("ring").hidden = s !== PRINT || !this.ring; $("swap").hidden = s === PICK; $("swap").textContent = s > OPEN ? "上一步" : "換一張紙";
     if (s === PICK) { this.tell("挑一張紙", "先在螢幕上試剪，再拿真的紙剪。"); this.btn("", mouse.matches ? "剪好了，放照片進來" : "剪好了，拍照"); }
     if (s === FOLD) this.folded();
     if (s === CUT) { this.tell(this.msg || "圈一塊，剪掉", this.sub || (mouse.matches ? "按住滑鼠圍一圈，放開就剪下來。" : "用手指圍一圈，放開就剪下來。")); this.btn(P.cuts ? "打開看看" : "", P.cuts ? "退回一刀" : ""); }
     if (s === OPEN) { const n = P.pieces(), holes = P.holes(); if (this.shot) { this.tell(holes ? `讀到了，有 ${holes} 個洞` : "讀到了", this.even === 1 ? "看起來歪歪的。壓平一點，從正上方再拍一次。" : this.even ? "幫你拉平了。和你剪的一樣嗎？" : "和你畫的一樣嗎？有缺角就再拍一次。"); this.btn("拿去印", "再拍一次"); } else if (n > 1) { this.tell(`散成 ${n} 片了`, "摺起來的那一邊全剪掉，就連不住。要留一點邊。"); this.btn("退回一刀"); } else { this.tell(holes ? `${P.cuts} 刀，變成 ${holes} 個洞` : "打開，左右都一樣", "滿意就拿去印，不夠再剪幾刀。"); this.btn("拿去印", "再剪幾刀"); } }
-    if (s === PRINT) { const n = Math.floor(this.bed.n + 1e-6), full = n >= LAYERS; this.tell(full ? "12 層，印好了" : n ? `疊到第 ${n} 層` : "按住按鈕，一層一層印", full ? "2.4 公釐厚的塑膠，拉拉看，拉不破。" : "一層 0.2 公釐，大約兩張影印紙厚。"); this.btn(full ? this.kit.up : "按住印", full ? "" : this.shot ? "再拍一次" : "回去剪"); }
-    if (s === HANG) { const next = wide.matches && this.parts.some(p => !p); this.kit.tree ? this.tell("搖搖看這棵樹", (mouse.matches ? "在樹上按住左右拖" : "手指在樹上左右滑") + "，雪會掉下來。") : this.tell("推推看太陽", (mouse.matches ? "在窗戶上按住左右拖" : "手指在窗戶上左右滑") + "，影子就在桌上跑。"); this.btn(next ? "換旁邊的人剪" : "再剪一片", "存成列印檔"); }
+    if (s === PRINT && this.ring) { this.tell("掛環要放哪裡？", this.hook.S.length > 1 ? "點一個圓點，那一邊就朝上。" : "只有這裡接得牢。"); this.btn("就放這裡"); }
+    else if (s === PRINT) {
+      const B = this.bed, n = Math.floor(B.n + 1e-6), full = n >= LAYERS, i = n + 1;
+      if (full) this.tell("12 層，印好了", "2.4 公釐厚的塑膠，拉拉看，拉不破。"); else if (!B.n) this.tell("看它怎麼印", "塑膠加熱變軟，從噴頭擠出來，像擠牙膏。"); else if (this.fast) this.tell(`印到第 ${i} 層`, "一層 0.2 公釐，大約兩張影印紙厚。"); else this.tell(`第 ${i} 層，${B.rim ? "先描邊" : "來回填滿"}`, B.rim ? "真的線只有 0.4 公釐寬，這裡畫粗一點才看得到。" : n % 2 ? "換個方向，跟下面那層交叉，才黏得牢。" : "碰到洞就不擠，跳過去再接著擠。");
+      this.btn(full ? this.kit.up : this.timer ? "停一下" : B.n ? "繼續印" : "開始印", full ? "再看一次" : B.n ? this.fast ? "慢慢看" : "快一點" : "");
+    }
+    if (s === HANG) { const next = wide.matches && this.parts.some(p => !p); this.kit.tree ? this.tell("搖搖看這棵樹", (mouse.matches ? "在樹上按住左右拖" : "手指在樹上左右滑") + "，雪會掉下來。") : this.tell("推推看太陽", (mouse.matches ? "在窗戶上按住左右拖" : "手指在窗戶上左右滑") + "，影子就在桌上跑。"); this.btn(next ? "換旁邊的人剪" : "再剪一片", this.far() ? this.sent === this.parts[this.last || 0] ? "" : "傳到電腦" : "存成列印檔"); }
   },
   /* 摺幾次、幾層。雪花第二下是摺成三等份 */
   folded() {
@@ -59,15 +68,16 @@ export const Make = {
     const P = this.paper; if (P.busy) return;
     if (this.step === FOLD) return this.to(CUT);
     if (this.step === CUT) { this.step = OPEN; this.btn(); await P.open(); if (this.on()) this.show(); return; }
-    if (this.step === OPEN) { if (P.pieces() > 1 && !this.shot) { this.btn(); await P.foldTo(P.top); P.undo(); return this.to(CUT); } this.part = toPart(P.F); this.bed.set(this.part, this.kit.ink); return this.to(PRINT); }
-    if (this.step === PRINT) { if (this.bed.n >= LAYERS) this.hang(); return; }
+    if (this.step === OPEN) { if (P.pieces() > 1 && !this.shot) { this.btn(); await P.foldTo(P.top); P.undo(); return this.to(CUT); } this.part = this.hook.set(P.F, this.shot ? this.even === 6 || this.even === 3 : P.way === "six", this.kit.ink); this.ring = true; return this.to(PRINT); }
+    if (this.step === PRINT) { if (this.ring) { this.ring = false; this.bed.set(this.part, this.kit.ink); this.fast = still.matches; this.told = false; return this.show(); } if (this.bed.n >= LAYERS) return this.hang(); if (this.timer) this.halt(); else this.run(); return this.show(); }
     if (this.step === HANG) { this.who = this.parts.findIndex(p => !p); if (this.who < 0 || !wide.matches) this.who = this.last === 0 && wide.matches ? 1 : 0; if (!wide.matches) { if (this.room) this.room.take(0); this.parts[0] = null; } this.to(PICK); }
   },
   async second() {
-    const P = this.paper; if (P.busy) return; if (this.step === PICK || (this.shot && this.step < HANG)) return snap(this.id);
+    const P = this.paper; if (P.busy) return; if (this.step === PICK || (this.shot && this.step < PRINT)) return snap(this.id);
     if (this.step === FOLD) { await P.open(); return this.show(); }
     if (this.step === CUT) { P.undo(); this.msg = this.sub = ""; return this.show(); }
-    if (this.step === OPEN || this.step === PRINT) { this.halt(); this.step = CUT; this.msg = this.sub = ""; this.show(); this.btn(); await P.foldTo(P.top); return this.show(); }
+    if (this.step === PRINT) { if (this.bed.n >= LAYERS) { this.bed.set(this.part, this.kit.ink); this.fast = still.matches; this.told = false; this.run(); } else { this.fast = !this.fast; this.told = true; } return this.show(); }
+    if (this.step === OPEN) { this.step = CUT; this.msg = this.sub = ""; this.show(); this.btn(); await P.foldTo(P.top); return this.show(); }
     if (this.step === HANG) return this.save();
   },
   /* 拍一張真的剪好的紙，直接跳到「開」。什麼顏色的紙都可以 */
@@ -79,11 +89,17 @@ export const Make = {
     const at = this.on(); $("shotSay").textContent = ""; if (!at) { this.init(); if (this.id !== id) this.enter(id); } this.shot = true; this.even = r.n; this.paper.reset(true, "round"); this.paper.load(r.F); this.step = OPEN; this.msg = this.sub = ""; if (at) this.show(); else location.hash = id + "make"; this.paper.draw();
   },
   async hang() { this.last = this.who; this.parts[this.who] = this.part; const p = this.part, i = this.who; this.to(HANG); const r = await this.window(); if (!r) return this.tell("掛好了", "這台裝置畫不出立體的窗戶，一樣可以存成列印檔。"); r.take(i); r.hang(i, p); if (!wide.matches) r.rise(); },
-  /* 按住就一直印；只點一下就印一層 */
-  press() { if (this.step !== PRINT || this.timer || this.bed.n >= LAYERS) return; this.goal = 0; let last = performance.now(); const f = n => { const dt = Math.min(.05, (n - last) / 1000); last = n; const b = Math.floor(this.bed.n + 1e-6); this.bed.to(this.bed.n + dt * (still.matches ? 6 : 2.7)); const a = Math.floor(this.bed.n + 1e-6); if (a !== b || a >= LAYERS) this.show(); if (this.bed.n >= LAYERS) return this.halt(); if (this.goal && this.bed.n >= this.goal) { this.bed.to(this.goal); return this.halt(); } this.timer = requestAnimationFrame(f); }; this.timer = requestAnimationFrame(f); },
-  release() { if (this.timer && !this.goal) this.goal = Math.max(1, Math.ceil(this.bed.n + .02)); },
-  halt() { cancelAnimationFrame(this.timer); this.timer = 0; this.goal = 0; },
-  async save() { const p = this.parts[this.last || 0]; if (!p) return; const { toSTL } = await import("./room.js?v=2026.12.23.5"), e = estimate(p); await save(this.id === "snow" ? "snowflake.zip" : "window-flower.zip", [[this.id === "snow" ? "snowflake.stl" : "window-flower.stl", new Uint8Array(toSTL(p))]]) ? this.tell("存好了，解壓縮就能印", `直徑 6 公分、厚 2.4 公釐，估計一片 ${e.min} 分鐘左右，等試印才準。`) : this.tell("沒有存成", "再按一次「存成列印檔」，跳出來的視窗要按允許。"); },
+  /* 印：前兩層慢慢擠給你看，看懂了自己變快；自己按過快慢就照你的 */
+  run() { let last = performance.now(); const key = () => this.bed.n && Math.floor(this.bed.n + 1e-6) + "" + this.bed.rim + this.fast; const f = n => { if (!this.on() || this.step !== PRINT) return this.halt(); const k = key(); this.bed.tick(Math.min(.05, (n - last) / 1000), !this.fast); last = n; if (this.bed.n >= 2 && !this.told) { this.fast = true; this.told = true; } if (this.bed.n >= LAYERS) { this.halt(); return this.show(); } if (key() !== k) this.show(); this.timer = requestAnimationFrame(f); }; this.timer = requestAnimationFrame(f); },
+  halt() { cancelAnimationFrame(this.timer); this.timer = 0; },
+  /* 上一步：掛好 → 印好的樣子 → 選掛環 → 打開的紙 */
+  back() { if (this.step === HANG) { if (this.last !== undefined) this.who = this.last; return this.to(PRINT); } this.halt(); if (this.ring) { this.ring = false; this.to(OPEN); return this.paper.draw(); } this.ring = true; this.show(); },
+  /* 老師自己的手機：列印檔存在手機裡沒有用，傳到電腦那邊 */
+  far() { return signed.ok && !mouse.matches; },
+  async save() {
+    const p = this.parts[this.last || 0]; if (!p) return; if (this.far()) { const t = themes().find(t => t.kid === this.id), ok = this.sent === p || await K.keep(t.id, p); this.sent = p; this.show(); return this.tell(ok ? "傳過去了" : "先記著了", (ok ? "" : "連上網路會自己傳。") + `電腦打開「${t.name}」，在「要印的」下載。`); }
+    const { toSTL } = await import("./room.js?v=2026.12.23.6"), e = estimate(p), name = await save(this.id === "snow" ? "snowflake.zip" : "window-flower.zip", [[this.id === "snow" ? "snowflake.stl" : "window-flower.stl", new Uint8Array(toSTL(p))]]); name ? this.tell("存好了", `${opened(name)}。直徑 6 公分、厚 2.4 公釐，大約印 ${e.min} 分鐘。`) : this.tell("沒有存成", "再按一次「存成列印檔」，跳出來的視窗要按允許。");
+  },
   sheets() {
     const C = INKS[this.kit.ink], c = `rgb(${C.top})`; $("pick").innerHTML = ""; for (const k of this.kit.sheets) { const b = document.createElement("button"), f = SHEETS[k][1], t = []; b.type = "button"; for (let i = 0; i < 180; i++) { const g = i * Math.PI / 90; let r = 300; while (r > 0 && !f(Math.cos(g) * r, Math.sin(g) * r)) r -= 1; t.push((Math.cos(g) * r).toFixed(1) + " " + (Math.sin(g) * r).toFixed(1)); } const d = "M" + t.join("L") + "Z"; b.innerHTML = `<svg viewBox="-290 -290 580 600" aria-hidden="true"><path d="${d}" transform="translate(3 13)" fill="#3f5a54"/><path d="${d}" transform="translate(0 5)" fill="${C.dark}"/><path d="${d}" fill="${c}"/></svg>${SHEETS[k][0]}`; b.addEventListener("click", () => this.pick(k)); $("pick").append(b); }
   },
@@ -96,9 +112,7 @@ export const Make = {
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", () => { P.line = null; P.draw(); });
     // 用鍵盤：按 Enter 摺一次；剪的時候照樣品剪一刀
     cv.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); if (this.step === FOLD) fold(); else if (this.step === CUT) { const D = this.kit.demo, s = D[(P.cuts + 3) % D.length].cuts, c = s[1 + P.cuts % (s.length - 1)], a = 2 * Math.PI / P.layers; this.cut(P.cut(c.map(([u, r]) => [Math.sin(u * a) * r * 270, -Math.cos(u * a) * r * 270]))); } });
-    const b = $("b1"); let held = false; b.addEventListener("pointerdown", e => { if (this.step === PRINT && this.bed.n < LAYERS) { held = true; b.setPointerCapture(e.pointerId); this.press(); } }); for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(n, () => this.release());
-    b.addEventListener("contextmenu", e => e.preventDefault()); b.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && this.step === PRINT && this.bed.n < LAYERS) { e.preventDefault(); held = true; if (!e.repeat) this.press(); } }); b.addEventListener("keyup", () => this.release());
-    b.addEventListener("click", () => { if (held) { held = false; return; } this.main(); }); $("b2").addEventListener("click", () => this.second()); $("swap").addEventListener("click", () => { if (P.busy) return; this.shot = false; this.to(PICK); });
+    $("b1").addEventListener("click", () => this.main()); $("b2").addEventListener("click", () => this.second()); $("swap").addEventListener("click", () => { if (P.busy) return; if (this.step > OPEN) return this.back(); this.shot = false; this.to(PICK); });
     const rc = $("win"); let d = null; rc.addEventListener("pointerdown", e => { if (!this.room) return; rc.setPointerCapture(e.pointerId); d = [e.clientX, e.clientY, this.room.az, this.room.el]; }); rc.addEventListener("pointermove", e => { if (d) this.room.setSun(d[2] - (e.clientX - d[0]) * .28, d[3] - (e.clientY - d[1]) * .16); }); for (const n of ["pointerup", "pointercancel"]) rc.addEventListener(n, () => d = null);
     rc.addEventListener("keydown", e => { const k = { ArrowLeft: [6, 0], ArrowRight: [-6, 0], ArrowUp: [0, 4], ArrowDown: [0, -4] }[e.key]; if (k && this.room) { e.preventDefault(); this.room.setSun(this.room.az + k[0], this.room.el + k[1]); } });
     wide.addEventListener("change", () => { if (this.on()) { this.show(); if (wide.matches || this.step === HANG) this.window(); } });

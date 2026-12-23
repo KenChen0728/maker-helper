@@ -1,9 +1,10 @@
 /* 掃描剪紙：像 iPhone 掃描文件那樣。對著剪紙，找到了就描出邊；拿穩一下才拍；
    拍下來先定格，再把剪紙從照片裡拉出來、拉平，變成預覽。
    相機打不開（沒答應、沒有相機、在 Claude 裡）就改用一般的拍照。 */
-import { readCanvas, spot } from "./photo.js?v=2026.12.23.5";
-import { flatten } from "./flat.js?v=2026.12.23.5";
-import { N } from "./paper.js?v=2026.12.23.5";
+import { readCanvas, spot } from "./photo.js?v=2026.12.23.6";
+import { flatten } from "./flat.js?v=2026.12.23.6";
+import { N, PPM } from "./paper.js?v=2026.12.23.6";
+import { Ring } from "./ring.js?v=2026.12.23.6";
 
 const $ = id => document.getElementById(id), HOLD = 900, nap = ms => new Promise(r => setTimeout(r, ms)), still = matchMedia("(prefers-reduced-motion:reduce)");
 const small = document.createElement("canvas"), sx = small.getContext("2d", { willReadFrequently: true });
@@ -46,16 +47,18 @@ export const Scan = {
     let r; try { r = readCanvas(shot); } catch { r = { why: "none" }; } if (!r.F) return this.again(r.why === "edge" ? HINT.edge : HINT.lost);
     const box = r.box, raw = r.F; const z = flatten(raw); r = { ...z, how: r.how }; if (run !== this.run) return; await this.fly(shot, box, raw, r.F); if (run !== this.run) return; this.r = r;
     if (!this.o.keep) { const o = this.o; this.close(); return o.use(r); }
-    const bad = r.n === 1; el.className = "done"; this.say(bad ? "看起來歪歪的。壓平一點，從正上方再掃一次。" : "拉平了，和剪的一樣嗎？"); $("scA").textContent = bad ? "還是用這一片" : "再掃一次"; $("scB").textContent = bad ? "再掃一次" : this.o.keep; $("scB").focus({ preventScroll: true });
+    const bad = r.n === 1; el.className = "done"; this.ring(r); this.say(bad ? "看起來歪歪的。壓平一點，從正上方再掃一次。" : "點圓點，可以換掛環的位置。"); $("scA").textContent = bad ? "還是用這一片" : "再掃一次"; $("scB").textContent = bad ? "再掃一次" : this.o.keep; $("scB").focus({ preventScroll: true });
   },
   /* 剪紙從照片裡拉出來：先蓋在原本的位置，再移到中間，一邊變平 */
   async fly(shot, box, raw, flat) {
     const pic = F => { const c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), I = x.createImageData(N, N); let l = N, t = N, r = 0, b = 0; for (let i = 0; i < F.length; i++) if (F[i]) { const X = i % N, Y = i / N | 0; I.data[4 * i] = 193; I.data[4 * i + 1] = 57; I.data[4 * i + 2] = 45; I.data[4 * i + 3] = 255; if (X < l) l = X; if (X > r) r = X; if (Y < t) t = Y; if (Y > b) b = Y; } x.putImageData(I, 0, 0); return { c, s: Math.max(r - l, b - t), x: (l + r) / 2, y: (t + b) / 2 }; };
-    const A = pic(raw), B = pic(flat), P = $("scP"), W = P.clientWidth, H = P.clientHeight, big = Math.min(W * .84, (H - 260) * .95), k = W / shot.width, a = Math.max(box.r - box.l, box.b - box.t) * k / A.s, z = big / B.s, at = (o, s, x, y) => `translate(${x - o.x * s}px,${y - o.y * s}px) scale(${s})`, mx = W / 2, my = (H - 60) / 2;
+    const A = pic(raw), B = pic(flat), P = $("scP"), W = P.clientWidth, H = P.clientHeight, big = Math.min(W * .77, (H - 260) * .95), k = W / shot.width, a = Math.max(box.r - box.l, box.b - box.t) * k / A.s, z = this.size = big / B.s, at = (o, s, x, y) => `translate(${x - o.x * s}px,${y - o.y * s}px) scale(${s})`, mx = W / 2, my = (H - 60) / 2;
     P.replaceChildren(A.c, B.c); $("scan").classList.add("out"); if (still.matches) { A.c.remove(); B.c.style.transform = at(B, z, mx, my); return nap(100); }
     const x0 = (box.l + box.r) / 2 * k, y0 = (box.t + box.b) / 2 * k, t = { duration: 620, delay: 260, easing: "cubic-bezier(.3,.7,.2,1)", fill: "both" }; A.c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, fill: "backwards" });
     A.c.animate([{ transform: at(A, a, x0, y0), opacity: 1 }, { opacity: 1, offset: .35 }, { transform: at(A, big / A.s, mx, my), opacity: 0 }], t); await B.c.animate([{ transform: at(B, a * A.s / B.s, x0, y0), opacity: 0 }, { opacity: 1, offset: .5 }, { transform: at(B, z, mx, my), opacity: 1 }], t).finished.catch(() => { });
   },
+  /* 預覽：可以換掛環的位置 */
+  ring(r) { const P = $("scP"), d = document.createElement("div"), w = 84 * PPM * this.size; d.className = "ring"; Object.assign(d.style, { width: w + "px", height: w + "px", left: P.clientWidth / 2 - w / 2 + "px", top: (P.clientHeight - 60) / 2 - w / 2 + "px" }); P.replaceChildren(d); r.part = new Ring(d, p => { r.part = p; }).set(r.F, r.n === 6 || r.n === 3); },
   again(why) { const run = ++this.run; $("scP").replaceChildren(); $("scan").className = "live"; $("scV").play().catch(() => { }); if (why) this.say(why); setTimeout(() => { if (run === this.run) this.look(run); }, why ? 1600 : 0); },
   bind() {
     this.ok = 1; $("scX").addEventListener("click", () => this.close()); $("scG").addEventListener("click", () => { if ($("scan").className === "nocam") { const f = this.o.file; this.close(); return f.click(); } if ($("scan").className === "live" && $("scV").videoWidth) { this.run++; this.snap(this.run); } });

@@ -1,10 +1,11 @@
 /* 老師看的頁：登入、首頁、我的課、一堂課的資料夾、接到新的課。孩子和基地的電腦看不到這些頁。 */
-import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, ticked, tick, left, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.23.5";
-import { PLAN } from "./plan.js?v=2026.12.23.5";
-import { pane, light } from "./art.js?v=2026.12.23.5";
-import { FIRE, VERSION } from "./site.js?v=2026.12.23.5";
-import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.23.5";
-import * as K from "./klass.js?v=2026.12.23.5";
+import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, ticked, tick, left, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.23.6";
+import { PLAN } from "./plan.js?v=2026.12.23.6";
+import { pane, light, flat } from "./art.js?v=2026.12.23.6";
+import { FIRE, VERSION } from "./site.js?v=2026.12.23.6";
+import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.23.6";
+import * as K from "./klass.js?v=2026.12.23.6";
+import { plates, dishes, many, longest } from "./plates.js?v=2026.12.23.6";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const back = (to, t) => `<a class="back" href="#${to}">‹ ${esc(t)}</a>`;
@@ -71,7 +72,7 @@ export function kind(id) {
 
 /* ---------- 一堂課的資料夾 ---------- */
 export function folder(id) {
-  const t = theme(id), k = kindOf(t), s = state(t), el = $("folder"), x = coming(t) || been(t)[0], d = coming(t) ? daysTo(x) : 0, old = been(t), tip = advice(t), room = K.now(), here = room && room.id === id, lend = K.lent(id);
+  gone = null; const t = theme(id), k = kindOf(t), s = state(t), el = $("folder"), x = coming(t) || been(t)[0], d = coming(t) ? daysTo(x) : 0, old = been(t), tip = advice(t), room = K.now(), here = room && room.id === id, lend = K.lent(id);
   const facts = [x && days(x, s === "done"), t.hours, x && x.place, x && x.who].filter(Boolean).map(esc).join("，");
   const go = [t.plan && ["show" + id, "上課模式", "用你自己的電腦接大螢幕，直接放"], t.kid && [t.kid, "孩子那一頁", "孩子只看得到這一堂"], t.plan && ["plan" + id, "流程和分工", "兩小時怎麼上，大的小的各做什麼"], t.build && [t.build[0], t.build[1], t.build[2]]].filter(Boolean);
   const openup = t.plan ? `<div class="openup"><button class="main" type="button" id="openup">${here ? "回到講桌" : "開教室"}</button><p>${here ? `孩子 ${room.kid}，大螢幕 ${room.big}` : room ? `「${esc(theme(room.id).name)}」還開著，按了會先關掉那一間的大螢幕。` : `${d > 0 ? "還沒到那一天，現在按就當作排演。" : ""}你的手機會變成遙控器，大螢幕和孩子輸入號碼就進來，不用登入。`}</p>${lend && !here ? `<p class="lend">孩子的號碼 <b>${lend.n}</b> 還能用到${night(lend.till)}，回家也能玩。<button class="sub" type="button" id="revoke">現在就關掉</button></p>` : ""}</div>` : "";
@@ -83,16 +84,25 @@ export function folder(id) {
       ${s === "done" ? felt + openup : openup + felt}
       ${t.todo && s === "next" ? `<section class="todo"><h2>準備到哪</h2><ul>${t.todo.map((x, i) => `<li><label><input type="checkbox" data-i="${i}" ${ticked(t, i) ? "checked" : ""}><span>${esc(x)}</span></label></li>`).join("")}</ul></section>` : ""}
       ${go.length ? `<nav class="doors">${go.map(g => `<a ${/^https:/.test(g[0]) ? `href="${esc(g[0])}" target="_blank" rel="noopener"` : `href="#${g[0]}"`}><b>${g[1]}</b><span>${g[2]}</span></a>`).join("")}</nav>` : ""}
-      ${t.files ? `<section class="files"><h2>要印的</h2><ul>${t.files.map(f => `<li><button type="button" data-f="${f[1]}"><b>${f[0]}</b><span>${f[2]}</span></button></li>`).join("")}</ul></section>` : ""}
+      ${t.files || paper(t) ? `<section class="files"><h2>要印的</h2>${paper(t) ? `<div id="tray" data-id="${id}"></div>` : ""}<ul>${(t.files || []).map(f => `<li><button type="button" data-f="${f[1]}"><b>${f[0]}</b><span>${f[2]}</span></button></li>`).join("")}</ul></section>` : ""}
       ${s !== "next" ? `<div class="go"><a class="${t.plan ? "sub" : "main"}" href="#new" id="again">${s === "idea" ? "排一天來上" : "再上一次"}</a></div>` : ""}</div>`;
+  shelve(id);
   for (const c of el.querySelectorAll("[data-i]")) c.addEventListener("change", () => tick(t, +c.dataset.i, c.checked));
-  for (const b of el.querySelectorAll("[data-f]")) b.addEventListener("click", async () => { const s = b.querySelector("span"), old = s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.23.5")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
+  for (const b of el.querySelectorAll("[data-f]")) b.addEventListener("click", async () => { const s = b.querySelector("span"), old = s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.23.6")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
   for (const a of el.querySelectorAll("[data-n]")) a.addEventListener("input", () => { const x = old[+a.dataset.n], n = { ...(note(t, x) || {}) }; n[a.dataset.k] = a.value.trim(); const say = a.closest("details").querySelector(".saved"); clearTimeout(say.slow); say.slow = setTimeout(() => say.textContent = "還沒連上網路，先記在這台，連上會自己補。", 5000); const run = say.run = (say.run || 0) + 1; write(t, x, n).then(ok => { if (run !== say.run) return; clearTimeout(say.slow); say.textContent = ok ? "記好了" : "沒有存成，先記在這台，下次打開會再試。"; }); });
   const ag = $("again"), op = $("openup"), rv = $("revoke"); if (rv) rv.addEventListener("click", () => { K.revoke(id); folder(id); }); if (ag) ag.addEventListener("click", () => { fresh.theme = t.id; }); if (op) op.addEventListener("click", () => { if (!here) K.open(id, t.plan, PLAN[t.plan].steps[0].m, until(t)); location.hash = "desk"; });
 }
-/* 存檔：在 Claude 裡要先問過你；放到自己的網站就直接下載。回傳有沒有存成 */
+/* 掃過的剪紙：手機一掃，電腦這一頁就出現，直接下載列印檔 */
+const paper = t => /^(paper|snow)$/.test(t.kid || ""); let gone = null;
+export function shelve(id) {
+  const el = $("tray"); if (!el || el.dataset.id !== id) return; const T = K.tray(id), P = T.map(o => o.part), n = T.length, key = T.map(o => o.x + o.raw.a).join() + (gone ? "-" + gone.length : ""); if (el.dataset.key === key) return; el.dataset.key = key;
+  el.innerHTML = (n ? `<ul><li><button type="button" id="trSave"><b>剪好的 ${n} 片</b><span>${many(dishes(n))}，粗估一盤 ${longest(P)} 分鐘</span></button></li></ul><div class="ten">${P.map((p, i) => `<button type="button" class="glass" data-x="${i}" aria-label="第 ${i + 1} 片，點一下拿掉">${flat(p)}</button>`).join("")}</div>` : `<p class="d">用手機掃過的剪紙會收在這裡，電腦打開這一頁就能下載列印檔。</p>`) + `<p class="tr" role="status">${gone ? `<span>拿掉 ${gone.length} 片了 <button type="button" class="sub" id="trBack">放回來</button></span>` : n ? "<span>不要的點一下就拿掉</span>" : ""}${n ? `<button type="button" class="sub" id="trAll">印完了，全部清掉</button>` : ""}</p>`;
+  const drop = list => { gone = list; K.toss(list); shelve(id); }; for (const b of el.querySelectorAll("[data-x]")) b.addEventListener("click", () => drop([T[+b.dataset.x]])); const on = (k, f) => { const b = $(k); if (b) b.addEventListener("click", f); };
+  on("trAll", () => drop(T)); on("trBack", () => { const g = gone; gone = null; K.untoss(g); shelve(id); }); on("trSave", async () => { const s = $("trSave").querySelector("span"), old = s.textContent; s.textContent = await plates(P) || "沒有存成，再按一次"; setTimeout(() => s.textContent = old, 9000); });
+}
+/* 存檔：在 Claude 裡要先問過你；放到自己的網站就直接下載。只有一個檔就不包 zip。回傳檔名，空的就是沒存成 */
 export async function save(name, data) {
-  try { const blob = data instanceof Blob ? data : new Blob([zip(data)], { type: "application/zip" }), dl = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null; if (dl) await dl.save({ filename: name, data: blob }); else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return true; } catch { return false; }
+  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null, lone = !dl && Array.isArray(data) && data.length === 1; if (lone) name = name.replace(/zip$/, "stl"); const blob = data instanceof Blob ? data : lone ? new Blob([data[0][1]], { type: "model/stl" }) : new Blob([zip(data)], { type: "application/zip" }); if (dl) await dl.save({ filename: name, data: blob }); else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } return name; } catch { return ""; }
 }
 /* 不壓縮的 zip */
 function zip(files) {

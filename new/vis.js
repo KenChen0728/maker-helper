@@ -1,23 +1,26 @@
 /* 上課模式每一段的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.23.5";
-import { SAMPLES } from "./samples.js?v=2026.12.23.5";
-import { Bed } from "./bed.js?v=2026.12.23.5";
-import { LAYERS } from "./part.js?v=2026.12.23.5";
-import { cutPart, pane, flat } from "./art.js?v=2026.12.23.5";
-import { toPath } from "./geo.js?v=2026.12.23.5";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.23.5";
+import { Paper, autoCut } from "./paper.js?v=2026.12.23.6";
+import { SAMPLES } from "./samples.js?v=2026.12.23.6";
+import { Bed } from "./bed.js?v=2026.12.23.6";
+import { LAYERS } from "./part.js?v=2026.12.23.6";
+import { cutPart, pane, flat } from "./art.js?v=2026.12.23.6";
+import { toPath } from "./geo.js?v=2026.12.23.6";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.23.6";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
 const beam = (x, y, n, c, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-4" y="-3" width="${n * 8}" height="8" rx="4" fill="#071318" opacity=".35"/><rect x="-4" y="-4" width="${n * 8}" height="8" rx="4" fill="${c}"/>${Array.from({ length: n }, (_, i) => `<circle cx="${i * 8}" r="2.5" fill="#1a272f"/>`).join("")}</g>`;
 const RULES = [["flee", "碰到紅色", "往後逃"], ["go", "看到東西", "往前衝"], ["wait", "都沒有", "停下來"]];
+function hanging(box, both) {
+  const F = cutPart("red", 3, true), P = cutPart("red", 3), two = d => `<path d="${d}" fill="#8a251c" fill-rule="evenodd" transform="translate(0 1)"/><path d="${d}" fill="#c1392d" fill-rule="evenodd"/>`, cord = d => `<path d="${d}" fill="none" stroke="#a8322a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>`, hole = (x, y) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#6d8280"/>`;
+  box.innerHTML = svg(both ? "-62 -68 124 150" : "-56 -68 112 122", `<path d="M-30 -40H30V44H-30Z" fill="#7d9290" opacity=".45" transform="translate(1.4 2)"/><path d="M-30 -40H30V44H-30Z" fill="#f7f4eb"/>${hole(-20, -35)}${hole(20, -35)}${hole(0, 40)}${cord("M-20 -35L0 -58L20 -35M0 -58V-68")}<g transform="translate(0 -4) scale(.82)">${two(toPath(F.loops))}</g><text x="0" y="34" text-anchor="middle" font-size="8.5" font-family="Iansui W, serif" fill="#4d5b60">新年快樂</text>${both ? cord("M0 40V52.5") + `<g transform="translate(0 ${52.5 + P.hang * .42}) scale(.42)">${two(toPath(P.loops))}</g>` : ""}`);
+}
 export const VIS = {
-  /* 紙窗花從中間撕開 */
-  tear(box) {
-    const p = cutPart("red", 7), d = toPath(p.loops), z = "M0 -40L4 -30L-3 -22L5 -12L-4 -4L4 6L-3 16L4 26L0 40", id = "t" + Math.random().toString(36).slice(2, 6);
-    box.innerHTML = svg("-50 -44 100 88", `<defs><clipPath id="${id}l"><path d="${z}H-60V-40Z"/></clipPath><clipPath id="${id}r"><path d="${z}H60V-40Z"/></clipPath></defs>` + ["l", "r"].map(s => `<g class="tear ${s}"><g clip-path="url(#${id}${s})"><path d="${d}" transform="translate(0 1)" fill="#8a251c" fill-rule="evenodd"/><path d="${d}" fill="#c1392d" fill-rule="evenodd"/></g></g>`).join(""));
-    return () => box.classList.toggle("torn");
+  /* 兩片一樣的窗花掛著，點一下吹風：紙的會彎，印的只會晃 */
+  blow(box, c) {
+    const d = toPath(cutPart("red", 7).loops), one = k => `<svg class="wind ${k}" viewBox="-38 -58 76 98" aria-hidden="true"><g><path d="M0 -58V-34" stroke="#8a251c" stroke-width="1"/><path d="${d}" transform="translate(0 1.1)" fill="#8a251c" fill-rule="evenodd"/><path d="${d}" fill="#c1392d" fill-rule="evenodd"/></g></svg>`;
+    box.innerHTML = `<div class="winds">${one("soft")}${one("hard")}</div>`; return () => c.done(box.classList.toggle("blowing"));
   },
   /* 先摺好、剪一刀，猜了再打開 */
   guess(box, c) { const P = new Paper(canvas(box)); autoCut(P, 3, [SAMPLES[0].cuts[3]]); P.draw(); return async () => { if (P.busy) return; if (P.k) { await P.open(); if (c.alive()) c.done(true); } else { await P.foldTo(3); if (c.alive()) c.done(false); } }; },
@@ -37,12 +40,14 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.23.5")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.23.6")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
-  /* 一層一層疊到 12 層 */
-  stack(box, c) { const B = new Bed(canvas(box)); B.set(cutPart("red", 7)); let on = false; return () => { if (on) return; on = true; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.to(B.n + Math.min(.05, (n - last) / 1000) * 1.6); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
+  /* 一層一層疊到 12 層：前兩層慢慢擠給大家看，再點一下就變快 */
+  stack(box, c) { const B = new Bed(canvas(box)); B.set(cutPart("red", 7)); let on = false, hurry = false; return () => { if (on) { hurry = true; return; } on = true; hurry = false; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.tick(Math.min(.05, (n - last) / 1000), B.n < 2 && !still.matches && !hurry); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
   rest(box, c, step) { box.innerHTML = pane(step.pic, 100); },
-  card(box) { const d = toPath(cutPart("red", 3).loops); box.innerHTML = svg("-52 -44 104 88", `<g transform="rotate(-4)"><path d="M-40 -36H40V36H-40Z" fill="#7d9290" opacity=".5" transform="translate(1.4 2.4)"/><path d="M-40 -36H40V36H-40Z" fill="#f7f4eb"/><path d="M0 -36V36" stroke="#dcd8cb" stroke-width=".6"/><g transform="translate(-19.5 -2) scale(.5)"><path d="${d}" fill="#8a251c" fill-rule="evenodd" transform="translate(0 1)"/><path d="${d}" fill="#c1392d" fill-rule="evenodd"/></g><text x="20.5" y="-12" text-anchor="middle" font-size="8" font-family="Iansui W, serif" fill="#4d5b60">新年快樂</text><path d="M8 -2H33M8 7H30M8 16H24" stroke="#9aa6a9" stroke-width="1" stroke-linecap="round"/></g>`); },
+/* 吊卡：自己剪的貼在厚卡片上，穿紅繩；下面再掛印好的那一片 */
+  card(box) { hanging(box, false); },
+  both(box) { hanging(box, true); },
   hang(box) { box.innerHTML = pane("bare", 100, "swing"); },
   /* 整個螢幕變黑，再點一下亮回來 */
   dark(box, c) { box.innerHTML = c.small ? `<b class="huge">亮著</b>` : pane("bare", 100); let off = false; return () => { off = !off; if (c.small) box.firstChild.textContent = off ? "全黑" : "亮著"; else document.body.classList.toggle("blackout", off); }; },
@@ -63,4 +68,4 @@ export const VIS = {
   sixty(box, c) { box.innerHTML = `<b class="huge">60</b>`; let end = 0; return () => { if (end) { end = 0; box.firstChild.textContent = "60"; return; } end = performance.now() + 6e4; const f = n => { if (!c.alive() || !end) return; const s = Math.max(0, Math.ceil((end - n) / 1000)); box.firstChild.textContent = s || "守住了"; if (s) requestAnimationFrame(f); else end = 0; }; requestAnimationFrame(f); }; }
 };
 /* 老師手機上，點圖會怎樣 */
-export const HINT = { tear: "撕開", guess: "打開看答案", loop: "停住", stack: "開始疊", dark: "變黑", half: "打開", act: "出題、揭曉", sixty: "開始倒數", walk: "停住" };
+export const HINT = { blow: "吹風", guess: "打開看答案", loop: "停住", stack: "開始疊", dark: "變黑", half: "打開", act: "出題、揭曉", sixty: "開始倒數", walk: "停住" };

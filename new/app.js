@@ -1,14 +1,14 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE } from "./site.js?v=2026.12.23.5";
-import { start, watch, state as store } from "./store.js?v=2026.12.23.5";
-import { theme, themes, coming } from "./courses.js?v=2026.12.23.5";
-import { PLAN } from "./plan.js?v=2026.12.23.5";
-import { pane } from "./art.js?v=2026.12.23.5";
-import { signed, setSigned, door, knock, home, kind, folder, make } from "./teacher.js?v=2026.12.23.5";
-import { Show, Desk } from "./show.js?v=2026.12.23.5";
-import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.5";
-import { Chase } from "./beast.js?v=2026.12.23.5";
-import * as K from "./klass.js?v=2026.12.23.5";
+import { FIRE } from "./site.js?v=2026.12.23.6";
+import { start, watch, state as store } from "./store.js?v=2026.12.23.6";
+import { theme, themes, coming } from "./courses.js?v=2026.12.23.6";
+import { PLAN } from "./plan.js?v=2026.12.23.6";
+import { pane } from "./art.js?v=2026.12.23.6";
+import { signed, setSigned, door, knock, home, kind, folder, make, shelve } from "./teacher.js?v=2026.12.23.6";
+import { Show, Desk } from "./show.js?v=2026.12.23.6";
+import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.6";
+import { Chase } from "./beast.js?v=2026.12.23.6";
+import * as K from "./klass.js?v=2026.12.23.6";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "desk", "show", "cover", "papermake", "beastmake"];
@@ -42,7 +42,8 @@ addEventListener("hashchange", () => go());
 /* 別的裝置改了什麼：教室關了，孩子和大螢幕就回大門；開著，大螢幕就跟著換頁 */
 watch((col, id) => {
   if (!at) return; if (col === "state") { net(); if (store.owner === false && signed.ok) { if (FIRE) { setSigned(false); if (!/door|cover|papermake|beastmake/.test(view)) { signed.after = at; word = "再登入一次。"; location.hash = "login"; } } else if (view === "door") signed.ok = false; } return; }
-  if (col === "room") { if (!signed.ok && /cover|papermake|beastmake|show/.test(view) && !inside()) { K.pass(""); word = view === "show" ? "下課了，謝謝大家。" : "這個號碼不能用了，再跟老師拿新的。"; location.hash = "door"; return; } if (view === "show") return at === "screen" && !K.now() ? void (location.hash = "door") : Show.sync(); if (view === "door" && !FIRE && K.now() && /^j\d{4}$/.test(location.hash.slice(1))) return knock(location.hash.slice(2)); if (view === "desk") return K.now() ? Desk.sync() : void (location.hash === "#desk" && (location.hash = "home")); if (view === "home") home(); return; }
+  if (col === "room") { if (!signed.ok && /cover|papermake|beastmake|show/.test(view) && !inside()) { K.pass(""); word = view === "show" ? "下課了，謝謝大家。" : "這個號碼不能用了，再跟老師拿新的。"; location.hash = "door"; return; } if (view === "show") return at === "screen" && !K.now() ? void (location.hash = "door") : Show.sync(); if (view === "door" && !FIRE && K.now() && /^j\d{4}$/.test(location.hash.slice(1))) return knock(location.hash.slice(2)); if (view === "desk") return K.now() ? Desk.sync() : void (location.hash === "#desk" && (location.hash = "home")); if (view === "home") home(); if (view === "folder") shelve(at.slice(1)); return; }
+  if (view === "folder" && /^cut-/.test(id || "")) return shelve(at.slice(1));
   if (/^(home|kind|folder)$/.test(view) && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && $(view).contains(document.activeElement))) route(at)[2]();
 });
 
