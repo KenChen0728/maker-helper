@@ -1,11 +1,11 @@
 /* 每一堂課的圖：作品最後會在哪裡，就畫那個地方。窗花在窗上、雪花在樹上、萬花筒從圓筒的洞看、年獸在晚上的村子外。
    都用剪紙的畫法：一片一片疊，邊緣一條暗邊，不用漸層。 */
-import { autoCut, Paper } from "./paper.js?v=2026.12.23.6";
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.6";
-import { toPart } from "./part.js?v=2026.12.23.6";
-import { toPath } from "./geo.js?v=2026.12.23.6";
-import { face, curve, maskPath } from "./nian.js?v=2026.12.23.6";
-import { tree, tiers, flake, field } from "./tree.js?v=2026.12.23.6";
+import { autoCut, Paper } from "./paper.js?v=2026.12.23.7";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.7";
+import { toPart } from "./part.js?v=2026.12.23.7";
+import { toPath } from "./geo.js?v=2026.12.23.7";
+import { face, curve, maskPath } from "./nian.js?v=2026.12.23.7";
+import { tree, tiers, flake, field } from "./tree.js?v=2026.12.23.7";
 
 const scratch = new Paper(document.createElement("canvas")), cache = {};
 export const cutPart = (s, i, plain) => { const k = s + i + (plain || ""); if (!cache[k]) { const c = (s === "snow" ? SNOW : SAMPLES)[i]; cache[k] = toPart(autoCut(scratch, c.k, c.cuts, c.way), plain); } return cache[k]; };

@@ -1,11 +1,11 @@
 /* 老師看的頁：登入、首頁、我的課、一堂課的資料夾、接到新的課。孩子和基地的電腦看不到這些頁。 */
-import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, ticked, tick, left, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.23.6";
-import { PLAN } from "./plan.js?v=2026.12.23.6";
-import { pane, light, flat } from "./art.js?v=2026.12.23.6";
-import { FIRE, VERSION } from "./site.js?v=2026.12.23.6";
-import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.23.6";
-import * as K from "./klass.js?v=2026.12.23.6";
-import { plates, dishes, many, longest } from "./plates.js?v=2026.12.23.6";
+import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, ticked, tick, left, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.23.7";
+import { PLAN } from "./plan.js?v=2026.12.23.7";
+import { pane, light, flat } from "./art.js?v=2026.12.23.7";
+import { FIRE, VERSION } from "./site.js?v=2026.12.23.7";
+import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.23.7";
+import * as K from "./klass.js?v=2026.12.23.7";
+import { plates, dishes, many, longest } from "./plates.js?v=2026.12.23.7";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const back = (to, t) => `<a class="back" href="#${to}">‹ ${esc(t)}</a>`;
@@ -88,7 +88,7 @@ export function folder(id) {
       ${s !== "next" ? `<div class="go"><a class="${t.plan ? "sub" : "main"}" href="#new" id="again">${s === "idea" ? "排一天來上" : "再上一次"}</a></div>` : ""}</div>`;
   shelve(id);
   for (const c of el.querySelectorAll("[data-i]")) c.addEventListener("change", () => tick(t, +c.dataset.i, c.checked));
-  for (const b of el.querySelectorAll("[data-f]")) b.addEventListener("click", async () => { const s = b.querySelector("span"), old = s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.23.6")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
+  for (const b of el.querySelectorAll("[data-f]")) b.addEventListener("click", async () => { const s = b.querySelector("span"), old = s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.23.7")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
   for (const a of el.querySelectorAll("[data-n]")) a.addEventListener("input", () => { const x = old[+a.dataset.n], n = { ...(note(t, x) || {}) }; n[a.dataset.k] = a.value.trim(); const say = a.closest("details").querySelector(".saved"); clearTimeout(say.slow); say.slow = setTimeout(() => say.textContent = "還沒連上網路，先記在這台，連上會自己補。", 5000); const run = say.run = (say.run || 0) + 1; write(t, x, n).then(ok => { if (run !== say.run) return; clearTimeout(say.slow); say.textContent = ok ? "記好了" : "沒有存成，先記在這台，下次打開會再試。"; }); });
   const ag = $("again"), op = $("openup"), rv = $("revoke"); if (rv) rv.addEventListener("click", () => { K.revoke(id); folder(id); }); if (ag) ag.addEventListener("click", () => { fresh.theme = t.id; }); if (op) op.addEventListener("click", () => { if (!here) K.open(id, t.plan, PLAN[t.plan].steps[0].m, until(t)); location.hash = "desk"; });
 }
