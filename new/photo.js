@@ -1,7 +1,7 @@
 /* 拍一張剪好的紙 → 和螢幕上剪的一樣的紙。先找紅色；沒有紅色，就找和底色不一樣的那一塊，
    所以白紙放深色桌上、藍紙黑紙放白紙上都可以。要從正上方拍，紙的四邊留一點底色。 */
-import { R } from "./geo.js?v=2026.12.23.2";
-import { N } from "./paper.js?v=2026.12.23.2";
+import { R } from "./geo.js?v=2026.12.23.3";
+import { N } from "./paper.js?v=2026.12.23.3";
 
 const C = N / 2, RAD = 270;
 export async function readPhoto(file) {
@@ -15,6 +15,15 @@ function split(v, min) {
 }
 /* 紅的程度：紅比綠、藍多多少，再除以亮度，陰影裡也認得出來 */
 function redness(d, n) { const v = new Float32Array(n); for (let i = 0; i < n; i++) { const r = d[4 * i]; v[i] = Math.max(0, r - Math.max(d[4 * i + 1], d[4 * i + 2])) / Math.max(r, 60); } return v; }
+/* 紅紙的第二遍：紙會翹，洞裡的陰影會反射一點紅光，只看比例會被當成紙。
+   拿旁邊真的紙當標準，紅的分量不到七成就是洞。big 是第一遍找到的那一塊 */
+function holes(d, w, big) {
+  const c = i => Math.max(0, d[4 * i] - Math.max(d[4 * i + 1], d[4 * i + 2])), n = d.length / 4, h = n / w, r = Math.max(8, Math.round(Math.sqrt(big.length) / 9)), W1 = w + 1; let v = new Float32Array(n); const on = new Uint8Array(n); for (const i of big) on[i] = 1;
+  for (let k = 0; k < 3; k++) { // 先跟附近平均比，把明顯是洞的拿掉，再算一次平均
+    const A = new Float64Array(W1 * (h + 1)), K = new Uint32Array(W1 * (h + 1)); for (let y = 0; y < h; y++) { let a = 0, m = 0; for (let x = 0; x < w; x++) { const i = y * w + x; if (on[i]) { a += c(i); m++; } const j = (y + 1) * W1 + x + 1; A[j] = A[j - W1] + a; K[j] = K[j - W1] + m; } }
+    v = new Float32Array(n); for (const i of big) { const x = i % w, y = i / w | 0, l = Math.max(0, x - r), q = Math.min(w, x + r + 1), u = Math.max(0, y - r) * W1, b = Math.min(h, y + r + 1) * W1, m = K[b + q] - K[u + q] - K[b + l] + K[u + l]; if (m) v[i] = c(i) / ((A[b + q] - A[u + q] - A[b + l] + A[u + l]) / m); } for (const i of big) on[i] = v[i] > .8 ? 1 : 0;
+  } return v;
+}
 /* 不是紅的：先從照片四邊估出底色（亮度會漸層，所以用一個斜面去配），再看每一點和底色差多少 */
 function unlike(d, w, h) {
   const E = Math.max(4, Math.round(Math.min(w, h) * .025)), P = []; for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 3) if (x < E || y < E || x >= w - E || y >= h - E) P.push(y * w + x);
@@ -25,7 +34,7 @@ function unlike(d, w, h) {
 export function readPixels(d, w, h) {
   let v = redness(d, w * h), th = split(v, .3), m, big = null; const G = { nx: w, ny: h, ppm: 1, W: w, H: h };
   const pick = () => { m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = v[i] > th ? 1 : 0; big = null; R.components(m.slice(), w, h, l => { if (!big || l.length > big.length) big = l; return false; }); return !!big && big.length >= w * h * .02; };
-  if (!pick()) { v = unlike(d, w, h); th = split(v, .15); if (!pick()) return { why: "none" }; }
+  if (!pick()) { v = unlike(d, w, h); th = split(v, .15); if (!pick()) return { why: "none" }; } else { v = holes(d, w, big); th = .66; if (!pick()) return { why: "none" }; }
   m = new Uint8Array(w * h); let l = w, r = 0, t = h, b = 0; for (const i of big) { m[i] = 1; const px = i % w, py = i / w | 0; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > b) b = py; } if (l < 2 || t < 2 || r > w - 3 || b > h - 3) return { why: "edge" };
   const P = [], v2 = [0, 0, 0, 0, 0]; for (const i of big) { const px = i % w, y = i / w | 0; v2[0] += px; v2[1] += y; v2[2] += px * px; v2[3] += y * y; v2[4] += px * y; if (!m[i - 1] || !m[i + 1] || !m[i - w] || !m[i + w]) P.push([px + .5, y + .5]); }
   const k = big.length, mx = v2[0] / k, my = v2[1] / k, a = v2[2] / k - mx * mx, c = v2[3] / k - my * my, e = v2[4] / k - mx * my;

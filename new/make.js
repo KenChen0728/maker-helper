@@ -1,12 +1,12 @@
 /* 孩子那一頁：剪紙變立體。窗花（摺三次，8 層）和雪花（摺三等份，12 層）是同一套，只換紙和顏色。
    挑紙 → 摺 → 剪 → 打開 → 一層一層印 → 掛起來（窗花掛窗上，雪花掛樹上）。隨時可以換一張紙，也可以直接拍真的剪紙。 */
-import { Paper, SHEETS, INKS, FOLDS } from "./paper.js?v=2026.12.23.2";
-import { readPhoto } from "./photo.js?v=2026.12.23.2";
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.2";
-import { toPart, estimate, LAYERS } from "./part.js?v=2026.12.23.2";
-import { Bed } from "./bed.js?v=2026.12.23.2";
-import { Tree } from "./tree.js?v=2026.12.23.2";
-import { save } from "./teacher.js?v=2026.12.23.2";
+import { Paper, SHEETS, INKS, FOLDS } from "./paper.js?v=2026.12.23.3";
+import { readPhoto } from "./photo.js?v=2026.12.23.3";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.3";
+import { toPart, estimate, LAYERS } from "./part.js?v=2026.12.23.3";
+import { Bed } from "./bed.js?v=2026.12.23.3";
+import { Tree } from "./tree.js?v=2026.12.23.3";
+import { save } from "./teacher.js?v=2026.12.23.3";
 
 const $ = id => document.getElementById(id);
 export const wide = matchMedia("(min-width:600px) and (min-height:480px)"); const still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
@@ -18,7 +18,7 @@ const KIT = {
 /* 三維的窗子：整個網站共用一個。雪花的樹也是 */
 let room = null, loading = null, tree = null;
 const getTree = (svg, n) => { tree = tree || new Tree(svg); if (tree.cap !== n) tree.build(n); return tree; };
-export const getRoom = (canvas, cols, rows) => (loading = loading || import("./room.js?v=2026.12.23.2")).then(({ Room }) => { if (room && room.cv === canvas && !room.dead) { if (room.cols !== cols || room.rows !== rows) room.build(cols, rows); } else { if (room) room.off(); room = new Room(canvas, cols, rows); } room.fit(); return room; }).catch(() => null);
+export const getRoom = (canvas, cols, rows) => (loading = loading || import("./room.js?v=2026.12.23.3")).then(({ Room }) => { if (room && room.cv === canvas && !room.dead) { if (room.cols !== cols || room.rows !== rows) room.build(cols, rows); } else { if (room) room.off(); room = new Room(canvas, cols, rows); } room.fit(); return room; }).catch(() => null);
 
 export const Make = {
   step: PICK, who: 0, parts: [null, null], paper: null, kit: null,
@@ -78,7 +78,7 @@ export const Make = {
   press() { if (this.step !== PRINT || this.timer || this.bed.n >= LAYERS) return; this.goal = 0; let last = performance.now(); const f = n => { const dt = Math.min(.05, (n - last) / 1000); last = n; const b = Math.floor(this.bed.n + 1e-6); this.bed.to(this.bed.n + dt * (still.matches ? 6 : 2.7)); const a = Math.floor(this.bed.n + 1e-6); if (a !== b || a >= LAYERS) this.show(); if (this.bed.n >= LAYERS) return this.halt(); if (this.goal && this.bed.n >= this.goal) { this.bed.to(this.goal); return this.halt(); } this.timer = requestAnimationFrame(f); }; this.timer = requestAnimationFrame(f); },
   release() { if (this.timer && !this.goal) this.goal = Math.max(1, Math.ceil(this.bed.n + .02)); },
   halt() { cancelAnimationFrame(this.timer); this.timer = 0; this.goal = 0; },
-  async save() { const p = this.parts[this.last || 0]; if (!p) return; const { toSTL } = await import("./room.js?v=2026.12.23.2"), e = estimate(p); await save(this.id === "snow" ? "snowflake.zip" : "window-flower.zip", [[this.id === "snow" ? "snowflake.stl" : "window-flower.stl", new Uint8Array(toSTL(p))]]) ? this.tell("存好了，解壓縮就能印", `直徑 6 公分、厚 2.4 公釐，估計一片 ${e.min} 分鐘左右，等試印才準。`) : this.tell("沒有存成", "再按一次「存成列印檔」，跳出來的視窗要按允許。"); },
+  async save() { const p = this.parts[this.last || 0]; if (!p) return; const { toSTL } = await import("./room.js?v=2026.12.23.3"), e = estimate(p); await save(this.id === "snow" ? "snowflake.zip" : "window-flower.zip", [[this.id === "snow" ? "snowflake.stl" : "window-flower.stl", new Uint8Array(toSTL(p))]]) ? this.tell("存好了，解壓縮就能印", `直徑 6 公分、厚 2.4 公釐，估計一片 ${e.min} 分鐘左右，等試印才準。`) : this.tell("沒有存成", "再按一次「存成列印檔」，跳出來的視窗要按允許。"); },
   sheets() {
     const C = INKS[this.kit.ink], c = `rgb(${C.top})`; $("pick").innerHTML = ""; for (const k of this.kit.sheets) { const b = document.createElement("button"), f = SHEETS[k][1], t = []; b.type = "button"; for (let i = 0; i < 180; i++) { const g = i * Math.PI / 90; let r = 300; while (r > 0 && !f(Math.cos(g) * r, Math.sin(g) * r)) r -= 1; t.push((Math.cos(g) * r).toFixed(1) + " " + (Math.sin(g) * r).toFixed(1)); } const d = "M" + t.join("L") + "Z"; b.innerHTML = `<svg viewBox="-290 -290 580 600" aria-hidden="true"><path d="${d}" transform="translate(3 13)" fill="#3f5a54"/><path d="${d}" transform="translate(0 5)" fill="${C.dark}"/><path d="${d}" fill="${c}"/></svg>${SHEETS[k][0]}`; b.addEventListener("click", () => this.pick(k)); $("pick").append(b); }
   },

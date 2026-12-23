@@ -1,12 +1,12 @@
 /* 上課模式每一段的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.23.2";
-import { SAMPLES } from "./samples.js?v=2026.12.23.2";
-import { Bed } from "./bed.js?v=2026.12.23.2";
-import { LAYERS } from "./part.js?v=2026.12.23.2";
-import { cutPart, pane, flat } from "./art.js?v=2026.12.23.2";
-import { toPath } from "./geo.js?v=2026.12.23.2";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.23.2";
+import { Paper, autoCut } from "./paper.js?v=2026.12.23.3";
+import { SAMPLES } from "./samples.js?v=2026.12.23.3";
+import { Bed } from "./bed.js?v=2026.12.23.3";
+import { LAYERS } from "./part.js?v=2026.12.23.3";
+import { cutPart, pane, flat } from "./art.js?v=2026.12.23.3";
+import { toPath } from "./geo.js?v=2026.12.23.3";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.23.3";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
@@ -37,11 +37,11 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.23.2")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.23.3")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
   /* 一層一層疊到 12 層 */
   stack(box, c) { const B = new Bed(canvas(box)); B.set(cutPart("red", 7)); let on = false; return () => { if (on) return; on = true; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.to(B.n + Math.min(.05, (n - last) / 1000) * 1.6); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
-  rest(box) { box.innerHTML = `<b class="huge" data-clock></b>`; },
+  rest(box, c, step) { box.innerHTML = pane(step.pic, 100); },
   card(box) { const d = toPath(cutPart("red", 3).loops); box.innerHTML = svg("-52 -44 104 88", `<g transform="rotate(-4)"><path d="M-40 -36H40V36H-40Z" fill="#7d9290" opacity=".5" transform="translate(1.4 2.4)"/><path d="M-40 -36H40V36H-40Z" fill="#f7f4eb"/><path d="M0 -36V36" stroke="#dcd8cb" stroke-width=".6"/><g transform="translate(-19.5 -2) scale(.5)"><path d="${d}" fill="#8a251c" fill-rule="evenodd" transform="translate(0 1)"/><path d="${d}" fill="#c1392d" fill-rule="evenodd"/></g><text x="20.5" y="-12" text-anchor="middle" font-size="8" font-family="Iansui W, serif" fill="#4d5b60">新年快樂</text><path d="M8 -2H33M8 7H30M8 16H24" stroke="#9aa6a9" stroke-width="1" stroke-linecap="round"/></g>`); },
   hang(box) { box.innerHTML = pane("bare", 100, "swing"); },
   /* 整個螢幕變黑，再點一下亮回來 */
