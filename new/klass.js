@@ -1,0 +1,34 @@
+/* 教室：老師在自己的手機按「開教室」，才會有兩個號碼。別人的電腦不用登入，輸入號碼就進來。
+   號碼用到活動最後一天的半夜十二點；好幾天的活動，每天開都是同一組。
+   按「下課」，大螢幕馬上關；孩子的號碼留著，回家還能玩，要提早關就按「現在就關掉」。 */
+import { get, put, all, time } from "./store.js?v=2026.12.23.2";
+
+export const MANY = 36; // 一堂最多收幾片剪紙
+const four = no => { for (; ;) { const n = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); if (!no.includes(n) && !/(\d)\1\1/.test(n)) return n; } };
+export const midnight = (d = new Date(time()), more = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1 + more).getTime();
+export const now = () => { const k = get("room", "now"); return k && k.on && time() < k.till ? k : null; };
+/* 孩子的號碼，一個號碼一筆：id 是哪一堂，till 是用到什麼時候 */
+const kids = () => Object.entries(all("room")).filter(([k, v]) => /^kid\d{4}$/.test(k) && v).map(([k, v]) => ({ n: k.slice(3), ...v }));
+export const lent = id => kids().find(k => k.id === id && time() < k.till) || null;
+export const revoke = id => { const k = lent(id); put("teacher", "code-" + id, null); if (k) put("room", "kid" + k.n, null); };
+/* 這個號碼是哪一堂的；過期或沒有這個號碼就是 null */
+export const who = n => { const k = now(); if (k && n === k.big) return { id: k.id, big: true }; const p = /^\d{4}$/.test(n) && get("room", "kid" + n); return p && time() < p.till ? { id: p.id } : null; };
+export const open = (id, key, minutes, till) => {
+  for (const k of kids()) if (time() >= k.till) put("room", "kid" + k.n, null);
+  const c = get("teacher", "code-" + id), same = c && time() < c.till, used = kids().map(k => k.n), kid = same ? c.kid : four(used), big = same ? c.big : four([...used, kid]); clear(); till = Math.max(till, same ? c.till : 0);
+  put("teacher", "code-" + id, { kid, big, till }); put("room", "kid" + kid, { id, till }); put("room", "now", { on: true, id, key, kid, big, i: -1, n: 0, left: minutes * 60, end: 0, till: midnight() });
+};
+export const set = patch => { const k = now(); if (k) put("room", "now", { ...k, ...patch }); };
+export const close = () => { const k = get("room", "now"); if (k) put("room", "now", { on: false, id: k.id, till: 0 }); clear(); };
+/* 計時：end 是幾點結束；暫停的時候 end 是 0，剩多少記在 left */
+export const left = k => k.end ? Math.round((k.end - time()) / 1000) : k.left;
+/* 老師拍的剪紙，一格一片，幾片都可以。形狀記成一串數字（千分之一公釐，太粗的話列印檔會破洞），一片大約 10 KB */
+const cutId = i => "cut" + i, seen = new WeakMap();
+const read = c => { if (!seen.has(c)) seen.set(c, { loops: c.l.map(s => { const n = s.split(" ").map(Number), p = []; for (let j = 0; j < n.length; j += 2) p.push([n[j] / 1000, n[j + 1] / 1000]); return p; }), turn: c.t, hang: c.h, area: c.a }); return seen.get(c); };
+export const cuts = () => { const at = Object.keys(all("room")).filter(k => /^cut\d+$/.test(k) && get("room", k)).map(k => +k.slice(3)); return Array.from({ length: Math.max(-1, ...at) + 1 }, (_, i) => { const c = get("room", cutId(i)); return c ? read(c) : null; }); };
+export const hang = (i, part) => put("room", cutId(i), { l: part.loops.map(l => l.map(p => `${Math.round(p[0] * 1000)} ${Math.round(p[1] * 1000)}`).join(" ")), t: part.turn, h: part.hang, a: Math.round(part.area) });
+export const take = i => put("room", cutId(i), null);
+const clear = () => { for (const id of Object.keys(all("room"))) if (/^cut/.test(id)) put("room", id, null); };
+/* 這台裝置進的是哪一間：重新整理也還在，關掉分頁就沒有 */
+const PASS = "mh-pass";
+export const pass = v => { try { if (v === undefined) return sessionStorage.getItem(PASS) || ""; v ? sessionStorage.setItem(PASS, v) : sessionStorage.removeItem(PASS); } catch { } return v || ""; };

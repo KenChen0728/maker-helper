@@ -2,6 +2,22 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "class": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email === 'TEACHER_EMAIL'",
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'TEACHER_EMAIL'",
+      "kid": {
+        "$n": {
+          ".read": "$n.length === 4 && (!data.exists() || data.child('till').val() > now)",
+          ".validate": "$n.length === 4 && newData.child('id').isString() && newData.child('till').isNumber()"
+        }
+      },
+      "big": {
+        "$n": {
+          ".read": "$n.length === 4 && (!data.exists() || data.child('now/till').val() > now)",
+          ".validate": "$n.length === 4"
+        }
+      }
+    },
     "rooms": {
       "$room": {
         ".read": "$room.length === 22 && (!data.exists() || data.child('t').val() > now - 10800000)",

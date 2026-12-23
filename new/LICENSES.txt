@@ -1,0 +1,6 @@
+這個網站用到的東西：
+
+字型　芫荽（Iansui）　SIL Open Font License 1.1　https://github.com/ButTaiwan/iansui
+three.js r170　MIT License　Copyright 2010-2024 Three.js Authors
+uqr 0.1.3　MIT License　Copyright (c) Project Nayuki, Copyright (c) 2023 Anthony Fu
+Firebase JavaScript SDK　Apache License 2.0　Copyright Google LLC
