@@ -2,10 +2,10 @@
    寫好的在 plan.js；老師自己改過的（換照片、改字、加一張、拿掉、換順序）記在 deck-課的代號，蓋在上面。
    大螢幕沒有登入，讀不到老師那一格，所以開教室時抄一份到 room/deck，照片抄到 room/pic-…。
    縮圖是 slides.py 先拍好的（slides-paper.webp、slides-beast.webp），plan.js 或 vis.js 改過要重跑一次。 */
-import { PLAN } from "./plan.js?v=2026.12.24.2";
-import { get, put, pic } from "./store.js?v=2026.12.24.2";
-import { theme, kindOf } from "./courses.js?v=2026.12.24.2";
-import { now } from "./klass.js?v=2026.12.24.2";
+import { PLAN } from "./plan.js?v=2026.12.24.3";
+import { get, put, pic } from "./store.js?v=2026.12.24.3";
+import { theme, kindOf } from "./courses.js?v=2026.12.24.3";
+import { now } from "./klass.js?v=2026.12.24.3";
 
 const VER = (import.meta.url.split("?")[1] || ""), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const asset = f => f + (VER && "?" + VER); // 圖檔也帶版本號，更新時才不會拿到舊的
@@ -32,8 +32,11 @@ export function change(id, f) {
 /* 開教室：把改過的簡報和照片抄給大螢幕 */
 export function lend(id) { const D = get("teacher", "deck-" + id); if (!D) return; put("room", "deck", { ...D, id }); for (const m of Object.values(D.s || {})) if (m.ph && !m.off && !get("room", "pic-" + m.ph)) pic(m.ph).then(v => { const k = now(); if (v && k && k.id === id) put("room", "pic-" + m.ph, v); }); }
 
+/* 只給老師看的三行：問大的什麼、問小的什麼、帶孩子要注意什麼 */
+export const asks = s => { const L = [["big", "大的"], ["small", "小的"], ["care", "注意"]].filter(([k]) => s[k]).map(([k, w]) => `<p class="${k}"><b>${w}</b>${s[k]}</p>`).join(""); return L && `<div class="pair">${L}</div>`; };
+
 /* 一格縮圖：自己放的照片用照片；寫好的從長條圖切；都沒有就只有字 */
-const thumb = (id, s) => { const P = planOf(id), n = P ? P.steps.length : 1, bg = s.th ? `background-image:url(${esc(s.th)});background-size:cover;background-position:center` : s.nth >= 0 && !s.ph ? `background-image:url(${asset(`slides-${theme(id).plan}.webp`)});background-position:${(s.nth / Math.max(1, n - 1) * 100).toFixed(3)}% 0;background-size:${n * 100}% 100%` : ""; return `<span class="mini ${bg ? s.show[0] || s.show[1] ? "" : "bare" : "text"}">${bg ? `<i style="${bg}"></i>` : ""}<b>${esc(s.show[0] || s.show[1])}</b></span>`; };
+const thumb = (id, s) => { const P = planOf(id), n = P ? P.steps.length : 1, bg = s.th ? `background-image:url(${esc(s.th)});background-size:cover;background-position:center` : s.nth >= 0 && !s.ph ? `background-image:url(${asset(`slides-${theme(id).plan}.webp`)});--x:${(s.nth / Math.max(1, n - 1) * 100).toFixed(3)}%;--n:${n}` : ""; return `<span class="mini ${bg ? s.show[0] || s.show[1] ? s.wide && s.nth >= 0 && !s.ph ? "wide " + s.show[2] : "" : "bare" : "text"}">${bg ? `<i style="${bg}"></i>` : ""}<b>${esc(s.show[0] || s.show[1])}</b></span>`; };
 export const dark = id => { const t = theme(id); return !!t && kindOf(t).scene === "dusk"; };
 /* 簡報的縮圖列：課的頁面、改簡報、講桌共用。now＝大螢幕現在這張，look＝正在看的那張，more＝最後面多一格「加一張」 */
 export const deck = (id, { now = -1, look = -1, more = "" } = {}) => { const S = steps(id), n = S.length; return `<ol class="deck ${dark(id) ? "dark" : ""}" aria-label="簡報，${n} 張">${S.map((s, i) => `<li><button type="button" data-s="${i}" class="${i === now ? "now" : ""} ${i === look ? "look" : ""}" ${i === look ? 'aria-current="true"' : ""} aria-label="第 ${i + 1} 張，${esc(s.show[0] || s.h)}${s.m ? `，${s.m} 分鐘` : ""}${i === now ? "，大螢幕現在這張" : ""}">${thumb(id, s)}<small><b>${i + 1}</b>${i === now ? "大螢幕現在這張" : s.my ? "有提醒" : s.m ? clock(s.t) : ""}</small></button></li>`).join("")}${more}</ol>`; };

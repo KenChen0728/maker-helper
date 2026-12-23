@@ -2,19 +2,19 @@
    上課模式＝大螢幕：左邊一張圖，右邊一句話，上面剩幾分鐘。鍵盤和簡報筆都能翻頁。
    講桌＝老師的手機：看得到大螢幕現在的樣子，加上只給老師看的提醒；在這裡換頁、點圖、拍照，大螢幕跟著動。
          下面一排縮圖可以先看別張：那時候只有手機在動，按「大螢幕切到這張」才會真的切過去。 */
-import { VIS, HINT } from "./vis.js?v=2026.12.24.2";
-import { theme, kindOf, night, ended } from "./courses.js?v=2026.12.24.2";
-import { pane, flat } from "./art.js?v=2026.12.24.2";
-import { readPhoto } from "./photo.js?v=2026.12.24.2";
-import { Scan } from "./scan.js?v=2026.12.24.2";
-import { toPart } from "./part.js?v=2026.12.24.2";
-import { plates, dishes, many } from "./plates.js?v=2026.12.24.2";
-import { qr } from "./qr.js?v=2026.12.24.2";
-import { signed } from "./teacher.js?v=2026.12.24.2";
-import { time, state as store } from "./store.js?v=2026.12.24.2";
-import * as K from "./klass.js?v=2026.12.24.2";
-import { leave } from "./leave.js?v=2026.12.24.2";
-import { deck, reveal, steps, dark, clock, asset } from "./deck.js?v=2026.12.24.2";
+import { VIS, HINT } from "./vis.js?v=2026.12.24.3";
+import { theme, kindOf, night, ended } from "./courses.js?v=2026.12.24.3";
+import { pane, flat } from "./art.js?v=2026.12.24.3";
+import { readPhoto } from "./photo.js?v=2026.12.24.3";
+import { Scan } from "./scan.js?v=2026.12.24.3";
+import { toPart } from "./part.js?v=2026.12.24.3";
+import { plates, dishes, many } from "./plates.js?v=2026.12.24.3";
+import { qr } from "./qr.js?v=2026.12.24.3";
+import { signed } from "./teacher.js?v=2026.12.24.3";
+import { time, state as store } from "./store.js?v=2026.12.24.3";
+import * as K from "./klass.js?v=2026.12.24.3";
+import { leave } from "./leave.js?v=2026.12.24.3";
+import { deck, reveal, steps, dark, clock, asset, asks } from "./deck.js?v=2026.12.24.3";
 
 /* 孩子的號碼用到哪一天 */
 const home = k => { const l = K.lent(k.id); return l ? `用到${night(l.till)}` : ""; };
@@ -27,8 +27,7 @@ export const Show = {
   run: 0, own: null,
   /* who：home＝老師自己的電腦直接放；screen＝基地的大螢幕，輸入號碼進來的 */
   enter(id, who, room) { if (!this.ok) this.bind(); this.id = id; this.who = who; this.room = room; this.at = this.tapped = null; const t = theme(id); this.own = null; if (this.from != null) { this.own = this.fresh(this.from); this.from = null; } const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? leave : null; $("show").className = "v show " + (dark(id) ? "dusk" : "day"); this.wake(); this.sync(); },
-  leave() { this.run++; this.at = null; this.bright(); clearTimeout(this.nap); },
-  bright() { document.body.classList.remove("blackout"); const g = $("glow"); if (g) g.remove(); },
+  leave() { this.run++; this.at = null; clearTimeout(this.nap); },
   /* 滑鼠停著不動，按鈕就先藏起來，像放簡報；動一下就回來。用手指的不藏 */
   wake() { const el = $("show"); el.classList.remove("idle"); clearTimeout(this.nap); if (matchMedia("(hover:hover)").matches) this.nap = setTimeout(() => el.classList.add("idle"), 3500); },
   get S() { return steps(this.id); },
@@ -41,7 +40,7 @@ export const Show = {
   sync() {
     const s = this.st, S = this.S, t = theme(this.id), i = Math.min(s.i, S.length - 1), x = S[i], at = i < 0 ? "door" : [i, x.k, x.show.slice(0, 3), x.ph].join("|"), el = $("show"); if (!S.length) return;
     if (this.at !== at) {
-      this.at = at; this.tapped = s.n; const run = ++this.run, d = x && x.show, words = x && (d[0] || d[1]); this.bright(); el.classList.toggle("open", i < 0); for (const [k, on] of Object.entries({ full: x && d[2] === "wall", asks: x && x.wide && !x.ph, only: x && !words, plain: x && d[2] === "own" && !x.ph })) el.classList.toggle(k, !!on);
+      this.at = at; this.tapped = s.n; const run = ++this.run, d = x && x.show, words = x && (d[0] || d[1]); el.classList.toggle("open", i < 0); for (const [k, on] of Object.entries({ full: x && d[2] === "wall", asks: x && x.wide && !x.ph, only: x && !words, plain: x && d[2] === "own" && !x.ph })) el.classList.toggle(k, !!on);
       const eg = $("shE"); eg.hidden = !(x && x.eg && !x.ph); if (!eg.hidden) eg.innerHTML = `<img src="${asset(x.eg[0])}" alt=""><figcaption>${x.eg[1]}</figcaption>`;
       if (i < 0) { // 還沒開始：大家照著號碼進來。自己加的課沒有孩子那一頁，就只放課名
         const k = this.live, kid = t.kid; $("shV").className = "vis join"; $("shV").innerHTML = kid ? `<div class="code">${qr("j" + k.kid)}</div>` : pane(t.pic === "none" ? kindOf(t).id : t.pic, 78); $("shH").textContent = t.name; $("shP").innerHTML = kid ? `打開創客小幫手，輸入<b class="num4">${k.kid}</b>` : "等一下就開始。"; $("shG").hidden = true; this.vis = {};
@@ -60,7 +59,6 @@ export const Show = {
   tap() { if (this.vis.tap) this.change({ n: this.st.n + 1 }); },
   bind() {
     this.ok = 1; addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !$("show").hidden) this.wake(); }); $("shF").addEventListener("click", async () => { const b = $("shF"); if (b.busy) return; b.busy = true; b.textContent = await plates(K.cuts().filter(Boolean)) ? "存好了" : "沒有存成，再按一次"; setTimeout(() => { b.busy = false; this.file(); }, 4000); }); $("shNext").addEventListener("click", () => this.go(this.st.i + 1)); $("shPrev").addEventListener("click", () => this.go(this.st.i - 1)); $("shG").addEventListener("click", async e => { const g = $("shG"); if (g.getAttribute("role") !== "button") return; e.preventDefault(); g.textContent = await plates(K.cuts().filter(Boolean)) ? "存好了" : "沒有存成，再按一次"; setTimeout(() => { if (g.getAttribute("role") === "button") g.textContent = "列印檔存到這台電腦"; }, 5000); }); $("shG").addEventListener("keydown", e => { if (e.key === "Enter" && $("shG").getAttribute("role") === "button") $("shG").click(); }); $("shV").addEventListener("click", () => this.tap()); $("shR").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) this.go(+b.dataset.j); });
-    document.addEventListener("click", e => { if (document.body.classList.contains("blackout") && !$("shV").contains(e.target)) { e.preventDefault(); e.stopPropagation(); this.tap(); } }, true);
     addEventListener("keydown", e => { if ($("show").hidden) return; const k = e.key; if (["ArrowRight", "PageDown"].includes(k) || (k === " " && !/BUTTON|A/.test(e.target.tagName))) { e.preventDefault(); if (this.st.i < this.S.length - 1) this.go(this.st.i + 1); } else if (["ArrowLeft", "PageUp"].includes(k)) { e.preventDefault(); if (this.st.i > 0) this.go(this.st.i - 1); } else if (k === "Escape" && this.who !== "screen") location.hash = "c" + this.id; });
   }
 };
@@ -78,7 +76,7 @@ export const Desk = {
       const strip = el.querySelector(".deck"), left = was === null || !strip ? null : strip.scrollLeft, talk = `<section class="talk"><h2>簡報</h2><p class="d">${far ? k.i < 0 ? "只有你看得到，大螢幕還在等大家進來。" : `只有你看得到，大螢幕還在第 ${cur + 1} 張。` : "點一張先看，大螢幕不會動。"}</p>${deck(k.id, { now: cur, look: i })}</section>`;
       el.innerHTML = s ? `<header><a class="back" href="#c${k.id}">‹ ${esc(t.name)}</a><span class="mins">${far ? `先看第 ${i + 1} 張` : s.m ? `約 ${s.m} 分鐘` : ""}</span></header>
         ${s.photo ? `<div class="see"><span class="vis"></span></div>` : `<button type="button" class="see" data-do="tap" aria-label="${far ? "這一張的畫面" : "大螢幕現在的畫面"}"><span class="vis"></span></button>`}<p class="hint"></p>
-        <div class="notes"><h1 tabindex="-1">${esc(s.h)}</h1>${s.my ? `<p class="my"><b>我的提醒</b>${esc(s.my)}</p>` : ""}${s.d ? `<p class="d">${s.d}</p>` : ""}${s.big || s.small ? `<div class="pair">${s.big ? `<p><b>大的</b>${s.big}</p>` : ""}${s.small ? `<p><b>小的</b>${s.small}</p>` : ""}</div>` : ""}${s.photo && !far ? `<div class="snap"><p role="status"></p></div>` : ""}</div>${talk}
+        <div class="notes"><h1 tabindex="-1">${esc(s.h)}</h1>${s.my ? `<p class="my"><b>我的提醒</b>${esc(s.my)}</p>` : ""}${s.d ? `<p class="d">${s.d}</p>` : ""}${asks(s)}${s.photo && !far ? `<div class="snap"><p role="status"></p></div>` : ""}</div>${talk}
         <footer>${ids}<div class="act">${far ? side("near", k.i < 0 ? "回到號碼" : "回到現在") + big("jump", k.i < 0 ? "從這張開始" : "大螢幕切到這張") : side("prev", i ? "上一段" : "回到號碼") + (s.photo ? side("next", "下一段") + big("shot", "掃一張") : big(last ? "ask" : "next", last ? "下課" : "下一段"))}</div></footer>`
         : `<header><a class="back" href="#c${k.id}">‹ ${esc(t.name)}</a><button type="button" class="sub" data-do="ask">關教室</button></header>
         <div class="notes lobby"><h1 tabindex="-1">教室開了</h1><p class="d">在${t.kid ? "他們的" : "接大螢幕的"}電腦打開創客小幫手，輸入號碼就進來，不用登入。</p><dl>${t.kid ? `<div><dt>孩子的電腦</dt><dd>${k.kid}</dd><dt class="till">${home(k)}</dt></div>` : ""}<div><dt>接大螢幕的電腦</dt><dd>${k.big}</dd><dt class="till">按下課就關掉</dt></div></dl><p class="d">換頁、點圖都在這裡按，大螢幕會跟著動。</p></div>${talk}

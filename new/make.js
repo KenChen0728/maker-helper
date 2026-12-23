@@ -1,19 +1,19 @@
 /* 孩子那一頁：剪紙變立體。窗花（摺三次，8 層）和雪花（摺三等份，12 層）是同一套，只換紙和顏色。
    挑紙 → 摺 → 剪 → 打開 → 選掛環的位置 → 一層一層印 → 掛起來（窗花掛窗上，雪花掛樹上）。隨時可以換一張紙，也可以直接拍真的剪紙。 */
-import { Paper, SHEETS, INKS, FOLDS } from "./paper.js?v=2026.12.24.2";
-import { readPhoto } from "./photo.js?v=2026.12.24.2";
-import { Scan } from "./scan.js?v=2026.12.24.2";
+import { Paper, SHEETS, INKS, FOLDS } from "./paper.js?v=2026.12.24.3";
+import { readPhoto } from "./photo.js?v=2026.12.24.3";
+import { Scan } from "./scan.js?v=2026.12.24.3";
 /* 手機、平板用相機掃；有滑鼠的電腦多半沒有好的鏡頭，選照片 */
 export const snap = id => { const f = $("shot"); f.dataset.for = id; matchMedia("(hover:hover)").matches ? f.click() : Scan.open({ file: f, use: r => Make.use(r, id) }); };
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.24.2";
-import { toPart, estimate, LAYERS } from "./part.js?v=2026.12.24.2";
-import { Bed } from "./bed.js?v=2026.12.24.2";
-import { Ring } from "./ring.js?v=2026.12.24.2";
-import { opened } from "./plates.js?v=2026.12.24.2";
-import { themes } from "./courses.js?v=2026.12.24.2";
-import * as K from "./klass.js?v=2026.12.24.2";
-import { Tree } from "./tree.js?v=2026.12.24.2";
-import { save, signed } from "./teacher.js?v=2026.12.24.2";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.24.3";
+import { toPart, estimate, LAYERS } from "./part.js?v=2026.12.24.3";
+import { Bed } from "./bed.js?v=2026.12.24.3";
+import { Ring } from "./ring.js?v=2026.12.24.3";
+import { opened } from "./plates.js?v=2026.12.24.3";
+import { themes } from "./courses.js?v=2026.12.24.3";
+import * as K from "./klass.js?v=2026.12.24.3";
+import { Tree } from "./tree.js?v=2026.12.24.3";
+import { save, signed } from "./teacher.js?v=2026.12.24.3";
 
 const $ = id => document.getElementById(id);
 export const wide = matchMedia("(min-width:600px) and (min-height:480px)"); const still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
@@ -25,7 +25,7 @@ const KIT = {
 /* 三維的窗子：整個網站共用一個。雪花的樹也是 */
 let room = null, loading = null, tree = null;
 const getTree = (svg, n) => { tree = tree || new Tree(svg); if (tree.cap !== n) tree.build(n); return tree; };
-export const getRoom = (canvas, cols, rows) => (loading = loading || import("./room.js?v=2026.12.24.2")).then(({ Room }) => { if (room && room.cv === canvas && !room.dead) { if (room.cols !== cols || room.rows !== rows) room.build(cols, rows); } else { if (room) room.off(); room = new Room(canvas, cols, rows); } room.fit(); return room; }).catch(() => null);
+export const getRoom = (canvas, cols, rows) => (loading = loading || import("./room.js?v=2026.12.24.3")).then(({ Room }) => { if (room && room.cv === canvas && !room.dead) { if (room.cols !== cols || room.rows !== rows) room.build(cols, rows); } else { if (room) room.off(); room = new Room(canvas, cols, rows); } room.fit(); return room; }).catch(() => null);
 
 export const Make = {
   step: PICK, ring: false, who: 0, parts: [null, null], paper: null, kit: null,
@@ -50,7 +50,7 @@ export const Make = {
     if (s === PRINT && this.ring) { this.tell("掛環要放哪裡？", this.hook.S.length > 1 ? "點一個圓點，那一邊就朝上。" : "只有這裡接得牢。"); this.btn("就放這裡"); }
     else if (s === PRINT) {
       const B = this.bed, n = Math.floor(B.n + 1e-6), full = n >= LAYERS, i = n + 1;
-      if (full) this.tell(`${LAYERS} 層，印好了`, "1 公釐厚的塑膠，拉拉看，拉不破。"); else if (!B.n) this.tell("看它怎麼印", "塑膠加熱變軟，從噴頭擠出來，像擠牙膏。"); else if (this.fast) this.tell(`印到第 ${i} 層`, "一層 0.2 公釐，大約兩張影印紙厚。"); else this.tell(`第 ${i} 層，${B.rim ? "先描邊" : "來回填滿"}`, B.rim ? "真的線只有 0.4 公釐寬，這裡畫粗一點才看得到。" : n % 2 ? "換個方向，跟下面那層交叉，才黏得牢。" : "碰到洞就不擠，跳過去再接著擠。");
+      if (full) this.tell(`${LAYERS} 層，印好了`, "1 毫米厚的塑膠，拉拉看，拉不破。"); else if (!B.n) this.tell("看它怎麼印", "塑膠加熱變軟，從噴頭擠出來，像擠牙膏。"); else if (this.fast) this.tell(`印到第 ${i} 層`, "一層大約是兩張影印紙那麼厚。"); else this.tell(`第 ${i} 層，${B.rim ? "先描邊" : "來回填滿"}`, B.rim ? "真的線比自動鉛筆的筆芯還細，這裡畫粗一點才看得到。" : n % 2 ? "換個方向，跟下面那層交叉，才黏得牢。" : "碰到洞就不擠，跳過去再接著擠。");
       this.btn(full ? this.kit.up : this.timer ? "停一下" : B.n ? "繼續印" : "開始印", full ? "再看一次" : B.n ? this.fast ? "慢慢看" : "快一點" : "");
     }
     if (s === HANG) { const next = wide.matches && this.parts.some(p => !p); this.kit.tree ? this.tell("搖搖看這棵樹", (mouse.matches ? "在樹上按住左右拖" : "手指在樹上左右滑") + "，雪會掉下來。") : this.tell("推推看太陽", (mouse.matches ? "在窗戶上按住左右拖" : "手指在窗戶上左右滑") + "，影子就在桌上跑。"); this.btn(next ? "換旁邊的人剪" : "再剪一片", this.far() ? this.sent === this.parts[this.last || 0] ? "" : "傳到電腦" : "存成列印檔"); }
@@ -98,7 +98,7 @@ export const Make = {
   far() { return signed.ok && !mouse.matches; },
   async save() {
     const p = this.parts[this.last || 0]; if (!p) return; if (this.far()) { const t = themes().find(t => t.kid === this.id), ok = this.sent === p || await K.keep(t.id, p); this.sent = p; this.show(); return this.tell(ok ? "傳過去了" : "先記著了", (ok ? "" : "連上網路會自己傳。") + `電腦打開「${t.name}」，在「剪好的紙」下載。`); }
-    const { toSTL } = await import("./room.js?v=2026.12.24.2"), e = estimate(p), name = await save(this.id === "snow" ? "snowflake.zip" : "window-flower.zip", [[this.id === "snow" ? "snowflake.stl" : "window-flower.stl", new Uint8Array(toSTL(p))]]); name ? this.tell("存好了", `${opened(name)}。直徑 5 公分、厚 1 公釐，大約印 ${e.min} 分鐘。`) : this.tell("沒有存成", "再按一次「存成列印檔」，跳出來的視窗要按允許。");
+    const { toSTL } = await import("./room.js?v=2026.12.24.3"), e = estimate(p), name = await save(this.id === "snow" ? "snowflake.zip" : "window-flower.zip", [[this.id === "snow" ? "snowflake.stl" : "window-flower.stl", new Uint8Array(toSTL(p))]]); name ? this.tell("存好了", `${opened(name)}。5 公分寬、1 毫米厚，大約印 ${e.min} 分鐘。`) : this.tell("沒有存成", "再按一次「存成列印檔」，跳出來的視窗要按允許。");
   },
   sheets() {
     const C = INKS[this.kit.ink], c = `rgb(${C.top})`; $("pick").innerHTML = ""; for (const k of this.kit.sheets) { const b = document.createElement("button"), f = SHEETS[k][1], t = []; b.type = "button"; for (let i = 0; i < 180; i++) { const g = i * Math.PI / 90; let r = 300; while (r > 0 && !f(Math.cos(g) * r, Math.sin(g) * r)) r -= 1; t.push((Math.cos(g) * r).toFixed(1) + " " + (Math.sin(g) * r).toFixed(1)); } const d = "M" + t.join("L") + "Z"; b.innerHTML = `<svg viewBox="-290 -290 580 600" aria-hidden="true"><path d="${d}" transform="translate(3 13)" fill="#3f5a54"/><path d="${d}" transform="translate(0 5)" fill="${C.dark}"/><path d="${d}" fill="${c}"/></svg>${SHEETS[k][0]}`; b.addEventListener("click", () => this.pick(k)); $("pick").append(b); }

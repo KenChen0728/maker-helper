@@ -1,11 +1,11 @@
 /* 改簡報：換成自己的照片、改字、寫提醒、加一張、換順序、拿掉。
    改了馬上存，教室正開著的話，大螢幕也跟著變。原本的都還在，隨時放得回去。 */
-import { steps, gone, change, deck, reveal, dark, planOf } from "./deck.js?v=2026.12.24.2";
-import { theme } from "./courses.js?v=2026.12.24.2";
-import { putPic, dropPic } from "./store.js?v=2026.12.24.2";
-import { VIS } from "./vis.js?v=2026.12.24.2";
-import { getRoom } from "./make.js?v=2026.12.24.2";
-import * as K from "./klass.js?v=2026.12.24.2";
+import { steps, gone, change, deck, reveal, dark, planOf } from "./deck.js?v=2026.12.24.3";
+import { theme } from "./courses.js?v=2026.12.24.3";
+import { putPic, dropPic } from "./store.js?v=2026.12.24.3";
+import { VIS } from "./vis.js?v=2026.12.24.3";
+import { getRoom } from "./make.js?v=2026.12.24.3";
+import * as K from "./klass.js?v=2026.12.24.3";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /* 照片縮小：投影夠清楚、傳得快。小的那張給縮圖用 */

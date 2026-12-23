@@ -1,30 +1,26 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
-   能用真的就用真的：剪紙是老師剪的照片，休息和關燈用孩子剛剛掃的；用畫的只畫照片拍不到的（一層一層疊、腳怎麼把身體頂起來）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.24.2";
-import { SAMPLES } from "./samples.js?v=2026.12.24.2";
-import { Bed } from "./bed.js?v=2026.12.24.2";
-import { LAYERS } from "./part.js?v=2026.12.24.2";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.24.2";
-import { toPath } from "./geo.js?v=2026.12.24.2";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.2";
-import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.2";
-import { asset } from "./deck.js?v=2026.12.24.2";
-import { pic } from "./store.js?v=2026.12.24.2";
+   能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）。 */
+import { Paper, autoCut } from "./paper.js?v=2026.12.24.3";
+import { SAMPLES } from "./samples.js?v=2026.12.24.3";
+import { Bed } from "./bed.js?v=2026.12.24.3";
+import { LAYERS } from "./part.js?v=2026.12.24.3";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.24.3";
+import { toPath } from "./geo.js?v=2026.12.24.3";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.3";
+import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.3";
+import { asset } from "./deck.js?v=2026.12.24.3";
+import * as HEAD from "./head.js?v=2026.12.24.3";
+import { CARDS, cardArt } from "./cards.js?v=2026.12.24.3";
+import { pic } from "./store.js?v=2026.12.24.3";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
 const RULES = [["flee", "碰到紅色", "往後逃"], ["go", "看到東西", "往前衝"], ["wait", "都沒有", "停下來"]];
-/* 吊卡：step 1 貼上、2 寫字、3 穿繩，4 下面再掛印好的 */
-const RED = ["#c1392d", "#8a251c"], two = (d, [a, b] = RED) => `<path d="${d}" fill="${b}" fill-rule="evenodd" transform="translate(0 1)"/><path d="${d}" fill="${a}" fill-rule="evenodd"/>`, cord = d => `<path d="${d}" fill="none" stroke="#a8322a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>`, hole = (x, y) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#6d8280"/>`;
-function card(step) {
-  const F = cutPart("red", 3, true), P = cutPart("red", 3), T = step > 2; let g = `<path d="M-30 -40H30V44H-30Z" fill="#7d9290" opacity=".45" transform="translate(1.4 2)"/><path d="M-30 -40H30V44H-30Z" fill="#f7f4eb"/>`; if (T) g += hole(-20, -35) + hole(20, -35) + hole(0, 40) + cord("M-20 -35L0 -58L20 -35M0 -58V-68");
-  g += step === 1 ? `<path d="M-23 -4a23 23 0 1 0 46 0a23 23 0 1 0 -46 0Z" fill="none" stroke="#b9b3a2" stroke-width=".8" stroke-dasharray="2.4 2.4"/><g transform="translate(9 -13) rotate(12) scale(.82)">${two(toPath(F.loops))}</g>` : `<g transform="translate(0 -4) scale(.82)">${two(toPath(F.loops))}</g>`;
-  if (step > 1) g += `<text x="0" y="34" text-anchor="middle" font-size="8.5" font-family="Iansui W, serif" fill="#4d5b60">新年快樂</text>`; if (step === 2) g += `<g transform="translate(20 33) rotate(-38)"><path d="M0 -1.9H26V1.9H0L-5 0Z" fill="#2f4249"/><path d="M0 -1.9L-5 0L0 1.9Z" fill="#e2b23f"/></g>`;
-  if (step > 3) g += cord("M0 40V52.5") + `<g transform="translate(0 ${52.5 + P.hang * .42}) scale(.42)">${two(toPath(P.loops))}</g>`; return g;
-}
-/* 手電筒，朝右 */
-const torch = `<path d="M-30 -5H-9L0 -10V10L-9 5H-30Z" fill="#1a262b" transform="translate(0 1.6)"/><path d="M-30 -5H-9L0 -10V10L-9 5H-30Z" fill="#3c515a"/><path d="M-3 -10.6H1.6V10.6H-3Z" fill="#9fb5bc"/><path d="M-24 -1.8H-16V1.8H-24Z" fill="#e2b23f"/>`;
+const RED = ["#c1392d", "#8a251c"], two = (d, [a, b] = RED) => `<path d="${d}" fill="${b}" fill-rule="evenodd" transform="translate(0 1)"/><path d="${d}" fill="${a}" fill-rule="evenodd"/>`, cord = d => `<path d="${d}" fill="none" stroke="#a8322a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>`, deg = p => (p.turn * 180 / Math.PI).toFixed(1);
+const word = (x, y, s, t, c = "#20282b") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-family="Iansui W, serif" fill="${c}">${t}</text>`;
+/* 剪刀，刀尖朝左。a 是張開幾度；轉軸在 (0, 0) */
+const snips = (a = 16) => [1, -1].map(k => `<g transform="rotate(${k * a})"><path d="M4 ${1.8 * k}L-33 ${-.4 * k}C-24 ${-3.4 * k} -10 ${-3.8 * k} 4 ${-2.4 * k}Z" fill="${k > 0 ? "#8fa3a8" : "#b9c8ca"}"/><path d="M2 ${-2 * k}L14 ${1.4 * k}L15 ${5 * k}L2 ${2 * k}Z" fill="#2f4249"/><path d="M11 ${5.4 * k}a9 6.4 0 1 0 18 0a9 6.4 0 1 0 -18 0ZM14.6 ${5.4 * k}a5.4 3.4 0 1 1 10.8 0a5.4 3.4 0 1 1 -10.8 0Z" fill="${k > 0 ? "#2f4249" : "#3b525a"}" fill-rule="evenodd"/></g>`).join("") + `<circle r="1.8" fill="#e7ecea"/>`;
 export const VIS = {
   /* 老師自己放的照片。照片還沒傳到就先空著，到了再補 */
   own(box, c, step) { let on = ""; const paint = async () => { if (!step.ph || on === step.ph) return; const v = await pic(step.ph); if (!v || !c.alive() || on === step.ph) return; on = step.ph; box.innerHTML = `<img class="shot" src="${v}" alt="">`; }; paint(); return Object.assign(() => { }, { paint }); },
@@ -48,10 +44,21 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.2")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.3")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
   /* 一層一層疊到 5 層：前兩層慢慢擠給大家看，再點一下就變快 */
   stack(box, c) { const B = new Bed(canvas(box)); B.whole = true; B.set(cutPart("red", 7)); let on = false, hurry = false; return () => { if (on) { hurry = true; return; } on = true; hurry = false; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.tick(Math.min(.05, (n - last) / 1000), B.n < 2 && !still.matches && !hurry); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
+  /* 列印頭：先看外面，猜；點一下蓋子移開、零件一個一個分開；再點一下裝回去 */
+  apart(box, c) {
+    const H = HEAD, L = [["線從這裡進去", -196, 9], ["齒輪夾住，往下推", -152, 24], ["這裡吹風，保持涼", -98, 19], ["約 200 度，融化了", -32, 8], ["從小洞擠出來", -3, 4]], z = c.small ? 14.6 : 12.8;
+    box.innerHTML = svg("-112 -222 274 244", `<g class="hd"><g data-p="tube"><path d="M0 -420V-108" stroke="#bcc6c7" stroke-width="9.4"/><path d="M-.7 -420V-108" stroke="#eef1ef" stroke-width="6.8"/></g><g data-p="ring">${H.draw(H.RINGS)}</g><g data-p="cool">${H.draw(H.COOL)}</g>
+      <g data-p="cogs">${[-13.2, 13.2].map((x, i) => `<g transform="translate(${x} -60) rotate(${i * 15})"><g class="cog${i ? " r" : ""}">${H.draw(H.COG)}</g></g>`).join("")}</g>
+      <path class="see" d="M0 -240V-41" stroke="#c1392d" stroke-width="3"/><path class="see run" d="M0 -240V-41" stroke="#8a251c" stroke-width="3" stroke-dasharray="1.6 10"/><path class="see" d="M0 -25V-9" stroke="#e8862e" stroke-width="3"/><path class="see" d="M0 -9V6" stroke="#e8862e" stroke-width="1.5"/>
+      <g data-p="hot">${H.draw(H.HOT)}<path class="see" d="M0 -26V-9.4" stroke="#f3a24a" stroke-width="3.6"/></g>${H.draw(H.TIP)}<g data-p="cover">${H.draw(H.COVER)}<g transform="translate(0 -62)">${H.draw(H.FAN)}</g></g></g>
+      <g class="see"><path d="M-17 15.4H17M-17 11.6H17" stroke="#8a251c" stroke-width="4.4" stroke-linecap="round"/><path d="M-17 14.6H17M-17 10.8H17" stroke="#c1392d" stroke-width="3.4" stroke-linecap="round"/><path d="M-17 7H0" stroke="#8a251c" stroke-width="4" stroke-linecap="round"/><path d="M-17 6.4H0" stroke="#d9523f" stroke-width="3" stroke-linecap="round"/><path d="M-4 6.2H0" stroke="#e8862e" stroke-width="2.6" stroke-linecap="round"/></g>
+      <g class="see" font-family="Iansui W, serif" font-size="${z}" fill="#20282b">${L.map(([t, y, x]) => `<path d="M${x} ${y}H30" stroke="#20282b" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="1.4"/><text x="33" y="${(y + z * .35).toFixed(1)}">${t}</text>`).join("")}</g>`);
+    return () => c.done(box.classList.toggle("open"));
+  },
   rest(box, c, step) { box.innerHTML = stage(step.pic); },
   /* 休息：掛孩子剛剛掃的；還沒有就掛幾片不一樣的 */
   gallery(box, c) {
@@ -60,20 +67,37 @@ export const VIS = {
       const n = L.length, W = 90 * Math.max(1.5, Math.min(3, (box.clientWidth || 16) / (box.clientHeight || 9))), rows = n > (W > 200 ? 7 : 4) ? 2 : 1, per = Math.ceil(n / rows), step = Math.min(W / per, rows > 1 ? 46 : 74), z = Math.min(1, rows > 1 ? .56 : 1.05, step / 62); box.innerHTML = svg(`0 0 ${W.toFixed(0)} 90`, L.map((p, i) => { const r = Math.floor(i / per), k = i % per, m = Math.min(per, n - r * per), x = W / 2 + (k - (m - 1) / 2) * step, y = (rows > 1 ? 24 + r * 43 : 50) + (k % 2 ? 5 : -3) * z; return `<g class="sway" style="transform-origin:${x.toFixed(1)}px -8px;animation-delay:${(-i * .7).toFixed(1)}s"><path d="M${x} -8V${(y - p.hang * z).toFixed(1)}" stroke="#97291f" stroke-width=".7"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${z.toFixed(3)}) rotate(${(p.turn * 180 / Math.PI).toFixed(1)})">${two(toPath(p.loops))}</g></g>`; }).join("")); box.firstChild.classList.add("wind");
     }; paint(); return Object.assign(() => { }, { paint });
   },
-  /* 吊卡三步，字只有一個 */
-  three(box) { box.innerHTML = svg("-40 -72 246 144", ["貼", "寫", "穿"].map((w, i) => `<g transform="translate(${i * 83} 0)">${card(i + 1)}<text x="0" y="66" text-anchor="middle" font-size="19" font-family="Iansui W, serif" fill="#20282b">${w}</text></g>`).join("")); },
-  both(box) { box.innerHTML = svg("-62 -68 124 150", card(4)); },
-  /* 關燈：第一下全黑，用手電筒照真的；再來一片一片亮出來，整面牆都是；最後亮燈 */
-  dark(box, c) {
-    const F = toPath(cutPart("red", 7).loops); let k = 0, L = [];
-    const draw = () => { const p = L[k - 2]; if (c.small) { box.innerHTML = k > 1 ? `<div class="unlit">${svg("-34 -40 68 72", `<path d="${toPath(p.loops)}" transform="rotate(${(p.turn * 180 / Math.PI).toFixed(1)})" fill="#ffedc2" fill-rule="evenodd"/>`)}</div>` : k ? `<div class="unlit"><b>全黑</b></div>` : svg("-58 -46 170 92", `<path d="M-14 0L14 -13V13ZM14 -13L100 -44V44L14 13Z" fill="#f4dc9c" opacity=".55"/><g transform="translate(-16 0)">${torch}</g><g transform="translate(14 0) scale(.42)">${two(F)}</g><g transform="translate(92 0) scale(.55 1.1)"><path d="${F}" fill="#5d7a80" fill-rule="evenodd" opacity=".75"/></g>`); return; }
-      if (!box.firstChild) box.innerHTML = svg("-52 -46 170 92", `<path d="M-14 0L14 -13V13ZM14 -13L100 -44V44L14 13Z" fill="#f4dc9c" opacity=".6"/><g transform="translate(-16 0)">${torch}</g><g transform="translate(14 0) scale(.42)">${two(F)}</g><g transform="translate(94 0) scale(.5 1.12)"><path d="${F}" fill="#5d7a80" fill-rule="evenodd" opacity=".8"/></g>`);
-      let g = document.getElementById("glow"); document.body.classList.toggle("blackout", k > 0); if (k < 2) return g && g.remove(); if (!g) { g = document.createElement("div"); g.id = "glow"; document.body.append(g); } g.innerHTML = svg("-34 -40 68 72", `<path d="${toPath(p.loops)}" transform="rotate(${(p.turn * 180 / Math.PI).toFixed(1)})" fill="#ffedc2" fill-rule="evenodd"/>`); };
-    draw(); return () => { if (!k) { L = c.cuts().filter(Boolean); if (!L.length) L = [7, 3, 9].map(i => cutPart("red", i)); } k = (k + 1) % (L.length + 2); draw(); c.say(k > 1 ? `第 ${k - 1} 片，共 ${L.length} 片` : k ? "全黑，拿手電筒照真的" : ""); };
+  /* 哪裡看過窗花：兩扇關著的窗，點一下打開一扇。左邊是過年貼的紙窗花，右邊是老房子的鐵窗花 */
+  windows(box, c) {
+    const W = 130, H = 112, slat = (x, w) => `<rect x="${x}" width="${w}" height="${H}" fill="#5d7a80"/>` + Array.from({ length: 11 }, (_, i) => `<rect x="${x + 5}" y="${6 + i * 9.4}" width="${w - 10}" height="7" fill="#6b878e"/><rect x="${x + 5}" y="${11.6 + i * 9.4}" width="${w - 10}" height="1.6" fill="#48636b"/>`).join("");
+    const paper = `<rect width="${W}" height="${H}" fill="#dfe9ea"/><path d="M0 0H${W}V${H * .5}L0 ${H * .72}Z" fill="#eef4f3"/>` + [[3, W / 2, 56, 1.24, 0], [9, 22, 24, .5, 8], [7, 108, 24, .5, -8], [5, 22, 88, .5, -6], [0, 108, 88, .5, 6]].map(([i, x, y, z, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><path d="${toPath(cutPart("red", i, true).loops)}" fill="#c1392d" fill-rule="evenodd"/></g>`).join("") + `<path d="M${W / 2 - 1.6} 0V14M${W / 2 - 1.6} 98V${H}" stroke="#f7f4eb" stroke-width="0"/>`;
+    const petal = (x, y, r, n, w) => Array.from({ length: n }, (_, i) => `<path d="M0 -3C${w} ${-r * .45} ${w} ${-r * .8} 0 ${-r}C${-w} ${-r * .8} ${-w} ${-r * .45} 0 -3Z" transform="translate(${x} ${y}) rotate(${i * 360 / n})"/>`).join("");
+    const bars = `<path d="M0 22H${W}M0 90H${W}M26 0V${H}M104 0V${H}M${W / 2} 0V22M${W / 2} 90V${H}M13 0V22M13 90V${H}M39 0V22M39 90V${H}M52 0V22M52 90V${H}M78 0V22M78 90V${H}M91 0V22M91 90V${H}M117 0V22M117 90V${H}M26 22L104 90M104 22L26 90"/><circle cx="${W / 2}" cy="56" r="31" fill="#b4c7cb"/><circle cx="${W / 2}" cy="56" r="5"/>${petal(W / 2, 56, 29, 8, 8)}${[[13, 1], [117, -1]].map(([x, k]) => `<path d="M${x} 24C${x - 13 * k} 32 ${x - 12 * k} 52 ${x} 56C${x + 12 * k} 60 ${x + 13 * k} 80 ${x} 88M${x} 24C${x + 9 * k} 28 ${x + 8 * k} 42 ${x - 1 * k} 40M${x} 88C${x - 9 * k} 84 ${x - 8 * k} 70 ${x + 1 * k} 72"/>`).join("")}`;
+    const iron = `<rect width="${W}" height="${H}" fill="#b4c7cb"/><path d="M0 0H${W}V${H * .4}L0 ${H * .7}Z" fill="#c4d3d5"/><g fill="none" stroke-width="2.6" stroke-linecap="round"><g stroke="#47665a" transform="translate(.9 1.4)">${bars}</g><g stroke="#8fb39d">${bars}</g></g>`;
+    box.innerHTML = svg("-9 -14 351 160", [[paper, "過年貼的，紙做的"], [iron, "老房子的，鐵做的"]].map(([g, t], i) => `<g class="pan" transform="translate(${10 + i * 180} 0)"><rect x="-9" y="-9" width="${W + 18}" height="${H + 18}" fill="#aebdbd" transform="translate(3 4)"/><rect x="-9" y="-9" width="${W + 18}" height="${H + 18}" fill="#f7f4eb"/><rect x="-9" y="${H + 7}" width="${W + 18}" height="3" fill="#dcd8cb"/><svg width="${W}" height="${H}" overflow="hidden">${g}</svg><g class="sl" style="transform-origin:0 0">${slat(0, W / 2)}</g><g class="sr" style="transform-origin:${W}px 0">${slat(W / 2, W / 2)}</g><g class="cap">${word(W / 2, H + 27, 15, t)}</g></g>`).join("")); let k = 0; const P = box.querySelectorAll(".pan");
+    return () => { k = (k + 1) % 3; P.forEach((p, i) => p.classList.toggle("on", k > i)); c.done(k === 2); };
   },
-  /* 要還的三樣：剪刀、打洞器、手電筒 */
-  tools(box) { const o = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; box.innerHTML = svg("-62 -44 190 96", `<g transform="translate(-24 4)"><g transform="rotate(14)"><path d="M-3 6L2.6 -36C4.4 -30 4.6 -14 3 6Z" fill="#8fa3a8"/></g><g transform="rotate(-14)"><path d="M3 6L-2.6 -36C-4.4 -30 -4.6 -14 -3 6Z" fill="#b9c8ca"/></g><path d="${o(-10, 20, 10)}${o(-10, 20, 5.6)}${o(10, 20, 10)}${o(10, 20, 5.6)}M-4 4L4 4L7 12L0 9L-7 12Z" fill="#c1392d" fill-rule="evenodd"/><circle cy="1" r="1.6" fill="#4d5b60"/></g>
-    <g transform="translate(34 8)"><path d="M-22 14H22V22H-22Z" fill="#2c3f46" transform="translate(0 1.6)"/><path d="M-22 14H22V22H-22Z" fill="#4b636b"/><path d="M-20 -8L18 -16A4 4 0 0 1 21 -8L-14 6Z" fill="#2f7274" transform="translate(0 1.6)"/><path d="M-20 -8L18 -16A4 4 0 0 1 21 -8L-14 6Z" fill="#4c8c8c"/><path d="M-19 -9H-13V14H-19Z" fill="#9fb5bc"/><path d="M8 -10H12V14H8Z" fill="#9fb5bc"/></g><g transform="translate(108 6) scale(1.15)">${torch}</g>`); },
+  /* 怎麼剪：三件事，一格一件 */
+  how(box) {
+    const wedge = (d = "") => `M0 34L-27 -31C-18 -40 18 -40 27 -31L0 34Z${d}`, red = (d, t = "") => `<g ${t}><path d="${d}" fill="#8a251c" fill-rule="evenodd" transform="translate(0 1.4)"/><path d="${d}" fill="#c1392d" fill-rule="evenodd"/></g>`, nib = "M-20.6 -15.6C-10 -21 -9 -10 -15.4 -3.1ZM20.6 -15.6C10 -21 9 -10 15.4 -3.1ZM-9.6 10.9C-3 8 -2.6 14 -6 19.6ZM9.6 10.9C3 8 2.6 14 6 19.6Z";
+    const arrow = `<path d="M-36 -14A40 40 0 0 1 -12 -43" fill="none" stroke="#20282b" stroke-width="2.6" stroke-linecap="round"/><path d="M-15 -49L-4 -45.6L-12.6 -37.4Z" fill="#20282b"/>`, num = (x, y, n) => `<circle cx="${x}" cy="${y}" r="7" fill="#20282b"/>${word(x, y + 3.9, 11, n, "#f7f4eb")}`;
+    const A = arrow + red(wedge(), 'transform="rotate(-14)"') + `<g transform="translate(43 -8) rotate(8)">${snips(13)}</g>`;
+    const B = red(wedge(nib)) + `<path d="M-27 -31C-22 -22 -14 -22 -9.6 -34C-5 -26 5 -26 9.6 -34C14 -22 22 -22 27 -31" fill="none" stroke="#fbf3e2" stroke-width="1.6" stroke-dasharray="3 2.6"/>` + num(33, 6, 1) + `<path d="M26.4 3.6L15 -6" stroke="#20282b" stroke-width="1.2"/>` + num(33, -44, 2) + `<path d="M27 -41L17 -30" stroke="#20282b" stroke-width="1.2"/>`;
+    const C = red(wedge(nib)) + [-1, 1].map(k => `<path d="M${k * 26} -28.6L${k * 21.4} -17.5M${k * 14.6} -1.2L${k * 10.4} 9M${k * 5.2} 21.6L${k * 1.4} 30.6" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>`).join("") + `<path d="M22 4H32" stroke="#20282b" stroke-width="1.2" transform="translate(-6 0)"/>` + word(38, 9, 15, "留");
+    box.innerHTML = svg("-49 -58 332 122", [[A, "轉紙，剪刀不動"], [B, "先剪小洞，再剪外面"], [C, "摺邊要留一點"]].map(([g, t], i) => `<g transform="translate(${i * 113} 0)">${g}${word(0, 58, 12.4, t)}</g>`).join(""));
+  },
+  /* 賀卡：同一片窗花，點一下變成別的東西；最後一次全部排在一起。用孩子剛剛掃的，還沒有就用樣品 */
+  become(box, c) {
+    let k = 0; const N = CARDS.filter(C => C.at), one = i => { const L = c.cuts().filter(Boolean), p = L.length ? L[i % L.length] : cutPart("red", [7, 3, 9, 5, 0][i % 5], true); return [toPath(p.loops), L.length ? deg(p) : 0]; };
+    const yours = `<rect x="3" y="3" width="204" height="291" rx="4" fill="none" stroke="#20282b" stroke-width="2.4" stroke-dasharray="9 8"/>${word(105, 168, 58, "你的？")}`;
+    const draw = () => { if (k > N.length) { box.innerHTML = svg("-6 -6 668 620", [...N.map((C, i) => cardArt(C, ...one(i))), yours].map((g, i) => `<g transform="translate(${i % 3 * 223} ${(i / 3 | 0) * 310})">${g}</g>`).join("")); c.say("你的變成什麼？跟大家不一樣更好。"); return; } const C = k ? N[k - 1] : { at: [105, 118, 66], back: [], front: [], to: "", say: "", blank: 1 }; box.innerHTML = svg("-5 -5 222 308", cardArt(C, ...one(Math.max(0, k - 1)))); c.say(k ? `變成${C.name}` : ""); };
+    draw(); return () => { k = (k + 1) % (N.length + 2); draw(); };
+  },
+  /* 賀卡下面掛印好的 */
+  both(box, c) { const L = c.cuts().filter(Boolean), p = L[0] || cutPart("red", 7), z = .92; box.innerHTML = svg("-20 -52 250 436", `<g>${`<path d="M62 12L105 -26L148 12M105 -26V-50" fill="none" stroke="#a8322a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`}${cardArt(CARDS[0], toPath((L[0] || cutPart("red", 7, true)).loops), L[0] ? deg(p) : 0)}<path d="M62 12L105 -26L148 12" fill="none" stroke="#a8322a" stroke-width="2.6" stroke-linecap="round"/><path d="M105 288V${(316).toFixed(0)}" stroke="#a8322a" stroke-width="2.6"/><g transform="translate(105 ${(316 + p.hang * z).toFixed(1)}) scale(${z}) rotate(${deg(p)})">${two(toPath(p.loops))}</g></g>`); },
+  /* 要還的三樣：剪刀、打洞器、彩色筆 */
+  tools(box) { const pen = (x, r, a, b) => `<g transform="translate(${x} 6) rotate(${r})"><path d="M-3.6 -22H3.6V24H-3.6Z" fill="${b}"/><path d="M-3.6 -22H.8V24H-3.6Z" fill="${a}"/><path d="M-3.6 -22L0 -33L3.6 -22Z" fill="#e9d9b8"/><path d="M-1.2 -29.4L0 -33L1.2 -29.4Z" fill="${b}"/></g>`; box.innerHTML = svg("-62 -44 190 96", `<g transform="translate(-24 4) rotate(90) scale(1.15)">${snips(15)}</g>
+    <g transform="translate(34 8)"><path d="M-22 14H22V22H-22Z" fill="#2c3f46" transform="translate(0 1.6)"/><path d="M-22 14H22V22H-22Z" fill="#4b636b"/><path d="M-20 -8L18 -16A4 4 0 0 1 21 -8L-14 6Z" fill="#2f7274" transform="translate(0 1.6)"/><path d="M-20 -8L18 -16A4 4 0 0 1 21 -8L-14 6Z" fill="#4c8c8c"/><path d="M-19 -9H-13V14H-19Z" fill="#9fb5bc"/><path d="M8 -10H12V14H8Z" fill="#9fb5bc"/></g>${pen(86, -14, "#d9604f", "#b03a2c")}${pen(98, 0, "#e9c25a", "#c79a3e")}${pen(110, 14, "#6f9fae", "#4c7d8c")}`); },
   face(box) { box.innerHTML = svg("-17 -20 34 33", ""); face(box.firstChild, false); },
   /* 三張臉，都是對摺剪的，每一張都不一樣。點一下打開 */
   faces(box) {
@@ -107,4 +131,4 @@ function jump(box, c, L, marks) {
   const f = n => { if (!c.alive()) return; const dt = Math.min(.05, (n - last) / 1000); last = n; if (on) { const a = foot(t, L[0][0]); t += dt * 2.6; if (a) far += foot(t, L[0][0], a[1])[0] - a[0]; draw(); } requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = !on; };
 }
 /* 老師手機上，點圖會怎樣 */
-export const HINT = { twin: "靠近看、揭曉", guess: "打開看答案", loop: "停住", stack: "開始疊", dark: "變黑，再點一片一片亮", faces: "打開", act: "出題、揭曉", sixty: "開始倒數", hop: "停住", feet: "停住" };
+export const HINT = { twin: "靠近看、揭曉", guess: "打開看答案", loop: "停住", stack: "開始疊", windows: "打開一扇窗", apart: "拆開、裝回去", become: "變成別的", faces: "打開", act: "出題、揭曉", sixty: "開始倒數", hop: "停住", feet: "停住" };

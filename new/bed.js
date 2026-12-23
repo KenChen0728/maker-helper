@@ -1,9 +1,12 @@
 /* 印：噴頭走到哪，線就擠到哪。先描邊，再來回填滿，下一層換個方向，一層一層疊起來。
-   真的線只有 0.4 公釐寬，這裡畫成 1.7 公釐，才看得到是怎麼擠的。 */
-import { toPath } from "./geo.js?v=2026.12.24.2";
-import { THICK, LAYERS } from "./part.js?v=2026.12.24.2";
+   站在機器前面往下看的樣子：板子是平的，列印頭正面對著你，掛在一根橫桿上（照 ARCO 畫，蓋子拿掉，看得到線往下走）。
+   真的線只有 0.4 公釐寬，這裡畫成 1.7 公釐，才看得到是怎麼擠的；列印頭畫成真的四成大，才不會把窗花擋住。 */
+import { toPath } from "./geo.js?v=2026.12.24.3";
+import { THICK, LAYERS } from "./part.js?v=2026.12.24.3";
+import { OPEN, HOT, TIP, RINGS } from "./head.js?v=2026.12.24.3";
 
-const A = Math.sqrt(3) / 2, E = .5, HALF = 36, Q = Math.PI / 4, ROAD = 1.7, GAP = 1.95, still = matchMedia("(prefers-reduced-motion:reduce)");
+const FLAT = .58, TALL = .81, HEAD = .4, HALF = 37, // FLAT＝往前後多扁，TALL＝往上多高
+  Q = Math.PI / 4, ROAD = 1.7, GAP = 1.95, still = matchMedia("(prefers-reduced-motion:reduce)");
 const TINT = { red: { side: "#7d2017", now: "#d9523f", top: "#b5352a", line: "rgba(255,214,202,.5)", hot: "#ffb48a" }, snow: { side: "#8d9fa8", now: "#ffffff", top: "#e1e8ea", line: "rgba(255,255,255,.75)", hot: "#ffe2c4" } };
 
 /* 一層的路線：[x0, y0, x1, y1, 有沒有在擠] */
@@ -18,7 +21,7 @@ function route(loops, g) {
 
 export class Bed {
   constructor(canvas) { this.cv = canvas; this.x = canvas.getContext("2d"); this.n = 0; this.zoom = 0; this.part = null; new ResizeObserver(() => this.draw()).observe(canvas); }
-  set(part, ink = "red") { this.part = part; this.tint = TINT[ink]; this.path = new Path2D(toPath(part.loops)); this.ways = [route(part.loops, -Q), route(part.loops, Q)]; this.wide = 2 * A * Math.max(...part.loops.flat().map(p => Math.abs(p[0] - p[1]))); this.n = 0; this.zoom = 0; this.draw(); }
+  set(part, ink = "red") { this.part = part; this.tint = TINT[ink]; this.path = new Path2D(toPath(part.loops)); this.ways = [route(part.loops, -Q), route(part.loops, Q)]; { const P = part.loops.flat(), r = i => Math.max(...P.map(p => p[i])) - Math.min(...P.map(p => p[i])); this.wide = r(0); this.deep = r(1) * FLAT; } this.n = 0; this.zoom = 0; this.draw(); }
   /* n 可以有小數：5.4 = 第 6 層走到四成 */
   to(n) { this.n = Math.max(0, Math.min(LAYERS, n)); if (this.n >= LAYERS) this.zoom = 0; this.draw(); }
   get rim() { return this.n % 1 < this.ways[Math.floor(this.n) % 2].rim; } // 還在描邊
@@ -36,8 +39,8 @@ export class Bed {
     const b = this.cv.getBoundingClientRect(), w = b.width, h = b.height; if (!w || !h) return; const d = Math.min(2.5, devicePixelRatio || 1), cv = this.cv, x = this.x;
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
-    const s0 = Math.min(w / 123, h * .9 / 80), near = this.part && !this.whole ? Math.max(1, Math.min(1.7, w * .92 / this.wide / s0, h * .7 / (this.wide * .58) / s0)) : 1, s = s0 * (1 + this.zoom * (near - 1)), up = s * THICK / LAYERS * 3.5, cx = w / 2, cy = h * (.54 + .05 * this.zoom); // 慢慢看的時候靠近一點，但整片都在畫面裡。 厚度畫成實際的 3.5 倍，才看得到層
-    const iso = lift => x.setTransform(d * s * A, d * s * E, -d * s * A, d * s * E, d * cx, d * (cy - lift));
+    const s0 = Math.min(w / 84, h / 68), near = this.part && !this.whole ? Math.max(1, Math.min(1.5, w * .9 / this.wide / s0, h * .6 / this.deep / s0)) : 1, s = s0 * (1 + this.zoom * (near - 1)), up = s * THICK / LAYERS * 3.5, cx = w / 2, cy = h * .63; // 慢慢看的時候靠近一點，但整片都在畫面裡。 厚度畫成實際的 3.5 倍，才看得到層
+    const iso = lift => x.setTransform(d * s, 0, 0, d * s * FLAT, d * cx, d * (cy - lift));
     const plate = c => { x.beginPath(); rr(x, -HALF, -HALF, 2 * HALF, 2 * HALF, 3.5); x.fillStyle = c; x.fill(); };
     x.save(); iso(-s * 1.8); plate("#171d20"); x.restore();
     x.save(); iso(0); plate("#353e42"); x.clip(); x.strokeStyle = "rgba(255,255,255,.06)"; x.lineWidth = .2; x.beginPath(); for (let i = -40; i <= 40; i += 5) { x.moveTo(i, -40); x.lineTo(i, 40); x.moveTo(-40, i); x.lineTo(40, i); } x.stroke(); x.restore();
@@ -51,12 +54,16 @@ export class Bed {
       for (let i = 0; i <= p[2]; i++) { const o = R[i].o; if (!o[4]) continue; const q = i < edge ? rim : fill; q.moveTo(o[0], o[1]); if (i === p[2]) q.lineTo(p[0], p[1]); else q.lineTo(o[2], o[3]); } roads(full, rim, fill, T.now);
       if (p[3]) { let e = [p[0], p[1]]; for (let i = p[2]; i >= 0 && left > 0 && R[i].o[4]; i--) { const o = R[i].o, l = Math.hypot(e[0] - o[0], e[1] - o[1]), t = Math.min(1, left / (l || 1)); hot.moveTo(e[0], e[1]); hot.lineTo(e[0] + (o[0] - e[0]) * t, e[1] + (o[1] - e[1]) * t); left -= l; e = [o[0], o[1]]; } x.save(); iso(full * up + up * .7); x.clip(this.path, "evenodd"); x.strokeStyle = T.hot; x.globalAlpha = .75; x.lineWidth = p[2] < edge ? 2.6 : 1.1; x.stroke(hot); x.restore(); } // 剛擠出來的還是熱的
     }
-    nozzle(x, d, cx + (p[0] - p[1]) * s * A, cy - (full + (busy && !p[3] ? 1.6 : .8)) * up + (p[0] + p[1]) * s * E, s * .95);
+    head(x, d, cx + p[0] * s, cy - (full + (busy && !p[3] ? 1.6 : .8)) * up + p[1] * s * FLAT, s * HEAD, w, T, p[2] + this.n * 40);
   }
 }
 function rr(x, l, t, w, h, r) { x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
-function nozzle(x, d, X, Y, s) {
-  x.setTransform(d * s, 0, 0, d * s, d * X, d * Y); const p = (c, ...n) => { x.beginPath(); for (let i = 0; i < n.length; i += 2) i ? x.lineTo(n[i], n[i + 1]) : x.moveTo(n[i], n[i + 1]); x.closePath(); x.fillStyle = c; x.fill(); };
-  p("#c9a25f", -.5, 0, .5, 0, 2.2, -3.2, 2.2, -5, -2.2, -5, -2.2, -3.2); p("#a5803f", 0, 0, .5, 0, 2.2, -3.2, 2.2, -5, .5, -5);
-  p("#b4bdbf", -4, -5, 4, -5, 4, -9.6, -4, -9.6); p("#8f9a9d", 1.2, -5, 4, -5, 4, -9.6, 1.2, -9.6); p("#e2e6e4", -2.7, -9.6, 2.7, -9.6, 2.7, -260, -2.7, -260); p("#c5cdcd", 1, -9.6, 2.7, -9.6, 2.7, -260, 1, -260);
+/* 列印頭：後面一根橫桿，上面一條白管子把線送進來。k 是線走到哪，線上的記號跟著往下 */
+const cache = {}, P2 = d => cache[d] = cache[d] || new Path2D(d);
+function head(x, d, X, Y, s, w, T, k) {
+  const v = s * TALL; x.setTransform(d, 0, 0, d, 0, 0);
+  for (const [a, b, c] of [[-74, -50, "#1f2629"], [-74, -71, "#3a454a"], [-66, -63, "#6d4637"], [-60, -57, "#6d4637"]]) { x.fillStyle = c; x.fillRect(0, Y + a * v, w, (b - a) * v); }
+  const top = Y - 110 * v, bend = (X - w / 2) * .5; x.lineCap = "round"; for (const [c, q] of [["#c3cccd", 6.4], ["#eef1ef", 4.2]]) { x.strokeStyle = c; x.lineWidth = q * s; x.beginPath(); x.moveTo(X, top); x.bezierCurveTo(X, top - 46 * v, w / 2 + bend * .4, top - 40 * v, w / 2 + bend * .2, -40); x.stroke(); }
+  x.setTransform(d * s, 0, 0, d * v, d * X, d * Y); const all = L => { for (const [p, f, c, q] of L) { if (f) { x.fillStyle = f; x.fill(P2(p), "evenodd"); } if (c) { x.strokeStyle = c; x.lineWidth = q; x.stroke(P2(p)); } } };
+  all(OPEN); x.lineCap = "butt"; x.strokeStyle = T.now === "#ffffff" ? "#f4f6f5" : T.now; x.lineWidth = 3.4; x.beginPath(); x.moveTo(0, -112); x.lineTo(0, -25); x.stroke(); x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 3.4; x.setLineDash([1.4, 9]); x.lineDashOffset = -k * 1.6; x.stroke(); x.setLineDash([]); x.lineCap = "round"; all(RINGS); all(HOT); all(TIP);
 }

@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.24.2";
-import { MINE } from "./mine.js?v=2026.12.24.2";
+import { all, get, put, time } from "./store.js?v=2026.12.24.3";
+import { MINE } from "./mine.js?v=2026.12.24.3";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -15,8 +15,8 @@ const COURSES = [
 ];
 const THEMES = [
   { id: "nian", course: "paper", name: "不會破的窗花", tag: "過年", hours: "2 小時", pic: "cut", kid: "paper", plan: "paper",
-    todo: ["試印一盤 5 片，記下幾分鐘", "剪一片真的紙，用手機拍拍看", "色紙一人 3 張，什麼顏色都可以", "做樣品：印好的、紙的、打開就散的各一片，吊卡一張", "備齊紅繩、剪刀、膠水、打洞器、手電筒、B5 厚卡片", "問場地：大螢幕接的電腦能不能上網"],
-    files: [["紅色形狀", "red-shapes.pdf", "彩色印表機，印好直接剪"], ["形狀的線", "line-shapes.pdf", "黑白印表機，印在紅紙上剪"], ["外框，畫圖用", "frames.pdf", "給不想剪的孩子"], ["流程表", "plan-paper.pdf", "網路不穩時用"], ["試印檔", "test-plate.zip", "一盤 5 片"]] },
+    todo: ["試印一盤 5 片，記下幾分鐘", "剪一片真的紙，用手機拍拍看", "色紙一人 3 張，什麼顏色都可以", "做樣品：印好的、紙的、打開就散的各一片，賀卡一張", "備齊剪刀（要有左手的）、打洞器、膠水、彩色筆、紅繩", "問場地：大螢幕接的電腦能不能上網", "印賀卡範本，一人一張，多印幾張", "做描線板 3 組，自己描一張剪剪看"],
+    files: [["賀卡範本", "cards.pdf", "5 款加一張空白，印在厚紙上", "see-cards.webp"], ["描線板", [["3D 列印", "trace-print.zip"], ["雷切", "trace-laser.svg"], ["紙版和用法", "trace-paper.pdf"]], "三種做法選一種，按了就存檔", "see-trace.webp"], ["外框，畫圖用", "frames.pdf", "給不想剪的孩子"], ["試印檔", "test-plate.zip", "一盤 5 片"], ["流程表", "plan-paper.pdf", "網路不穩時用"], ["空白的形狀", [["彩色印，直接剪", "red-shapes.pdf"], ["黑白印，印在紅紙上", "line-shapes.pdf"]], "沒有色紙的時候用"]] },
   { id: "snow", course: "paper", name: "六個角的雪花", tag: "適合 12 月", idea: "雪花為什麼都是六個角？紙要先摺成三等份，剪一刀會出現 12 個。用白色線材印。", pic: "snow", kid: "snow" },
   { id: "kalei", course: "paper", name: "萬花筒", tag: "哪個月都能上", idea: "剪兩片，用不同顏色印，中間穿一根軸疊在一起。轉一下，圖案就變。十片兩兩疊，配得出 45 種。", pic: "kalei" },
   { id: "beast", course: "robot", name: "趕年獸", tag: "過年", build: ["https://education.lego.com/en-us/support/spike-prime/building-instructions", "樂高組裝說明", "官方網站，往下找 Hopper，先照著蓋一隻"], hours: "2 小時", pic: "beast", kid: "beast", plan: "beast",
@@ -26,9 +26,10 @@ const THEMES = [
 /* 還能怎麼變：備課卡住的時候翻一翻。u 是別人做過的，沒有 u 的是我們想的、還沒試；need 是想試的話，加進準備清單的那一句 */
 const MORE = {
   nian: [
-    { a: "拿印好的來拓印", b: "影印紙蓋在窗花上，蠟筆躺平輕輕塗，圖案就浮出來。紙剪的只有一片，印好的可以拓一整疊賀卡。", u: "https://makerworld.com/en/models/1384703-crayon-animal-rubbing-block", need: "試拓印：印好的一片、影印紙、蠟筆" },
+    { a: "用印好的拓一張賀卡", b: "影印紙蓋在窗花上，蠟筆躺平輕輕塗，圖案就浮出來。先做完賀卡的孩子，拿樣品就能拓一張送人。", u: "https://makerworld.com/en/models/1384703-crayon-animal-rubbing-block", need: "試拓印：印好的一片、影印紙、蠟筆" },
     { a: "當模板拍顏色", b: "窗花壓在卡片上，海綿沾一點顏料拍一拍，拿起來就是一朵花。換個顏色疊著拍又不一樣。", need: "試拍色：印好的一片、海綿、水彩、厚紙" },
-    { a: "跟同學換一片", b: "同一個檔印兩片，一片自己留，一片送人。剪的只有一片，印的才換得起。", need: "一人多印一片，先算機器時間夠不夠" }
+    { a: "跟同學換一片", b: "同一個檔印兩片，一片自己留，一片送人。剪的只有一片，印的才換得起。", need: "一人多印一片，先算機器時間夠不夠" },
+    { a: "自己設計一片描線板", b: "會剪的孩子，把喜歡的外形畫成八分之一，切一片木板，下次大家都能用。從做窗花變成做工具。", need: "先請一個大孩子畫外形，切一片試試" }
   ],
   snow: [
     { a: "先看真的雪花", b: "一百多年前有個農夫，把相機接上顯微鏡，一片一片拍了五千多張。真的都是六個角，每一片都不一樣。先看照片再剪，就懂為什麼要摺成六份。照片可以自由使用。", u: "https://siarchives.si.edu/node/34179", need: "挑三張真的雪花照片放進簡報" },

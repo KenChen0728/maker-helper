@@ -1,16 +1,16 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.24.2";
-import { start, watch, state as store } from "./store.js?v=2026.12.24.2";
-import { theme, themes, coming } from "./courses.js?v=2026.12.24.2";
-import { steps, planOf, clock } from "./deck.js?v=2026.12.24.2";
-import { Edit } from "./edit.js?v=2026.12.24.2";
-import { stage } from "./art.js?v=2026.12.24.2";
-import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.24.2";
-import { Show, Desk } from "./show.js?v=2026.12.24.2";
-import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.24.2";
-import { Chase } from "./beast.js?v=2026.12.24.2";
-import * as K from "./klass.js?v=2026.12.24.2";
-import { leave } from "./leave.js?v=2026.12.24.2";
+import { FIRE, VERSION } from "./site.js?v=2026.12.24.3";
+import { start, watch, state as store } from "./store.js?v=2026.12.24.3";
+import { theme, themes, coming } from "./courses.js?v=2026.12.24.3";
+import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.24.3";
+import { Edit } from "./edit.js?v=2026.12.24.3";
+import { stage } from "./art.js?v=2026.12.24.3";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.24.3";
+import { Show, Desk } from "./show.js?v=2026.12.24.3";
+import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.24.3";
+import { Chase } from "./beast.js?v=2026.12.24.3";
+import * as K from "./klass.js?v=2026.12.24.3";
+import { leave } from "./leave.js?v=2026.12.24.3";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake"];
@@ -80,11 +80,11 @@ const step = {};
 function plan(id) {
   const t = theme(id), P = planOf(id), S = steps(id), box = $("plan"), all = S.reduce((n, s) => n + s.m, 0), prep = `<ul class="prep">${P.prep.map(p => `<li><b>${p[0]}</b>${p[1]}</li>`).join("")}</ul>`, back = `<a class="back" href="#c${id}">‹ ${esc(t.name)}</a>`, links = `<p class="links">${P.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join("")}</p>`, fix = `<a class="sub" href="#deck${id}">改簡報、寫提醒</a>`, my = s => s.my ? `<p class="my"><b>我的提醒</b>${esc(s.my)}</p>` : ""; if (!(id in step) || step[id] >= S.length) step[id] = -1;
   box.innerHTML = `<div class="one"></div><div class="whole">${back}<div class="hd"><h1 tabindex="-1">${esc(P.name)}，${all === 120 ? "兩小時" : all + " 分鐘"}</h1><p>${coming(t) && coming(t).who ? esc(coming(t).who) + "。" : ""}${P.need}。</p>${fix}</div>
-    <div class="cols"><table><tbody>${S.map(s => `<tr><td class="t">${s.m ? clock(s.t) : ""}</td><td class="w"><b>${esc(s.h)}</b>${my(s)}<p>${s.d}</p></td><td class="a">${s.big ? `<p><b>大的</b>${s.big}</p>` : ""}${s.small ? `<p><b>小的</b>${s.small}</p>` : ""}</td></tr>`).join("")}</tbody></table>
-    <aside><section><h2>課前準備</h2>${prep}</section><section><h2>萬一機器壞了</h2><p class="bare">${P.bare}</p></section><section><h2>孩子會學到</h2><ul class="prep">${P.learn.map(p => `<li><b>${p[0]}</b>${p[1]}</li>`).join("")}</ul></section><section><h2>參考的教案</h2>${links}</section></aside></div></div>`;
+    <div class="cols"><table><tbody>${S.map(s => `<tr><td class="t">${s.m ? clock(s.t) : ""}</td><td class="w"><b>${esc(s.h)}</b>${my(s)}<p>${s.d}</p></td><td class="a">${asks(s)}</td></tr>`).join("")}</tbody></table>
+    <aside><section><h2>課前準備</h2>${prep}</section><section><h2>萬一機器壞了</h2><p class="bare">${P.bare}</p></section><section><h2>孩子會學到</h2><ul class="prep">${P.learn.map(p => `<li><b>${p[0]}</b>${p[1]}</li>`).join("")}</ul></section><section><h2>參考的資料</h2>${links}</section></aside></div></div>`;
   const one = () => {
     const i = step[id], s = S[i], n = S.length, W = S.map(s => s.m || 2), sum = W.reduce((a, b) => a + b, 0); let left = 0; const ruler = `<div class="ruler" role="group" aria-label="${all} 分鐘" style="--end:'${clock(all)}'">${S.map((s, j) => { const l = left / sum * 100; left += W[j]; return `<button type="button" data-i="${j}" ${j === i ? 'aria-current="step"' : ""} aria-label="${clock(s.t)} ${esc(s.h)}" style="left:${l}%;width:${W[j] / sum * 100}%"><i></i></button>`; }).join("")}</div>`;
-    box.querySelector(".one").innerHTML = `<div>${back}${ruler}</div>` + (s ? `<p class="time">${clock(s.t)}<span>${s.m ? s.m + " 分鐘" : ""}</span></p><div><h1 tabindex="-1">${esc(s.h)}</h1>${my(s)}<p class="d">${s.d}</p>${s.big || s.small ? `<div class="pair">${s.big ? `<p><b>大的</b>${s.big}</p>` : ""}${s.small ? `<p><b>小的</b>${s.small}</p>` : ""}</div>` : ""}${fix}</div>` : `<p class="time">課前準備<span>${P.need}</span></p><div>${prep}<h2>萬一機器壞了</h2><p class="bare">${P.bare}</p>${links}</div>`)
+    box.querySelector(".one").innerHTML = `<div>${back}${ruler}</div>` + (s ? `<p class="time">${clock(s.t)}<span>${s.m ? s.m + " 分鐘" : ""}</span></p><div><h1 tabindex="-1">${esc(s.h)}</h1>${my(s)}<p class="d">${s.d}</p>${asks(s)}${fix}</div>` : `<p class="time">課前準備<span>${P.need}</span></p><div>${prep}<h2>萬一機器壞了</h2><p class="bare">${P.bare}</p>${links}</div>`)
       + `<div class="pager">${i > -1 ? `<button class="sub" type="button" data-i="${i - 1}">${i ? "上一段" : "課前準備"}</button>` : "<span></span>"}${i < n - 1 ? `<button class="main" type="button" data-i="${i + 1}">${i < 0 ? "看第一段" : "下一段"}</button>` : `<a class="main" href="#c${id}">看完了</a>`}</div>`;
   }; box.onclick = e => { const b = e.target.closest("[data-i]"); if (b) { step[id] = +b.dataset.i; one(); scrollTo(0, 0); } }; one();
 }
