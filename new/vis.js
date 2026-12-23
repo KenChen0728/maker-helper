@@ -1,12 +1,12 @@
 /* 上課模式每一段的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.23.15";
-import { SAMPLES } from "./samples.js?v=2026.12.23.15";
-import { Bed } from "./bed.js?v=2026.12.23.15";
-import { LAYERS } from "./part.js?v=2026.12.23.15";
-import { cutPart, pane, flat } from "./art.js?v=2026.12.23.15";
-import { toPath } from "./geo.js?v=2026.12.23.15";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.23.15";
+import { Paper, autoCut } from "./paper.js?v=2026.12.24.1";
+import { SAMPLES } from "./samples.js?v=2026.12.24.1";
+import { Bed } from "./bed.js?v=2026.12.24.1";
+import { LAYERS } from "./part.js?v=2026.12.24.1";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.24.1";
+import { toPath } from "./geo.js?v=2026.12.24.1";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.1";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
@@ -40,17 +40,17 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.23.15")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.1")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
   /* 一層一層疊到 5 層：前兩層慢慢擠給大家看，再點一下就變快 */
   stack(box, c) { const B = new Bed(canvas(box)); B.whole = true; B.set(cutPart("red", 7)); let on = false, hurry = false; return () => { if (on) { hurry = true; return; } on = true; hurry = false; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.tick(Math.min(.05, (n - last) / 1000), B.n < 2 && !still.matches && !hurry); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
-  rest(box, c, step) { box.innerHTML = pane(step.pic, c.small ? 56 : 100); }, // 講桌那一格比較扁
+  rest(box, c, step) { box.innerHTML = stage(step.pic); },
 /* 吊卡：自己剪的貼在厚卡片上，穿紅繩；下面再掛印好的那一片 */
   card(box) { hanging(box, false); },
   both(box) { hanging(box, true); },
-  hang(box) { box.innerHTML = pane("bare", 100, "swing"); },
+  hang(box) { box.innerHTML = stage("bare", "swing"); },
   /* 整個螢幕變黑，再點一下亮回來 */
-  dark(box, c) { box.innerHTML = c.small ? `<b class="huge">亮著</b>` : pane("bare", 100); let off = false; return () => { off = !off; if (c.small) box.firstChild.textContent = off ? "全黑" : "亮著"; else document.body.classList.toggle("blackout", off); }; },
+  dark(box, c) { box.innerHTML = c.small ? `<b class="huge">亮著</b>` : stage("bare"); let off = false; return () => { off = !off; if (c.small) box.firstChild.textContent = off ? "全黑" : "亮著"; else document.body.classList.toggle("blackout", off); }; },
   face(box) { box.innerHTML = svg("-17 -20 34 33", ""); face(box.firstChild, false); },
   /* 對摺剪好的臉，打開左右一樣 */
   half(box) { const d = maskPath(), id = "h" + Math.random().toString(36).slice(2, 6), holes = "M-6.4 -3a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM1.4 -3a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM-1.4 .9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z"; box.innerHTML = svg("-17 -18 34 33", `<defs><clipPath id="${id}"><path d="M0 -30H30V30H0Z"/></clipPath></defs><g clip-path="url(#${id})"><path d="${d}${holes}" fill="#3d7b7d" fill-rule="evenodd"/></g><g class="flap"><g transform="scale(-1 1)" clip-path="url(#${id})"><path d="${d}${holes}" fill="#4c8c8c" fill-rule="evenodd"/></g></g><path d="M0 -11.6V10.2" stroke="#1f4a50" stroke-width=".25" stroke-dasharray="1 .8"/>`); return () => box.classList.toggle("open"); },

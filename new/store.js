@@ -6,7 +6,7 @@
    兩格抽屜：
      teacher  只有老師讀得到（日期、地點、心得、準備清單）
      room     進了教室的人讀得到（現在上到第幾段、掛上去的剪紙） */
-import { FIRE } from "./site.js?v=2026.12.23.15";
+import { FIRE } from "./site.js?v=2026.12.24.1";
 const KEY = FIRE ? "mh-fire" : "mh-db", OUT = "mh-out", mem = { teacher: {}, room: {} }, subs = new Set();
 let db = null, fire = null, me = false; // me＝這台登入了老師的帳號
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, peek = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
@@ -47,7 +47,7 @@ const take = v => { for (const c in v) { const mine = { ...stuck, ...air, ...wai
 /* ---------- 自己的網站：Firebase ---------- */
 function load() {
   if (fire) return fire; let t;
-  fire = import("./fire.js?v=2026.12.23.15").then(F => { F.line(x => { if ("skew" in x) return set(x); clearTimeout(t); if (x.on) set({ off: false }); else t = setTimeout(set, 4000, { off: true }); }); return F; }); fire.catch(() => { fire = null; }); return fire;
+  fire = import("./fire.js?v=2026.12.24.1").then(F => { F.line(x => { if ("skew" in x) return set(x); clearTimeout(t); if (x.on) set({ off: false }); else t = setTimeout(set, 4000, { off: true }); }); return F; }); fire.catch(() => { fire = null; }); return fire;
 }
 const listen = async F => { const ok = await F.listen(take); if (ok) { const old = peek(OUT); for (const path in old) if (!(path in wait) && !(path in air)) { const [c, id] = path.split("/"); put(c, id, old[path]); } } return ok; }; // 上次沒存完的，現在補
 export const warm = () => { if (FIRE) load().then(F => F.gate(), () => { }); }; // 登入頁先載好，按下去才不會被瀏覽器擋
