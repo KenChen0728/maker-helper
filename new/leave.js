@@ -1,5 +1,5 @@
 /* 大螢幕和孩子按「離開」：先問一次。真的離開了，號碼還記在這個分頁，回大門不用重打 */
-import * as K from "./klass.js?v=2026.12.23.12";
+import * as K from "./klass.js?v=2026.12.23.13";
 const LAST = "mh-last";
 export const last = v => { try { if (v === undefined) return sessionStorage.getItem(LAST) || ""; v ? sessionStorage.setItem(LAST, v) : sessionStorage.removeItem(LAST); } catch { } return ""; };
 export function leave(e) {

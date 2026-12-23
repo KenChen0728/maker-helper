@@ -1,9 +1,9 @@
 /* 剪好的紙 → 可以印的零件（單位 mm）：太細的地方補粗、在你選的地方加上掛環、轉到掛環朝上。 */
-import { R } from "./geo.js?v=2026.12.23.12";
-import { N, PPM } from "./paper.js?v=2026.12.23.12";
+import { R } from "./geo.js?v=2026.12.23.13";
+import { N, PPM } from "./paper.js?v=2026.12.23.13";
 
 const GM = { nx: N, ny: N, ppm: PPM, W: N / PPM, H: N / PPM }, PAD = 54, big = { nx: N + 2 * PAD, ny: N + 2 * PAD, ppm: PPM, W: (N + 2 * PAD) / PPM, H: (N + 2 * PAD) / PPM };
-export const THICK = 1.6, LAYERS = 8, SIZE = 50 / 60; // 畫面上照直徑 60 算，存列印檔時縮成 50（room.js）；他 2026-12-23 切片後嫌印太久改的
+export const THICK = 1, LAYERS = 5, SIZE = 50 / 60; // 畫面上照直徑 60 算，存列印檔時縮成 50（room.js）；他 2026-12-23 印出來後把厚度定成 1 公釐
 const mm = v => v / SIZE, HOLE = mm(1.9), RING = mm(3.8), SOFT = 3; // 掛環的洞、外圈的半徑；SOFT＝接合處兩邊補的弧
 
 /* 哪些細的地方要補粗：兩頭都連著大塊的（橋）、或伸出去的一條。尖角磨掉的那一點點不用，補了會變一顆一顆 */
@@ -43,6 +43,6 @@ export function toPart(F, spot) {
   const main = R.splitLargest(B, big.nx, big.ny).main, c = Math.cos(best.a), s = Math.sin(best.a), up = p => [p[0] * c + p[1] * s, p[1] * c - p[0] * s];
   return { loops: R.trace(big, main, { eps: .35, iters: 3 }).map(l => l.map(up)), turn: 0, at: best.a, hang: t, area: R.areaMM(big, main) };
 }
-/* 列印時間和重量：用他 2026-12-23 切片的結果校正（Bambu A1，直徑 60：三片厚 1.6 共 36 分鐘、五片厚 2.4 共 74 分鐘），還沒用基地的機器試過 */
-export const plateMin = parts => Math.max(3, Math.round((parts.reduce((t, p) => t + p.area * SIZE * SIZE * THICK * .72, 0) / 3.45 + LAYERS * 2.5 + 480) / 60));
+/* 列印時間：照他 2026-12-23 的切片結果（Bambu A1，五片直徑 60：厚 2.4 模型 68 分、厚 1.0 模型 36 分，另外準備 6 分多）。第一層印得慢，所以不是照厚度等比。基地的機器還沒試 */
+export const plateMin = parts => Math.round(parts.reduce((t, p) => t + p.area / 100, 0) * SIZE * SIZE * (.258 * THICK + .152) + 6.4);
 export const estimate = part => { const eff = part.area * SIZE * SIZE * THICK * .72; return { min: plateMin([part]), g: Math.round(eff / 1000 * 1.24 * 10) / 10 }; };
