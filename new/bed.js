@@ -1,6 +1,6 @@
 /* 印：把同一個形狀一層一層疊起來。畫成斜斜看的樣子，看得到每一層。 */
-import { toPath } from "./geo.js?v=2026.12.23.3";
-import { THICK, LAYERS } from "./part.js?v=2026.12.23.3";
+import { toPath } from "./geo.js?v=2026.12.23.4";
+import { THICK, LAYERS } from "./part.js?v=2026.12.23.4";
 
 const A = Math.sqrt(3) / 2, E = .5, HALF = 35, Q = Math.PI / 4;
 const TINT = { red: { side: "#7d2017", now: "#cb4433", top: "#b5352a", line: "rgba(255,208,196,.4)" }, snow: { side: "#8d9fa8", now: "#ffffff", top: "#e1e8ea", line: "rgba(110,132,142,.34)" } };

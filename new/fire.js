@@ -4,8 +4,8 @@
      kid/1234     孩子的號碼：是哪一堂、用到什麼時候
      big/5678     大螢幕的號碼：現在上到哪（now）、掛上去的剪紙（cut0、cut1…）
    誰能讀、誰能寫，寫在 Firebase 的規則裡（tools/sync/database.rules.json），這個檔只是照著走。 */
-import * as B from "./firebase.js?v=2026.12.23.3";
-import { FIRE } from "./site.js?v=2026.12.23.3";
+import * as B from "./firebase.js?v=2026.12.23.4";
+import { FIRE } from "./site.js?v=2026.12.23.4";
 
 const app = B.initializeApp(FIRE), db = B.getDatabase(app), at = p => B.ref(db, "class" + (p ? "/" + p : ""));
 let auth = null, offs = []; const hush = () => { for (const f of offs) f(); offs = []; };

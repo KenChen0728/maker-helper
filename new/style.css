@@ -1,6 +1,6 @@
 /* 芫荽（Iansui），SIL OFL 1.1 授權。W 是網站用到的字；X 是其他常用字，你自己打的課名用到才會載 */
-@font-face{font-family:"Iansui W";src:url("iansui.woff2?v=2026.12.23.3") format("woff2");font-display:swap}
-@font-face{font-family:"Iansui X";src:url("iansui-more.woff2?v=2026.12.23.3") format("woff2");font-display:swap}
+@font-face{font-family:"Iansui W";src:url("iansui.woff2?v=2026.12.23.4") format("woff2");font-display:swap}
+@font-face{font-family:"Iansui X";src:url("iansui-more.woff2?v=2026.12.23.4") format("woff2");font-display:swap}
 :root{
   --wall:#cdd7d9;--frame:#f7f4eb;--edge:#dcd8cb;--row:#e6ebea;--ink:#20282b;--soft:#4d5b60;--line:#9fadb1;--mat:#6d8881;--sky:#dfe9ea;--desk:#cbc1b2;--sun:#f3e3c4;--shutter:#5d7a80;
   --night:#14202a;--dusk:#2c3c45;--deep:#22313a;--dframe:#435560;--dedge:#364650;--bone:#f3ecdc;--fog:#b6c4c9;--eye:#f0b64d;
