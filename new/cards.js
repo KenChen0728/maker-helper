@@ -1,33 +1,22 @@
-/* 賀卡範本：剪好的那一片貼上去，變成畫裡的一個東西，其他的自己畫。
-   單位是公釐，一張 A4 直的（210 × 297）。at 是窗花貼哪裡 [x, y, 半徑]。
-   each：[路徑, 顏色, 1＝印在範本上；沒寫的是大螢幕上「孩子自己加的」, 線寬（只有線的）]。
-   要印的 cards.pdf 由 cards.py 用同一份畫，改了這裡要重跑。 */
-const O = (x, y, r, q = r) => `M${x - r} ${y}a${r} ${q} 0 1 0 ${2 * r} 0a${r} ${q} 0 1 0 ${-2 * r} 0Z`;
-const INK = "#34454c", ray = (x, y, a, b, n, o = 0) => Array.from({ length: n }, (_, i) => { const t = o + i * 2 * Math.PI / n, c = Math.cos(t), s = Math.sin(t); return `M${(x + a * c).toFixed(1)} ${(y + a * s).toFixed(1)}L${(x + b * c).toFixed(1)} ${(y + b * s).toFixed(1)}`; }).join("");
-const kid = (x, y, c) => [[`M${x} ${y - 13}V${y - 2}M${x} ${y - 9}L${x - 6} ${y - 14}M${x} ${y - 9}L${x + 6} ${y - 14}M${x} ${y - 2}L${x - 4} ${y + 7}M${x} ${y - 2}L${x + 4} ${y + 7}`, null, 0, 1.7, c], [O(x, y - 17, 4), c]];
+/* 賀卡：孩子剪的那一片貼上去，變成畫裡的一個東西。
+   圖是 art/draw.py 畫的（先刷過顏色的紙剪下來，加蠟筆），存成兩層：card-代號-back.webp 在窗花下面，card-代號-front.webp 在窗花上面。
+   中間那一片用真的：孩子掃好的外形，貼上紅紙的紋路。單位公釐，一張 A4 直的（210 × 297）；at 是窗花貼哪裡 [x, y, 半徑]。
+   要印的範本 cards.pdf 由 cards.py 產生，只留一點點線。 */
+import { asset } from "./deck.js?v=2026.12.24.4";
 export const CARDS = [
-  { id: "sheep", name: "一隻羊", say: "羊年快樂", to: "阿嬤", at: [116, 110, 67], back: [
-    ["M84 166H94V216H84Z", INK, 1], ["M102 170H112V214H102Z", INK, 1], ["M128 170H138V216H128Z", INK, 1], ["M146 164H156V214H146Z", INK, 1], [O(186, 104, 9), "#f0e9d8", 1], ["M8 217C50 211 150 223 202 215", null, 1, 1.4, "#6f8f78"]], front: [
-    ["M26 95C16 88 7 91 4 98C10 106 20 107 28 103Z", INK, 1], ["M58 95C66 88 75 90 79 96C74 105 65 107 57 103Z", INK, 1], ["M42 82C57 82 61 95 59 110C57 126 51 136 42 136C33 136 27 126 25 110C23 95 27 82 42 82Z", INK, 1], ["M27 86a8 8 0 0 1 5 -14a10 10 0 0 1 20 0a8 8 0 0 1 5 14C48 90 36 90 27 86Z", "#f0e9d8", 1],
-    [O(35, 104, 3.6), "#fbf9f1"], [O(49, 104, 3.6), "#fbf9f1"], [O(35.6, 104.6, 1.7), "#20282b"], [O(48.4, 104.6, 1.7), "#20282b"], ["M36 121C39 125 45 125 48 121", null, 0, 1.6, "#fbf9f1"], ["M48 122C58 128 64 134 66 142", null, 0, 1.6, "#6f8f78"], [O(67, 145, 5), "#e2b23f"], ["M30 217L27 206M30 217L32 205M30 217L37 208M176 217L172 207M176 217L178 205M176 217L183 209", null, 0, 1.6, "#6f8f78"]] },
-  { id: "fire", name: "煙火", say: "大家平安", to: "爸爸媽媽", at: [105, 94, 64], back: [["M105 162C103 180 110 194 104 210", null, 1, 1.4, "#c1392d"], [ray(105, 94, 71, 80, 16, .1), null, 1, 1.6, "#e2b23f"]], front: [
-    ["M18 238V208H62V238Z", "#b98a5a", 1], ["M6 210C18 206 21 199 24 194H56C59 199 62 206 74 210C60 213 20 213 6 210Z", "#a9503a", 1], ["M35 238V219H46V238Z", "#6b4a34", 1], ["M82 238V216L99 202L116 216V238Z", "#d9c79e", 1], ["M94 238V224H104V238Z", "#7b8f95", 1], ["M136 238V178H180V238Z", "#7b969c", 1], ["M143 186H153V195H143ZM163 186H173V195H163ZM143 203H153V212H143ZM163 203H173V212H163ZM143 220H153V229H143ZM163 220H173V229H163Z", "#f2d58a", 1], ["M6 238H204", null, 1, 1.4, INK],
-    ...kid(126, 231, "#c1392d"), ...kid(74, 231, "#4c7d8c"), [ray(26, 60, 4, 12, 8), null, 0, 1.8, "#4c7d8c"], [ray(188, 44, 4, 11, 8, .3), null, 0, 1.8, "#b06a8c"], [ray(30, 140, 3, 9, 7), null, 0, 1.6, "#e2b23f"], [ray(186, 142, 3, 10, 8), null, 0, 1.6, "#6f8f78"]] },
-  { id: "flower", name: "一朵花", say: "越來越漂亮", to: "老師", at: [105, 92, 65], back: [["M105 155C102 174 108 188 105 206", null, 1, 3.4, "#6f8f78"], ["M105 189C92 172 74 173 64 181C76 194 93 197 105 189Z", "#7fa088", 1], ["M106 180C116 163 135 161 146 169C136 182 119 187 106 180Z", "#7fa088", 1]], front: [
-    ["M77 213H133L126 240H84Z", "#c47f52", 1], ["M71 203H139V214H71Z", "#a9653c", 1], ["M8 240H202", null, 1, 1.4, INK],
-    ["M82 222L90 230L98 222L106 230L114 222L122 230L129 222", null, 0, 2.2, "#f3dca6"], [O(28, 72, 9, 6), "#e2b23f"], [O(41, 68, 8, 6), "#e2b23f"], [O(35, 78, 9, 3.6), INK], [O(178, 62, 7, 9), "#4c7d8c"], [O(190, 62, 7, 9), "#4c7d8c"], ["M184 52V74", null, 0, 2, INK], ["M26 240V224M20 240V230M34 240V228M172 240V226M180 240V230M188 240V222", null, 0, 1.6, "#6f8f78"]] },
-  { id: "lamp", name: "燈籠", say: "天天有福氣", to: "阿公", at: [105, 118, 64], back: [["M2 24C46 42 164 42 208 24", null, 1, 1.6, INK], ["M105 37V44", null, 1, 1.6, INK], ["M105 192V202M97 210V240M101 210V243M105 210V245M109 210V243M113 210V240", null, 1, 1.8, "#c1392d"], [O(105, 206, 5), "#e2b23f", 1]], front: [
-    ["M84 43H126L133 55H77Z", "#c79a3e", 1], ["M77 181H133L126 193H84Z", "#c79a3e", 1], ["M27 32V40M183 32V40", null, 1, 1.6, INK], [O(27, 62, 17, 20), "#d9705a", 1], [O(183, 62, 17, 20), "#d9705a", 1], ["M20 40H34V44H20ZM176 40H190V44H176ZM20 80H34V84H20ZM176 80H190V84H176Z", "#c79a3e", 1], ["M27 84V98M183 84V98", null, 1, 1.8, "#c1392d"],
-    ...kid(44, 231, "#4c7d8c"), ...kid(166, 231, "#c1392d"), ["M50 217L58 208V214", null, 0, 1.4, INK], [O(58, 218, 5), "#e2b23f"], ["M160 217L152 208V214", null, 0, 1.4, INK], [O(152, 218, 5), "#d9705a"], ["M8 240H88M122 240H202", null, 0, 1.4, INK]], words: [[27, 69, 20, "福", "#fbf1d2"], [183, 69, 20, "春", "#fbf1d2"]] },
-  { id: "table", name: "年夜飯", say: "全家團圓", to: "全家人", at: [105, 126, 64], back: [["M32 20H178A22 22 0 0 1 200 42V210A22 22 0 0 1 178 232H32A22 22 0 0 1 10 210V42A22 22 0 0 1 32 20Z", "#c9a978", 1]], front: [
-    ...[[40, 50], [170, 50], [40, 202], [170, 202]].flatMap(([x, y]) => [[O(x, y, 22), "#fbf9f1", 1], [O(x, y, 16), "#eaf0ee", 1]]), ["M20 100V152M25 100V152M185 100V152M190 100V152", null, 1, 2, "#7a4a34"],
-    ["M27 51C32 43 42 42 49 50L55 45V57L49 52C42 60 32 59 27 51Z", "#5f8794"], [O(33, 49, 1.3), "#20282b"], ["M160 54C158 44 166 40 170 48C174 40 183 44 180 54C176 60 164 60 160 54Z", "#7fa088"], ["M31 196H42V205H31ZM40 199H50V208H40Z", "#e2b23f"], [O(164, 203, 6.5), "#dd8a3c"], [O(176, 203, 6.5), "#dd8a3c"], [O(170, 195, 6.5), "#e79a4c"]] },
-  { id: "blank", name: "自己想", say: "", to: "", at: null, back: [], front: [] }
+  { id: "sheep", name: "一隻羊", at: [117, 119, 61] },
+  { id: "lion", name: "一頭獅子", at: [105, 108, 61] },
+  { id: "fire", name: "煙火", at: [105, 97, 55] },
+  { id: "vase", name: "一朵花", at: [117, 90, 55] },
+  { id: "table", name: "年夜飯", at: [105, 118, 58] }
 ];
+export const BLANK = { id: "blank", at: [105, 122, 63], plain: true };
 export const HOLES = [[62, 12], [148, 12], [105, 288]];
-const draw = L => L.map(([d, c, , w, k]) => c ? `<path d="${d}" fill="${c}" fill-rule="evenodd"/>` : `<path d="${d}" fill="none" stroke="${k}" stroke-width="${w * 1.25}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
-/* 大螢幕上的一張：d 是孩子剪的那一片（外形半徑差不多 30），已經轉正 */
+let n = 0;
+/* 先把圖抓好，點下去才不會空一下 */
+export const warm = () => { for (const f of [...CARDS.flatMap(C => [`card-${C.id}-back.webp`, `card-${C.id}-front.webp`]), "card-blank-back.webp", "card-red.webp"]) new Image().src = asset(f); };
+/* 一張賀卡。d 是孩子剪的那一片（外形半徑差不多 30），turn 是要轉幾度 */
 export function cardArt(C, d, turn = 0) {
-  const say = (x, y, s, t, c = "#34454c", a = "") => `<text x="${x}" y="${y}" font-size="${s}" font-family="Iansui W, serif" fill="${c}" ${a}>${t}</text>`, cut = C.at ? `<g transform="translate(${C.at[0]} ${C.at[1]}) scale(${(C.at[2] / 30).toFixed(3)}) rotate(${turn})"><path d="${d}" fill="#8a251c" fill-rule="evenodd" transform="translate(0 .7)"/><path d="${d}" fill="#c1392d" fill-rule="evenodd"/></g>` : "";
-  return `<path d="M0 0H210V297H0Z" fill="#6d8280" opacity=".4" transform="translate(3 4)"/><path d="M0 0H210V297H0Z" fill="#fbf9f1"/>${draw(C.back)}${cut}${draw(C.front)}${(C.words || []).map(([x, y, s, t, c]) => say(x, y, s, t, c, 'text-anchor="middle"')).join("")}${say(20, 257, 13, C.to ? "給 " + C.to : "給")}${C.to ? "" : `<path d="M37 258H110" stroke="#b9b3a2" stroke-width="1"/>`}${say(20, 277, 16.5, C.say ? "祝 " + C.say : "祝")}${C.say ? "" : `<path d="M41 278H190" stroke="#b9b3a2" stroke-width="1"/>`}${HOLES.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#6d8280"/>`).join("")}`;
+  const id = "cut" + ++n, [x, y, r] = C.at, T = `translate(${x} ${y}) scale(${(r / 30).toFixed(3)}) rotate(${turn})`, img = k => `<image href="${asset(`card-${C.id}-${k}.webp`)}" width="210" height="297" preserveAspectRatio="none"/>`, dim = (o, a, b) => `<path d="${d}" fill="#15161b" fill-rule="evenodd" opacity="${o}" transform="translate(${a} ${b}) ${T}"/>`;
+  return `<path d="M0 0H210V297H0Z" fill="#6d8280" opacity=".4" transform="translate(2.4 3.4)"/>${img("back")}${dim(.13, 1.1, 1.6)}${dim(.2, .4, .6)}<clipPath id="${id}"><path d="${d}" clip-rule="evenodd" transform="${T}"/></clipPath><image href="${asset("card-red.webp")}" x="${x - r - 3}" y="${y - r - 3}" width="${2 * r + 6}" height="${2 * r + 6}" preserveAspectRatio="none" clip-path="url(#${id})"/>${C.plain ? "" : img("front")}${HOLES.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="#6d8280"/>`).join("")}`;
 }

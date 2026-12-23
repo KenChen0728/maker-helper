@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.24.3";
-import { MINE } from "./mine.js?v=2026.12.24.3";
+import { all, get, put, time } from "./store.js?v=2026.12.24.4";
+import { MINE } from "./mine.js?v=2026.12.24.4";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -16,7 +16,7 @@ const COURSES = [
 const THEMES = [
   { id: "nian", course: "paper", name: "不會破的窗花", tag: "過年", hours: "2 小時", pic: "cut", kid: "paper", plan: "paper",
     todo: ["試印一盤 5 片，記下幾分鐘", "剪一片真的紙，用手機拍拍看", "色紙一人 3 張，什麼顏色都可以", "做樣品：印好的、紙的、打開就散的各一片，賀卡一張", "備齊剪刀（要有左手的）、打洞器、膠水、彩色筆、紅繩", "問場地：大螢幕接的電腦能不能上網", "印賀卡範本，一人一張，多印幾張", "做描線板 3 組，自己描一張剪剪看"],
-    files: [["賀卡範本", "cards.pdf", "5 款加一張空白，印在厚紙上", "see-cards.webp"], ["描線板", [["3D 列印", "trace-print.zip"], ["雷切", "trace-laser.svg"], ["紙版和用法", "trace-paper.pdf"]], "三種做法選一種，按了就存檔", "see-trace.webp"], ["外框，畫圖用", "frames.pdf", "給不想剪的孩子"], ["試印檔", "test-plate.zip", "一盤 5 片"], ["流程表", "plan-paper.pdf", "網路不穩時用"], ["空白的形狀", [["彩色印，直接剪", "red-shapes.pdf"], ["黑白印，印在紅紙上", "line-shapes.pdf"]], "沒有色紙的時候用"]] },
+    files: [["賀卡範本", "cards.pdf", "5 款加一張空白，獅子的臉在第 3 頁", "see-cards.webp"], ["描線板", [["3D 列印", "trace-print.zip"], ["雷切", "trace-laser.svg"], ["紙版和用法", "trace-paper.pdf"]], "三種做法選一種，按了就存檔", "see-trace.webp"], ["外框，畫圖用", "frames.pdf", "給不想剪的孩子"], ["試印檔", "test-plate.zip", "一盤 5 片"], ["流程表", "plan-paper.pdf", "網路不穩時用"], ["空白的形狀", [["彩色印，直接剪", "red-shapes.pdf"], ["黑白印，印在紅紙上", "line-shapes.pdf"]], "沒有色紙的時候用"]] },
   { id: "snow", course: "paper", name: "六個角的雪花", tag: "適合 12 月", idea: "雪花為什麼都是六個角？紙要先摺成三等份，剪一刀會出現 12 個。用白色線材印。", pic: "snow", kid: "snow" },
   { id: "kalei", course: "paper", name: "萬花筒", tag: "哪個月都能上", idea: "剪兩片，用不同顏色印，中間穿一根軸疊在一起。轉一下，圖案就變。十片兩兩疊，配得出 45 種。", pic: "kalei" },
   { id: "beast", course: "robot", name: "趕年獸", tag: "過年", build: ["https://education.lego.com/en-us/support/spike-prime/building-instructions", "樂高組裝說明", "官方網站，往下找 Hopper，先照著蓋一隻"], hours: "2 小時", pic: "beast", kid: "beast", plan: "beast",

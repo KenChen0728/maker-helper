@@ -1,7 +1,7 @@
 /* 窗邊的房間：真的立體零件＋真的太陽影子。單位是公分。 */
-import * as THREE from "./three.module.min.js?v=2026.12.24.3";
-import { nest } from "./geo.js?v=2026.12.24.3";
-import { THICK, SIZE } from "./part.js?v=2026.12.24.3";
+import * as THREE from "./three.module.min.js?v=2026.12.24.4";
+import { nest } from "./geo.js?v=2026.12.24.4";
+import { THICK, SIZE } from "./part.js?v=2026.12.24.4";
 
 function geometry(part) {
   const shapes = nest(part.loops).map(g => { const s = new THREE.Shape(g.outer.map(p => new THREE.Vector2(p[0], -p[1]))); s.holes = g.holes.map(l => new THREE.Path(l.map(p => new THREE.Vector2(p[0], -p[1])))); return s; });

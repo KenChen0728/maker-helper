@@ -1,18 +1,18 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.24.3";
-import { SAMPLES } from "./samples.js?v=2026.12.24.3";
-import { Bed } from "./bed.js?v=2026.12.24.3";
-import { LAYERS } from "./part.js?v=2026.12.24.3";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.24.3";
-import { toPath } from "./geo.js?v=2026.12.24.3";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.3";
-import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.3";
-import { asset } from "./deck.js?v=2026.12.24.3";
-import * as HEAD from "./head.js?v=2026.12.24.3";
-import { CARDS, cardArt } from "./cards.js?v=2026.12.24.3";
-import { pic } from "./store.js?v=2026.12.24.3";
+import { Paper, autoCut } from "./paper.js?v=2026.12.24.4";
+import { SAMPLES } from "./samples.js?v=2026.12.24.4";
+import { Bed } from "./bed.js?v=2026.12.24.4";
+import { LAYERS } from "./part.js?v=2026.12.24.4";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.24.4";
+import { toPath } from "./geo.js?v=2026.12.24.4";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.4";
+import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.4";
+import { asset } from "./deck.js?v=2026.12.24.4";
+import * as HEAD from "./head.js?v=2026.12.24.4";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.4";
+import { pic } from "./store.js?v=2026.12.24.4";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
@@ -44,7 +44,7 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.3")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.4")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
   /* 一層一層疊到 5 層：前兩層慢慢擠給大家看，再點一下就變快 */
   stack(box, c) { const B = new Bed(canvas(box)); B.whole = true; B.set(cutPart("red", 7)); let on = false, hurry = false; return () => { if (on) { hurry = true; return; } on = true; hurry = false; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.tick(Math.min(.05, (n - last) / 1000), B.n < 2 && !still.matches && !hurry); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
@@ -88,9 +88,9 @@ export const VIS = {
   },
   /* 賀卡：同一片窗花，點一下變成別的東西；最後一次全部排在一起。用孩子剛剛掃的，還沒有就用樣品 */
   become(box, c) {
-    let k = 0; const N = CARDS.filter(C => C.at), one = i => { const L = c.cuts().filter(Boolean), p = L.length ? L[i % L.length] : cutPart("red", [7, 3, 9, 5, 0][i % 5], true); return [toPath(p.loops), L.length ? deg(p) : 0]; };
+    let k = 0; warm(); const N = CARDS, one = i => { const L = c.cuts().filter(Boolean), p = L.length ? L[i % L.length] : cutPart("red", [7, 3, 9, 5, 0][i % 5], true); return [toPath(p.loops), L.length ? deg(p) : 0]; };
     const yours = `<rect x="3" y="3" width="204" height="291" rx="4" fill="none" stroke="#20282b" stroke-width="2.4" stroke-dasharray="9 8"/>${word(105, 168, 58, "你的？")}`;
-    const draw = () => { if (k > N.length) { box.innerHTML = svg("-6 -6 668 620", [...N.map((C, i) => cardArt(C, ...one(i))), yours].map((g, i) => `<g transform="translate(${i % 3 * 223} ${(i / 3 | 0) * 310})">${g}</g>`).join("")); c.say("你的變成什麼？跟大家不一樣更好。"); return; } const C = k ? N[k - 1] : { at: [105, 118, 66], back: [], front: [], to: "", say: "", blank: 1 }; box.innerHTML = svg("-5 -5 222 308", cardArt(C, ...one(Math.max(0, k - 1)))); c.say(k ? `變成${C.name}` : ""); };
+    const draw = () => { if (k > N.length) { box.innerHTML = svg("-6 -6 668 620", [...N.map((C, i) => cardArt(C, ...one(i))), yours].map((g, i) => `<g transform="translate(${i % 3 * 223} ${(i / 3 | 0) * 310})">${g}</g>`).join("")); c.say("你的變成什麼？跟大家不一樣更好。"); return; } const C = k ? N[k - 1] : BLANK; box.innerHTML = svg("-5 -5 222 308", cardArt(C, ...one(Math.max(0, k - 1)))); c.say(k ? `變成${C.name}` : ""); };
     draw(); return () => { k = (k + 1) % (N.length + 2); draw(); };
   },
   /* 賀卡下面掛印好的 */
