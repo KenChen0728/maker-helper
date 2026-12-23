@@ -1,14 +1,17 @@
 /* 每一堂課的圖：作品最後會在哪裡，就畫那個地方。窗花在窗上、雪花在樹上、萬花筒從圓筒的洞看、年獸在晚上的村子外。
    都用剪紙的畫法：一片一片疊，邊緣一條暗邊，不用漸層。 */
-import { autoCut, Paper } from "./paper.js?v=2026.12.23.8";
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.8";
-import { toPart } from "./part.js?v=2026.12.23.8";
-import { toPath } from "./geo.js?v=2026.12.23.8";
-import { face, curve, maskPath } from "./nian.js?v=2026.12.23.8";
-import { tree, tiers, flake, field } from "./tree.js?v=2026.12.23.8";
+import { autoCut, Paper } from "./paper.js?v=2026.12.23.9";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.9";
+import { toPart } from "./part.js?v=2026.12.23.9";
+import { CUTS } from "./cuts.js?v=2026.12.23.9";
+import { toPath } from "./geo.js?v=2026.12.23.9";
+import { face, curve, maskPath } from "./nian.js?v=2026.12.23.9";
+import { tree, tiers, flake, field } from "./tree.js?v=2026.12.23.9";
 
-const scratch = new Paper(document.createElement("canvas")), cache = {};
-export const cutPart = (s, i, plain) => { const k = s + i + (plain || ""); if (!cache[k]) { const c = (s === "snow" ? SNOW : SAMPLES)[i]; cache[k] = toPart(autoCut(scratch, c.k, c.cuts, c.way), plain); } return cache[k]; };
+/* cuts.js 有先算好的就直接用，沒有才當場算 */
+const ready = c => ({ loops: c.l.map(s => { const n = s.split(" "), p = []; for (let j = 0; j < n.length; j += 2) p.push([n[j] / 100, n[j + 1] / 100]); return p; }), turn: 0, hang: c.h, area: c.a });
+let scratch = null; const cache = {};
+export const cutPart = (s, i, plain) => { const k = s + i + (plain || ""); if (!cache[k]) { const c = (s === "snow" ? SNOW : SAMPLES)[i]; scratch = scratch || new Paper(document.createElement("canvas")); cache[k] = CUTS[k] ? ready(CUTS[k]) : toPart(autoCut(scratch, c.k, c.cuts, c.way), plain); } return cache[k]; };
 const two = (d, a, b, t = "") => `<g ${t}><path d="${d}" fill="${b}" fill-rule="evenodd" transform="translate(0 1.1)"/><path d="${d}" fill="${a}" fill-rule="evenodd"/></g>`;
 const flower = (s, i, a, b, x, y, z, turn = 0, plain) => { const p = cutPart(s, i, plain); return `<g transform="translate(${x} ${y}) scale(${z})">${two(toPath(p.loops), a, b, `transform="rotate(${p.turn * 180 / Math.PI + turn})"`)}</g>`; };
 const cord = (x, y, c) => `<path d="M${x} -40V${y}" stroke="${c}" stroke-width=".9"/>`;

@@ -1,14 +1,14 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE } from "./site.js?v=2026.12.23.8";
-import { start, watch, state as store } from "./store.js?v=2026.12.23.8";
-import { theme, themes, coming } from "./courses.js?v=2026.12.23.8";
-import { PLAN } from "./plan.js?v=2026.12.23.8";
-import { pane } from "./art.js?v=2026.12.23.8";
-import { signed, setSigned, door, knock, home, kind, folder, make, shelve } from "./teacher.js?v=2026.12.23.8";
-import { Show, Desk } from "./show.js?v=2026.12.23.8";
-import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.8";
-import { Chase } from "./beast.js?v=2026.12.23.8";
-import * as K from "./klass.js?v=2026.12.23.8";
+import { FIRE } from "./site.js?v=2026.12.23.9";
+import { start, watch, state as store } from "./store.js?v=2026.12.23.9";
+import { theme, themes, coming } from "./courses.js?v=2026.12.23.9";
+import { PLAN } from "./plan.js?v=2026.12.23.9";
+import { pane } from "./art.js?v=2026.12.23.9";
+import { signed, setSigned, door, knock, home, kind, folder, make, shelve } from "./teacher.js?v=2026.12.23.9";
+import { Show, Desk } from "./show.js?v=2026.12.23.9";
+import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.9";
+import { Chase } from "./beast.js?v=2026.12.23.9";
+import * as K from "./klass.js?v=2026.12.23.9";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "desk", "show", "cover", "papermake", "beastmake"];
@@ -28,13 +28,15 @@ function route(h) {
 /* 拿號碼進來的人：號碼還能用，而且只能看自己那一堂 */
 const inside = () => K.pass() ? K.who(K.pass()) : null;
 const may = (who, h) => { if (who === "all") return true; if (who === "me") return signed.ok; const w = inside(); return who === "big" ? !!(w && w.big) : signed.ok || !!w && theme(w.id).kid === h.replace(/make$/, ""); };
+/* 第一頁畫好了，載入中的畫面淡掉 */
+const ready = () => { const w = $("wait"); if (w) requestAnimationFrame(() => { w.classList.add("off"); setTimeout(() => w.remove(), 320); }); };
 let at = null, view = "", out = null, word = "";
 function go(first) {
   let h = location.hash.slice(1); if (!h) h = signed.ok ? "home" : "door"; let r = route(h);
   if (!may(r[1], h)) { if (r[1] === "me") { signed.after = h; h = "login"; } else { const w = inside(); if (w && r[1] === "in") h = w.big ? "screen" : theme(w.id).kid; else { word = word || (K.pass() ? "這個號碼過期了，再跟老師拿新的。" : "先輸入老師給的號碼。"); K.pass(""); h = "door"; } } r = route(h); if (location.hash.slice(1) !== h) try { history.replaceState(null, "", "#" + h); } catch { } }
   if (!first && h === at && view === r[0]) return; const same = view === r[0];
   const swap = () => { if (out) out(); out = r[3] || null; for (const v of VIEWS) $(v).hidden = v !== r[0]; at = h; view = r[0]; net(); document.body.dataset.v = view; r[2](); word = ""; const el = $(view); document.body.className = /dusk|chase/.test(el.className) ? "night" : ""; scrollTo(0, 0); };
-  if (first) return swap(); const done = () => { const t = $(view).querySelector("h1"); if (t && !$(view).contains(document.activeElement)) t.focus({ preventScroll: true }); };
+  if (first) { swap(); return ready(); } const done = () => { const t = $(view).querySelector("h1"); if (t && !$(view).contains(document.activeElement)) t.focus({ preventScroll: true }); };
   if (document.startViewTransition && !still.matches && !(same && view === "kind")) { const v = document.startViewTransition(swap); v.ready.catch(() => { }); v.finished.then(done, done); } else { swap(); done(); }
 }
 addEventListener("hashchange", () => go());

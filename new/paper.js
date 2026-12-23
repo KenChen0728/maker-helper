@@ -1,7 +1,7 @@
 /* 摺紙剪窗花。
    F 是整張圓紙攤開的樣子（1 = 還有紙）。摺 k 次就是把每一格對到摺好的那一塊上，
    剪一刀會同時穿過每一層，所以攤開來一定左右對稱。 */
-import { R, nest, area } from "./geo.js?v=2026.12.23.8";
+import { R, nest, area } from "./geo.js?v=2026.12.23.9";
 
 export const N = 560, C = N / 2, RAD = 270, PPM = RAD / 30; // 成品半徑 30 mm，一公釐 9 格
 const G1 = { nx: N, ny: N, ppm: 1, W: N, H: N };
