@@ -2,8 +2,8 @@
    0 牠怕什麼：拿手、藍紙、紅紙靠近牠
    1 牠的腦袋：三句話、三個數字，改了再拿紙試
    2 裝進樂高：連上主機，網頁把同一顆腦袋傳進去；牠在想哪一句，那一句就亮 */
-import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.23.13";
-import { Hub, can, code, walk } from "./spike.js?v=2026.12.23.13";
+import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.23.14";
+import { Hub, can, code, walk } from "./spike.js?v=2026.12.23.14";
 
 const $ = id => document.getElementById(id);
 const SAY = { start: ["牠怕什麼？", "拿一樣東西，慢慢靠近牠。"], wait: ["牠沒看到你", "再靠近一點。"], go: ["看到了，衝過來！", "眼睛在量你離牠幾公分。"], bite: ["手擋不住牠", "快跑，換一樣東西試試看。"], blue: ["藍色，牠不怕", "鼻子認得顏色，再換一張。"], flee: ["紅色！牠逃了", "鼻子一碰到紅色，就往回跑。"], in: ["衝進村子，燈熄了", "再試一次，在牠進來以前擋住。"], beside: ["跑到牠旁邊了", "眼睛只看得到前面，站到牠面前。"] };

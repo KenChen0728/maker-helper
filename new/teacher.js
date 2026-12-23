@@ -1,15 +1,15 @@
 /* 老師看的頁：登入、首頁、我的課、一堂課的資料夾、接到新的課。孩子和基地的電腦看不到這些頁。 */
-import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, ticked, tick, left, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.23.13";
-import { PLAN } from "./plan.js?v=2026.12.23.13";
-import { pane, light, flat } from "./art.js?v=2026.12.23.13";
-import { FIRE, VERSION } from "./site.js?v=2026.12.23.13";
-import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.23.13";
-import * as K from "./klass.js?v=2026.12.23.13";
-import { last } from "./leave.js?v=2026.12.23.13";
-import { Scan } from "./scan.js?v=2026.12.23.13";
-import { readPhoto } from "./photo.js?v=2026.12.23.13";
-import { toPart } from "./part.js?v=2026.12.23.13";
-import { plates, dishes, many, longest } from "./plates.js?v=2026.12.23.13";
+import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, ticked, tick, left, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.23.14";
+import { PLAN } from "./plan.js?v=2026.12.23.14";
+import { pane, light, flat } from "./art.js?v=2026.12.23.14";
+import { FIRE, VERSION } from "./site.js?v=2026.12.23.14";
+import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.23.14";
+import * as K from "./klass.js?v=2026.12.23.14";
+import { last } from "./leave.js?v=2026.12.23.14";
+import { Scan } from "./scan.js?v=2026.12.23.14";
+import { readPhoto } from "./photo.js?v=2026.12.23.14";
+import { toPart } from "./part.js?v=2026.12.23.14";
+import { plates, dishes, many, longest } from "./plates.js?v=2026.12.23.14";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const back = (to, t) => `<a class="back" href="#${to}">‹ ${esc(t)}</a>`;
@@ -97,7 +97,7 @@ export function folder(id) {
   for (const d of el.querySelectorAll(".folds details")) d.addEventListener("toggle", () => unfold[id + d.dataset.k] = d.open);
   shelve(id); const sc = $("scanIt"); if (sc) sc.addEventListener("click", () => { const f = $("shot3"); f.onchange = async () => { const p = f.files[0]; f.value = ""; if (!p) return; told(id, "正在看照片"); let r; try { r = await readPhoto(p); } catch { r = {}; } if (!r.F) return told(id, r.why === "edge" ? "紙要整張拍進去，四邊留一點空白，再拍一次。" : "找不到剪紙。墊一張顏色不一樣的紙，從正上方再拍一次。"); collect(id, r); }; matchMedia("(hover:hover)").matches ? f.click() : Scan.open({ file: f, keep: "收起來", use: r => collect(id, r) }); });
   for (const c of el.querySelectorAll("[data-i]")) c.addEventListener("change", () => { tick(t, +c.dataset.i, c.checked); const n = t.todo.filter((x, i) => !ticked(t, i)).length; c.closest("details").querySelector("summary span").textContent = n ? `還有 ${n} 件` : "都好了"; });
-  for (const b of el.querySelectorAll("[data-f]")) b.addEventListener("click", async () => { const s = b.querySelector("span"), old = s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.23.13")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
+  for (const b of el.querySelectorAll("[data-f]")) b.addEventListener("click", async () => { const s = b.querySelector("span"), old = s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.23.14")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
   for (const a of el.querySelectorAll("[data-n]")) a.addEventListener("input", () => { const x = old[+a.dataset.n], n = { ...(note(t, x) || {}) }; n[a.dataset.k] = a.value.trim(); const say = a.closest("details").querySelector(".saved"); clearTimeout(say.slow); say.slow = setTimeout(() => say.textContent = "還沒連上網路，先記在這台，連上會自己補。", 5000); const run = say.run = (say.run || 0) + 1; write(t, x, n).then(ok => { if (run !== say.run) return; clearTimeout(say.slow); say.textContent = ok ? "記好了" : "沒有存成，先記在這台，下次打開會再試。"; }); });
   const ag = $("again"), op = $("openup"), rv = $("revoke"); if (rv) rv.addEventListener("click", () => { K.revoke(id); folder(id); }); if (ag) ag.addEventListener("click", () => { fresh.theme = t.id; }); if (op) op.addEventListener("click", () => { if (!here) K.open(id, t.plan, PLAN[t.plan].steps[0].m, until(t)); location.hash = "desk"; });
 }
