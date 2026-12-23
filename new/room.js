@@ -1,7 +1,7 @@
 /* 窗邊的房間：真的立體零件＋真的太陽影子。單位是公分。 */
-import * as THREE from "./three.module.min.js?v=2026.12.23.11";
-import { nest } from "./geo.js?v=2026.12.23.11";
-import { THICK } from "./part.js?v=2026.12.23.11";
+import * as THREE from "./three.module.min.js?v=2026.12.23.12";
+import { nest } from "./geo.js?v=2026.12.23.12";
+import { THICK, SIZE } from "./part.js?v=2026.12.23.12";
 
 function geometry(part) {
   const shapes = nest(part.loops).map(g => { const s = new THREE.Shape(g.outer.map(p => new THREE.Vector2(p[0], -p[1]))); s.holes = g.holes.map(l => new THREE.Path(l.map(p => new THREE.Vector2(p[0], -p[1])))); return s; });
@@ -10,11 +10,11 @@ function geometry(part) {
 /* 一片或好幾片放進同一個檔；at 是每一片放在板子上的哪裡（公釐） */
 export function toSTL(parts, at = [[0, 0]]) {
   const G = [].concat(parts).map(p => geometry(p).attributes.position), n = G.reduce((t, p) => t + p.count / 3, 0), buf = new ArrayBuffer(84 + n * 50), v = new DataView(buf); v.setUint32(80, n, true); const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Vector3(); let o = 84;
-  G.forEach((p, g) => { const off = { x: at[g][0], y: at[g][1], z: THICK / 2 }; for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); q.subVectors(b, a).cross(c.clone().sub(a)).normalize(); for (const w of [q, a, b, c]) for (const k of ["x", "y", "z"]) { v.setFloat32(o, w === q ? w[k] : w[k] * 10 + off[k], true); o += 4; } o += 2; } });
+  G.forEach((p, g) => { const off = { x: at[g][0], y: at[g][1], z: THICK / 2 }; for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); q.subVectors(b, a).cross(c.clone().sub(a)).normalize(); for (const w of [q, a, b, c]) for (const k of ["x", "y", "z"]) { v.setFloat32(o, w === q ? w[k] : w[k] * 10 * (k === "z" ? 1 : SIZE) + off[k], true); o += 4; } o += 2; } });
   return buf;
 }
-/* 一盤幾片都可以：一列一列排在中間，每片留 68 × 72 公釐，16 片剛好放得進 300 公釐的板子 */
-export const plate = parts => { const n = parts.length, c = n < 4 ? n : Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / c); return toSTL(parts, parts.map((_, i) => { const r = Math.floor(i / c), k = Math.min(c, n - r * c); return [(i - r * c - (k - 1) / 2) * 68, ((rows - 1) / 2 - r) * 72]; })); };
+/* 一盤幾片都可以：一列一列排在中間，每片留 57 × 62 公釐，16 片剛好放得進 300 公釐的板子 */
+export const plate = parts => { const n = parts.length, c = n < 4 ? n : Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / c); return toSTL(parts, parts.map((_, i) => { const r = Math.floor(i / c), k = Math.min(c, n - r * c); return [(i - r * c - (k - 1) / 2) * 57, ((rows - 1) / 2 - r) * 62]; })); };
 /* 窗子跟著片數長：放滿了才長一排或一欄 */
 export const grid = n => n <= 3 ? [3, 1] : n <= 6 ? [3, 2] : n <= 10 ? [5, 2] : n <= 15 ? [5, 3] : n <= 21 ? [7, 3] : n <= 28 ? [7, 4] : [9, 4];
 

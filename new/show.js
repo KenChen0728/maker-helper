@@ -1,18 +1,19 @@
 /* 上課模式和講桌。
    上課模式＝大螢幕：左邊一張圖，右邊一句話，上面剩幾分鐘。鍵盤和簡報筆都能翻頁。
    講桌＝老師的手機：看得到大螢幕現在的樣子，加上只給老師看的提醒；在這裡換頁、點圖、拍照，大螢幕跟著動。 */
-import { PLAN } from "./plan.js?v=2026.12.23.11";
-import { VIS, HINT } from "./vis.js?v=2026.12.23.11";
-import { theme, night, ended } from "./courses.js?v=2026.12.23.11";
-import { pane, flat } from "./art.js?v=2026.12.23.11";
-import { readPhoto } from "./photo.js?v=2026.12.23.11";
-import { Scan } from "./scan.js?v=2026.12.23.11";
-import { toPart } from "./part.js?v=2026.12.23.11";
-import { plates, dishes, many } from "./plates.js?v=2026.12.23.11";
-import { qr } from "./qr.js?v=2026.12.23.11";
-import { signed } from "./teacher.js?v=2026.12.23.11";
-import { time, state as store } from "./store.js?v=2026.12.23.11";
-import * as K from "./klass.js?v=2026.12.23.11";
+import { PLAN } from "./plan.js?v=2026.12.23.12";
+import { VIS, HINT } from "./vis.js?v=2026.12.23.12";
+import { theme, night, ended } from "./courses.js?v=2026.12.23.12";
+import { pane, flat } from "./art.js?v=2026.12.23.12";
+import { readPhoto } from "./photo.js?v=2026.12.23.12";
+import { Scan } from "./scan.js?v=2026.12.23.12";
+import { toPart } from "./part.js?v=2026.12.23.12";
+import { plates, dishes, many } from "./plates.js?v=2026.12.23.12";
+import { qr } from "./qr.js?v=2026.12.23.12";
+import { signed } from "./teacher.js?v=2026.12.23.12";
+import { time, state as store } from "./store.js?v=2026.12.23.12";
+import * as K from "./klass.js?v=2026.12.23.12";
+import { leave } from "./leave.js?v=2026.12.23.12";
 
 /* 孩子的號碼用到哪一天 */
 const home = k => { const l = K.lent(k.id); return l ? `用到${night(l.till)}` : ""; };
@@ -24,7 +25,7 @@ function mount(box, step, c) { box.className = "vis " + step.show[2]; box.innerH
 export const Show = {
   run: 0, own: null,
   /* who：home＝老師自己的電腦直接放；screen＝基地的大螢幕，輸入號碼進來的 */
-  enter(id, who, room) { if (!this.ok) this.bind(); this.id = id; this.who = who; this.room = room; this.at = this.tapped = null; const t = theme(id); this.key = t.plan; this.own = null; const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? () => K.pass("") : null; $("show").className = "v show " + (this.key === "beast" ? "dusk" : "day"); this.sync(); },
+  enter(id, who, room) { if (!this.ok) this.bind(); this.id = id; this.who = who; this.room = room; this.at = this.tapped = null; const t = theme(id); this.key = t.plan; this.own = null; const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? leave : null; $("show").className = "v show " + (this.key === "beast" ? "dusk" : "day"); this.sync(); },
   leave() { this.run++; this.at = null; document.body.classList.remove("blackout"); },
   /* 現在上到哪：教室開著就跟著教室；沒開就自己記 */
   get live() { const k = K.now(); return k && k.id === this.id ? k : null; },
@@ -50,7 +51,7 @@ export const Show = {
   file() { const n = K.cuts().filter(Boolean).length, s = PLAN[this.key].steps[this.st.i], b = $("shF"); b.hidden = !n || !s || !!s.photo; if (!b.hidden && !b.busy) b.textContent = `下載列印檔，${n} 片`; },
   tap() { if (this.vis.tap) this.change({ n: this.st.n + 1 }); },
   bind() {
-    this.ok = 1; $("shF").addEventListener("click", async () => { const b = $("shF"); if (b.busy) return; b.busy = true; b.textContent = await plates(K.cuts().filter(Boolean)) ? "存好了" : "沒有存成，再按一次"; setTimeout(() => { b.busy = false; this.file(); }, 4000); }); $("shNext").addEventListener("click", () => this.go(this.st.i + 1)); $("shPrev").addEventListener("click", () => this.go(this.st.i - 1)); $("shG").addEventListener("click", async e => { const g = $("shG"); if (g.getAttribute("role") !== "button") return; e.preventDefault(); g.textContent = await plates(K.cuts().filter(Boolean)) ? "存好了" : "沒有存成，再按一次"; }); $("shG").addEventListener("keydown", e => { if (e.key === "Enter" && $("shG").getAttribute("role") === "button") $("shG").click(); }); $("shV").addEventListener("click", () => this.tap()); $("shR").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) this.go(+b.dataset.j); });
+    this.ok = 1; $("shF").addEventListener("click", async () => { const b = $("shF"); if (b.busy) return; b.busy = true; b.textContent = await plates(K.cuts().filter(Boolean)) ? "存好了" : "沒有存成，再按一次"; setTimeout(() => { b.busy = false; this.file(); }, 4000); }); $("shNext").addEventListener("click", () => this.go(this.st.i + 1)); $("shPrev").addEventListener("click", () => this.go(this.st.i - 1)); $("shG").addEventListener("click", async e => { const g = $("shG"); if (g.getAttribute("role") !== "button") return; e.preventDefault(); g.textContent = await plates(K.cuts().filter(Boolean)) ? "存好了" : "沒有存成，再按一次"; setTimeout(() => { if (g.getAttribute("role") === "button") g.textContent = "列印檔存到這台電腦"; }, 5000); }); $("shG").addEventListener("keydown", e => { if (e.key === "Enter" && $("shG").getAttribute("role") === "button") $("shG").click(); }); $("shV").addEventListener("click", () => this.tap()); $("shR").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) this.go(+b.dataset.j); });
     document.addEventListener("click", e => { if (document.body.classList.contains("blackout") && !$("shV").contains(e.target)) { e.preventDefault(); e.stopPropagation(); this.tap(); } }, true);
     addEventListener("keydown", e => { if ($("show").hidden) return; const k = e.key; if (["ArrowRight", "PageDown"].includes(k) || (k === " " && !/BUTTON|A/.test(e.target.tagName))) { e.preventDefault(); if (this.st.i < PLAN[this.key].steps.length - 1) this.go(this.st.i + 1); } else if (["ArrowLeft", "PageUp"].includes(k)) { e.preventDefault(); if (this.st.i > 0) this.go(this.st.i - 1); } else if (k === "Escape" && this.who !== "screen") location.hash = "c" + this.id; });
   }

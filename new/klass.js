@@ -1,7 +1,7 @@
 /* 教室：老師在自己的手機按「開教室」，才會有兩個號碼。別人的電腦不用登入，輸入號碼就進來。
    號碼用到活動最後一天的半夜十二點；好幾天的活動，每天開都是同一組。
    按「下課」，大螢幕馬上關；孩子的號碼留著，回家還能玩，要提早關就按「現在就關掉」。 */
-import { get, put, all, time } from "./store.js?v=2026.12.23.11";
+import { get, put, all, time } from "./store.js?v=2026.12.23.12";
 
 export const MANY = 36; // 一堂最多收幾片剪紙
 const four = no => { for (; ;) { const n = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); if (!no.includes(n) && !/(\d)\1\1/.test(n)) return n; } };
@@ -22,9 +22,11 @@ export const set = patch => { const k = now(); if (k) put("room", "now", { ...k,
 export const close = () => { const k = get("room", "now"); clear(); if (k) put("room", "now", { on: false, id: k.id, till: 0 }); };
 /* 老師拍的剪紙，一格一片，幾片都可以。形狀記成一串數字（千分之一公釐，太粗的話列印檔會破洞），一片大約 10 KB */
 const cutId = i => "cut" + i, seen = new WeakMap();
-const read = c => { if (!seen.has(c)) seen.set(c, { loops: c.l.map(s => { const n = s.split(" ").map(Number), p = []; for (let j = 0; j < n.length; j += 2) p.push([n[j] / 1000, n[j + 1] / 1000]); return p; }), turn: c.t, hang: c.h, area: c.a }); return seen.get(c); };
+/* 改成直徑 50 以前掃的（沒有 s）：掛環的洞先放大，縮小以後紅繩還是穿得過 */
+const wider = (c, L) => c.s ? L : L.map(l => l.every(p => Math.hypot(p[0], p[1] + c.h) < 2.3) ? l.map(p => [p[0] * 1.2, (p[1] + c.h) * 1.2 - c.h]) : l);
+const read = c => { if (!seen.has(c)) seen.set(c, { loops: wider(c, c.l.map(s => { const n = s.split(" ").map(Number), p = []; for (let j = 0; j < n.length; j += 2) p.push([n[j] / 1000, n[j + 1] / 1000]); return p; })), turn: c.t, hang: c.h, area: c.a }); return seen.get(c); };
 export const cuts = () => { const at = Object.keys(all("room")).filter(k => /^cut\d+$/.test(k) && get("room", k)).map(k => +k.slice(3)); return Array.from({ length: Math.max(-1, ...at) + 1 }, (_, i) => { const c = get("room", cutId(i)); return c ? read(c) : null; }); };
-const pack = part => ({ l: part.loops.map(l => l.map(p => `${Math.round(p[0] * 1000)} ${Math.round(p[1] * 1000)}`).join(" ")), t: part.turn, h: part.hang, a: Math.round(part.area) });
+const pack = part => ({ l: part.loops.map(l => l.map(p => `${Math.round(p[0] * 1000)} ${Math.round(p[1] * 1000)}`).join(" ")), t: part.turn, h: part.hang, a: Math.round(part.area), s: 50 });
 export const hang = (i, part) => put("room", cutId(i), pack(part));
 export const take = i => put("room", cutId(i), null);
 /* 剪好的紙：每堂課一疊，只有老師看得到，下課了也留著，印完自己清。上課中掛在大螢幕上的也算 */
