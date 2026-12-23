@@ -1,5 +1,5 @@
 /* 胡桃鉗騎木馬走下坡。外形在 horse.js（照老師的切割檔算出來的），這裡管怎麼放、怎麼走。 */
-import { HORSE } from "./horse.js?v=2026.12.24.1";
+import { HORSE } from "./horse.js?v=2026.12.24.2";
 
 /* 靜止的樣子：每一片木頭一組，前後順序就是疊的順序 */
 export const rider = () => Object.entries(HORSE.g).map(([k, d]) => `<g data-p="${k}">${d}</g>`).join("");

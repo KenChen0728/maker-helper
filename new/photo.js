@@ -1,8 +1,8 @@
 /* 拍一張剪好的紙 → 和螢幕上剪的一樣的紙。先看紙是什麼顏色，再把它從桌面分出來，最後拉平（flat.js）。
    什麼顏色都可以，只要和桌面不一樣。要從正上方拍，紙的四邊留一點底色。 */
-import { R } from "./geo.js?v=2026.12.24.1";
-import { N } from "./paper.js?v=2026.12.24.1";
-import { flatten, join } from "./flat.js?v=2026.12.24.1";
+import { R } from "./geo.js?v=2026.12.24.2";
+import { N } from "./paper.js?v=2026.12.24.2";
+import { flatten, join } from "./flat.js?v=2026.12.24.2";
 
 const C = N / 2, RAD = 270;
 /* 回傳 { F, n }：n 是對稱的份數，1 是看不出對稱（多半拍斜了或翹太多），0 是畫線的圖。raw 是不要拉平，測試用 */

@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.24.1";
-import { MINE } from "./mine.js?v=2026.12.24.1";
+import { all, get, put, time } from "./store.js?v=2026.12.24.2";
+import { MINE } from "./mine.js?v=2026.12.24.2";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -15,7 +15,7 @@ const COURSES = [
 ];
 const THEMES = [
   { id: "nian", course: "paper", name: "不會破的窗花", tag: "過年", hours: "2 小時", pic: "cut", kid: "paper", plan: "paper",
-    todo: ["試印一盤 5 片，記下幾分鐘", "剪一片真的紙，用手機拍拍看", "紅紙一人 3 張：印紅色形狀，或買色紙", "做樣品：印好的、紙的、打開就散的各一片，吊卡一張", "備齊紅繩、剪刀、膠水、打洞器、手電筒、B5 厚卡片", "問場地：大螢幕接的電腦能不能上網"],
+    todo: ["試印一盤 5 片，記下幾分鐘", "剪一片真的紙，用手機拍拍看", "色紙一人 3 張，什麼顏色都可以", "做樣品：印好的、紙的、打開就散的各一片，吊卡一張", "備齊紅繩、剪刀、膠水、打洞器、手電筒、B5 厚卡片", "問場地：大螢幕接的電腦能不能上網"],
     files: [["紅色形狀", "red-shapes.pdf", "彩色印表機，印好直接剪"], ["形狀的線", "line-shapes.pdf", "黑白印表機，印在紅紙上剪"], ["外框，畫圖用", "frames.pdf", "給不想剪的孩子"], ["流程表", "plan-paper.pdf", "網路不穩時用"], ["試印檔", "test-plate.zip", "一盤 5 片"]] },
   { id: "snow", course: "paper", name: "六個角的雪花", tag: "適合 12 月", idea: "雪花為什麼都是六個角？紙要先摺成三等份，剪一刀會出現 12 個。用白色線材印。", pic: "snow", kid: "snow" },
   { id: "kalei", course: "paper", name: "萬花筒", tag: "哪個月都能上", idea: "剪兩片，用不同顏色印，中間穿一根軸疊在一起。轉一下，圖案就變。十片兩兩疊，配得出 45 種。", pic: "kalei" },
@@ -23,10 +23,35 @@ const THEMES = [
     todo: ["照官方說明蓋一隻 Hopper，看感測器裝不裝得上、會不會倒著跑", "借一台要用的電腦（多半是 Chromebook），用 Chrome 連一次樂高", "每一套樂高各連一次，按「送給年獸」", "每一套都充飽電，主機改名編號", "紅、藍卡紙一組各 2 張，深色厚紙一人 1 張", "地上用紙膠帶貼出村子的線"],
     files: [["流程表", "plan-beast.pdf", "網路不穩時用"]] }
 ];
+/* 還能怎麼變：備課卡住的時候翻一翻。u 是別人做過的，沒有 u 的是我們想的、還沒試；need 是想試的話，加進準備清單的那一句 */
+const MORE = {
+  nian: [
+    { a: "拿印好的來拓印", b: "影印紙蓋在窗花上，蠟筆躺平輕輕塗，圖案就浮出來。紙剪的只有一片，印好的可以拓一整疊賀卡。", u: "https://makerworld.com/en/models/1384703-crayon-animal-rubbing-block", need: "試拓印：印好的一片、影印紙、蠟筆" },
+    { a: "當模板拍顏色", b: "窗花壓在卡片上，海綿沾一點顏料拍一拍，拿起來就是一朵花。換個顏色疊著拍又不一樣。", need: "試拍色：印好的一片、海綿、水彩、厚紙" },
+    { a: "跟同學換一片", b: "同一個檔印兩片，一片自己留，一片送人。剪的只有一片，印的才換得起。", need: "一人多印一片，先算機器時間夠不夠" }
+  ],
+  snow: [
+    { a: "先看真的雪花", b: "一百多年前有個農夫，把相機接上顯微鏡，一片一片拍了五千多張。真的都是六個角，每一片都不一樣。先看照片再剪，就懂為什麼要摺成六份。照片可以自由使用。", u: "https://siarchives.si.edu/node/34179", need: "挑三張真的雪花照片放進簡報" },
+    { a: "掛在窗邊會轉", b: "用白色或透明的線材印，上面綁釣魚線，風一吹就轉。", need: "試掛：透明線材印一片、釣魚線" }
+  ],
+  kalei: [
+    { a: "做成會轉的杯墊", b: "有人把兩片格子疊起來做成杯墊，轉一下圖案就變。我們的格子換成孩子自己剪的。", u: "https://www.printables.com/model/769752-kaleidoscope-coaster", need: "印兩片不同顏色，中間穿一根軸轉轉看" }
+  ],
+  beast: [
+    { a: "戴上舞獅的頭", b: "沒有樂高的班也上年獸：小紙箱當頭，邊邊黏一圈剪成條的色紙，嘴巴會開合。我們拿小紙盒套在主機上，眼睛和鼻子的地方留洞就好。", need: "找幾個小紙盒，套套看會不會太重" },
+    { a: "兩隻面對面", b: "牠們看到東西就往前衝。兩組的放在一起會怎樣？先猜，再放。", need: "試試兩隻年獸面對面" },
+    { a: "規則反過來", b: "看到東西就逃，碰到紅色才停，就變成薑餅人。換個節日，同一套樂高再上一堂。這個要改程式，想上再跟 Claude 說。", need: "想一個「看到就逃」的角色" }
+  ],
+  tag: [{ a: "做教室每天用的", b: "置物櫃名牌、點名牌、玩具籃的標籤。做法一樣，回去天天看得到。", need: "先問學員，教室裡最缺哪一種牌子" }],
+  horse: [{ a: "換人來騎", b: "馬不動，上面換成孩子自己畫的人或動物，重心要重新找一次。", need: "切幾片空白的騎士，試試重心" }]
+};
+export const ideas = t => MORE[t.id] || [];
 const kinds = id => KINDS.find(k => k.id === id);
 /* 自己加的課放在資料庫，和寫好的課接在一起。還沒想好做法的，先放在那種機器底下 */
 const vals = pre => Object.entries(all("teacher")).filter(([k]) => k.startsWith(pre)).map(x => x[1]);
-export const themes = () => [...THEMES, ...MINE.themes, ...vals("theme-").filter(t => !MINE.themes.some(m => m.id === t.id))], theme = id => themes().find(t => t.id === id);
+export const themes = () => [...THEMES, ...MINE.themes, ...vals("theme-").filter(t => !MINE.themes.some(m => m.id === t.id))], theme = id => themes().find(t => t.id === id) || guest(id);
+/* 大螢幕沒登入，查不到自己加的課：從開著的教室拿名字和機器 */
+const guest = id => { const k = get("room", "now"); return k && k.on && k.id === id && k.name ? { id, name: k.name, course: k.course, pic: k.pic || "none" } : undefined; };
 export const courses = () => [...COURSES, ...KINDS.map(k => ({ id: "mine" + k.id, kind: k.id, name: "還沒想好做法", say: "跟 Claude 討論過，再放進別排。" }))], course = id => courses().find(c => c.id === id), kindOf = t => kinds(course(t.course).kind);
 
 const DAY = 864e5, noon = s => new Date(s + "T12:00:00");
@@ -45,9 +70,22 @@ export const until = t => { const x = coming(t), d = x && gap(x.d) <= 0 ? noon(l
 export const night = v => { const d = iso(new Date(v - 1)); return (d === iso() ? "今天" : " " + say(d)) + "晚上十二點"; };
 export const ended = t => { const x = coming(t); if (x && gap(last(x)) === 0) put("teacher", `over-${t.id}-${x.d}`, { at: time() }); };
 
-export const ticked = (t, i) => !!(get("teacher", "todo-" + t.id) || {})[i], left = t => (t.todo || []).filter((_, i) => !ticked(t, i)).length, tick = (t, i, on) => put("teacher", "todo-" + t.id, { ...(get("teacher", "todo-" + t.id) || {}), [i]: on });
+/* 準備清單：寫好的照順序編號，自己加的放在 add 底下 */
+const list = t => get("teacher", "todo-" + t.id) || {}, stamp = () => "k" + Date.now().toString(36);
+export const things = t => [...(t.todo || []).map((x, i) => ({ k: String(i), x, on: !!list(t)[i] })), ...Object.entries(list(t).add || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => ({ k, x: v.x, on: !!v.on, mine: true }))], left = t => things(t).filter(o => !o.on).length;
+export const tick = (t, k, on) => { const L = { ...list(t) }; if (/^\d+$/.test(k)) L[k] = on; else L.add = { ...L.add, [k]: { ...(L.add || {})[k], on } }; return put("teacher", "todo-" + t.id, L); };
+export const addThing = (t, x) => put("teacher", "todo-" + t.id, { ...list(t), add: { ...list(t).add, [stamp()]: { x, on: false } } }), dropThing = (t, k) => { const A = { ...list(t).add }; delete A[k]; return put("teacher", "todo-" + t.id, { ...list(t), add: A }); };
+/* 備課筆記，一堂課一格 */
+export const jot = t => (get("teacher", "prep-" + t.id) || {}).t || "", setJot = (t, v) => put("teacher", "prep-" + t.id, { ...get("teacher", "prep-" + t.id), t: v });
+/* 來幾個人：自己調過就用那個數字，不然看那一天寫的「國小混齡 10 人」 */
+export const heads = t => { const x = coming(t) || been(t)[0], m = String((x && x.who) || "").match(/(\d+)\s*[個人位]/); return (get("teacher", "prep-" + t.id) || {}).n || (m ? +m[1] : 10); }, setHeads = (t, n) => put("teacher", "prep-" + t.id, { ...get("teacher", "prep-" + t.id), n });
+/* 別的地方做好的簡報、影片：把連結貼在那堂課。只存在登入後的資料庫，公開的網頁裡沒有 */
+const HOST = [[/(^|\.)canva\.(com|link|site)$/, "Canva 簡報"], [/^docs\.google\.com$/, "Google 文件"], [/^drive\.google\.com$/, "雲端硬碟的檔案"], [/(^|\.)(youtube\.com|youtu\.be)$/, "影片"], [/(^|\.)tinkercad\.com$/, "Tinkercad"]];
+export const links = t => Object.entries(get("teacher", "link-" + t.id) || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => ({ k, ...v })), dropLink = (t, k) => { const L = { ...get("teacher", "link-" + t.id) }; delete L[k]; return put("teacher", "link-" + t.id, Object.keys(L).length ? L : null); };
+/* 貼上來的可能連前面的字一起，只取網址。看不懂就回 false */
+export const addLink = (t, text) => { const m = String(text).match(/https?:\/\/[^\s"'<>，。、）]+/); let u; try { u = new URL(m[0]); } catch { return false; } const h = HOST.find(x => x[0].test(u.hostname)), base = h ? /presentation/.test(u.pathname) ? "Google 簡報" : h[1] : u.hostname.replace(/^www\./, ""), n = links(t).filter(l => l.n.startsWith(base)).length; put("teacher", "link-" + t.id, { ...get("teacher", "link-" + t.id), [stamp()]: { u: u.href, n: base + (n ? " " + (n + 1) : "") } }); return true; };
 /* 心得：n＝來了幾個人，min＝機器印了幾分鐘，good＝這次上得怎樣，next＝下次要改什麼。下次再排這堂課，next 會放在最上面 */
 export const note = (t, x) => get("teacher", `note-${t.id}-${x.d}`), write = (t, x, v) => put("teacher", `note-${t.id}-${x.d}`, v), advice = t => { for (const x of been(t)) { const n = note(t, x); if (n && n.next) return [n.next, x]; } return null; };
 export const addTheme = t => put("teacher", "theme-" + t.id, t), addDate = (t, x) => put("teacher", `date-${t.id}-${x.d}`, x);
 /* 搜尋：主題、做法、節日、地點、對象、心得都找 */
-export const match = (t, q) => { const c = course(t.course), hay = [t.name, t.tag, t.idea, t.note, c.name, c.say, kindOf(t).name, ...dates(t).flatMap(x => { const n = note(t, x) || {}; return [x.place, x.who, days(x, true), n.good, n.next, n.n && n.n + " 人"]; })].join(" ").toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w)); };
+export const match = (t, q) => { const c = course(t.course), hay = [t.name, t.tag, t.idea, t.note, jot(t), ...things(t).filter(o => o.mine).map(o => o.x), c.name, c.say, kindOf(t).name, ...dates(t).flatMap(x => { const n = note(t, x) || {}; return [x.place, x.who, days(x, true), n.good, n.next, n.n && n.n + " 人"]; })].join(" ").toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w)); };

@@ -2,8 +2,8 @@
    3D 列印＝噴頭把紅線疊成窗花；雷切＝雷射光在木板上切齒輪；樂高＝有凸點的積木組成的機器人，眼睛是距離感測器。
    和其他圖一樣用剪紙的畫法：一片一片疊，下緣一條暗邊，不用漸層。
    每張圖照 100 × 78 畫，中間 60 × 50 是一定看得到的範圍，其他會隨窗子的形狀被裁掉。 */
-import { cutPart } from "./art.js?v=2026.12.24.1";
-import { toPath } from "./geo.js?v=2026.12.24.1";
+import { cutPart } from "./art.js?v=2026.12.24.2";
+import { toPath } from "./geo.js?v=2026.12.24.2";
 
 const T = (d, a, b, dy = 1.1, more = "") => `<path d="${d}" fill="${b}" transform="translate(0 ${dy})"/><path d="${d}" fill="${a}" ${more}/>`;
 const box = (x, y, w, h, r = 0) => r ? `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}Z` : `M${x} ${y}h${w}v${h}h${-w}Z`;
@@ -33,16 +33,18 @@ const wood = "#e0c193", burn = "#7a5232";
 const GX = 3.4, GY = 49.4, RY = .44, KERF = .62, START = -43 * Math.PI / 180, TEETH = 12, teeth = gear(TEETH, 13, 10.4, 0, START);
 /* 沿著齒輪走到幾成的地方，在畫面上是哪一點 */
 const walk = (() => { const P = teeth.match(/-?[\d.]+ -?[\d.]+/g).map(s => s.split(" ").map(Number)), L = P.map((p, i) => { const q = P[(i + 1) % P.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }), all = L.reduce((a, b) => a + b, 0); return t => { let d = t * all, i = 0; while (i < P.length - 1 && d > L[i]) d -= L[i++]; const p = P[i], q = P[(i + 1) % P.length], k = L[i] ? d / L[i] : 0; return [GX + p[0] + (q[0] - p[0]) * k, GY - RY * (p[1] + (q[1] - p[1]) * k)]; }; })();
+/* 照他上課用的 ADOR 畫：白色機身、琥珀色的蓋子蓋著、右邊一塊螢幕。雷射要蓋著才能開，圖也畫蓋著的 */
 export function laser() {
-  const [hx, hy] = walk(KERF), holes = [0, 1, 2, 3].map(i => { const a = i * Math.PI / 2 + Math.PI / 4; return ring(5.4 * Math.cos(a), 5.4 * Math.sin(a), 1.9); }).join(""), done = gear(12, 11.4, 9, 0) + holes + ring(0, 0, 1.6);
-  const comb = []; for (let r = 0; r < 6; r++) { const y = 40 + r * 3.7, w = 24 + (y - 38) * 10 / 23 - 1.6, n = Math.floor(w / 1.75); for (let i = -n; i <= n; i++) if ((i + r) % 2) comb.push(`M${(i * 1.75).toFixed(1)} ${y.toFixed(1)}h.1`); }
-  return `<path d="M-24 38H24L34 61H-34Z" fill="#33302f"/><path d="${comb.join("")}" stroke="#4d4845" stroke-width="1.5" stroke-linecap="round"/>`
-    + T("M-20.5 41H20.5L28 58H-28Z", wood, burn, 1.5) + `<path d="M-22 44.5C-8 43 6 46 21.6 44M-24 49.4C-14 48 -2 51 10 49.6S20 48.4 24.4 50M-26.6 55C-12 53.4 4 57 26.8 54.6" fill="none" stroke="#c9a672" stroke-width=".6"/>`
+  const [hx, hy] = walk(KERF), holes = [0, 1, 2, 3].map(i => { const a = i * Math.PI / 2 + Math.PI / 4; return ring(5.4 * Math.cos(a), 5.4 * Math.sin(a), 1.9); }).join(""), done = gear(12, 11.4, 9, 0) + holes + ring(0, 0, 1.6), lid = "M-27 15H27L36 44.4H-36Z";
+  const comb = []; for (let r = 0; r < 8; r++) { const y = 17 + r * 3.6, w = 27 + (y - 15) * 9 / 29.4 - 1.6, n = Math.floor(w / 1.75); for (let i = -n; i <= n; i++) if ((i + r) % 2) comb.push(`M${(i * 1.75).toFixed(1)} ${y.toFixed(1)}h.1`); }
+  return `<g transform="translate(0 7) scale(.9)"><path d="M-30 12.4H30L39.5 46.6H-39.5Z" fill="#fbf8f0"/><path d="${lid}" fill="#33302f"/><path d="${comb.join("")}" stroke="#4d4845" stroke-width="1.5" stroke-linecap="round"/>`
+    + `<g transform="translate(0 -14.6)">${T("M-20.5 41H20.5L28 58H-28Z", wood, burn, 1)}<path d="M-22 44.5C-8 43 6 46 21.6 44M-24 49.4C-14 48 -2 51 10 49.6S20 48.4 24.4 50M-26.6 55C-12 53.4 4 57 26.8 54.6" fill="none" stroke="#c9a672" stroke-width=".6"/>`
     + `<g transform="translate(${GX} ${GY}) scale(1 ${-RY})" fill="none" stroke-linejoin="round"><path d="${teeth}" stroke="#b98f5c" stroke-width=".7" stroke-dasharray="1.6 1.2"/><path class="la-k" d="${teeth}" stroke="#4a2f1a" stroke-width="1.5" pathLength="100" stroke-dasharray="${KERF * 100} 100"/></g>`
-    + T(box(-33, 60, 66, 10, 1.4), "#5c6a6b", "#364142", 1.4) + `<path d="${box(-29, 63, 9, 3.6, 1.8)}" fill="#364142"/><circle cx="-26.8" cy="64.8" r="1.1" fill="#9ccf96"/>`
-    + T(box(-31, 21, 4, 21, .8), "#6d7c7d", "#475354") + T(box(27, 21, 4, 21, .8), "#6d7c7d", "#475354") + `<g class="la-g" transform="translate(0 ${(hy - GY).toFixed(2)})">${T(box(-32, 22.4, 64, 4.4, .8), "#93a1a1", "#6b7a7b")}</g>`
-    + `<g class="la-h" transform="translate(${hx.toFixed(2)} ${(hy - GY).toFixed(2)})"><path d="M0 40V${GY}" stroke="#f08a5b" stroke-width="2.6" opacity=".45"/><path d="M0 40V${GY}" stroke="#e2401f" stroke-width="1"/><circle cy="${GY}" r="3" fill="#ffcf8a" opacity=".75"/><circle cy="${GY}" r="1.3" fill="#fff6e2"/><path d="M-4.6 ${GY - 2.4}l1.6 1M4.6 ${GY - 2.4}l-1.6 1M-2.6 ${GY - 4.6}l.8 1.7M2.6 ${GY - 4.6}l-.8 1.7" stroke="#e2703a" stroke-width=".8" stroke-linecap="round"/>${T("M-.8 40L-2 36H2L.8 40Z", "#c9d4d5", "#93a3a6", .2)}${T(box(-2.8, 33, 5.6, 3.4, .4), "#c9d4d5", "#93a3a6", .5)}${T(box(-6, 15, 12, 18.6, 1.6), "#33434b", "#1c272d", 1)}<path d="${box(-3.4, 18, 6.8, 3.4, .6)}" fill="#e2401f"/><path d="M-3 25.6h6M-3 28.4h6" stroke="#6f838c" stroke-width=".9" stroke-linecap="round"/></g>`
-    + `<g transform="translate(21 60.4)"><path d="${done}" fill="${burn}" fill-rule="evenodd" transform="translate(.5 1.3)"/><path d="${done}" fill="#ecd3a8" fill-rule="evenodd" stroke="${burn}" stroke-width=".6"/></g>`;
+    + `<g class="la-g" transform="translate(0 ${(hy - GY).toFixed(2)})">${T(box(-31, GY - 9.6, 62, 3, .6), "#93a1a1", "#5c6a6b", 1)}</g>`
+    + `<g class="la-h" transform="translate(${hx.toFixed(2)} ${(hy - GY).toFixed(2)})">${T(box(-5.4, GY - 12.6, 10.8, 9, 1.2), "#33434b", "#1c272d", 1)}<path d="${box(-3, GY - 10.6, 6, 2.6, .5)}" fill="#e2401f"/><path d="M-1.6 ${GY - 2.8}H1.6L.6 ${GY - .8}H-.6Z" fill="#c9d4d5"/><circle cy="${GY}" r="4" fill="#ffb25a" opacity=".6"/><circle cy="${GY}" r="2.1" fill="#ffe2a6"/><circle cy="${GY}" r="1" fill="#fff"/></g></g>`
+    + `<path d="${lid}" fill="#b5561c" opacity=".3"/><path d="M-15 15H-6L-15 44.4H-27Z" fill="#fff" opacity=".13"/><path d="${lid}" fill="none" stroke="#6b3412" stroke-width="1"/>`
+    + `<path d="${box(-33, 67, 8, 3.4, .6) + box(25, 67, 8, 3.4, .6)}" fill="#2b2624"/>` + T(box(-39.5, 46.6, 79, 21, 2.6), "#f3eee1", "#c4bba6", 1.6) + `<path d="${box(11, 50.4, 21, 13, 1.6)}" fill="#1d2a31"/><g transform="translate(17.4 56.9)"><path d="${gear(8, 3.6, 2.7, 1.1)}" fill="#f0b64d" fill-rule="evenodd"/></g><path d="M23.4 55h5.6M23.4 58.4h3.4" stroke="#8fa3a8" stroke-width="1.1" stroke-linecap="round"/></g>`
+    + `<g transform="translate(-21 60.4)"><path d="${done}" fill="${burn}" fill-rule="evenodd" transform="translate(.5 1.3)"/><path d="${done}" fill="#ecd3a8" fill-rule="evenodd" stroke="${burn}" stroke-width=".6"/></g>`;
 }
 
 /* ---------- 樂高：積木機器人 ---------- */
@@ -64,7 +66,7 @@ export function robot() {
 /* ---------- 桌上的影子：同一台機器的外形，y = 0 是機器站的地方，往上是負的 ---------- */
 export function shade(scene) {
   if (scene === "day") return `<g transform="translate(0 -70)"><path fill-rule="nonzero" d="${box(-30, 8, 4.4, 56) + box(25.6, 8, 4.4, 56) + box(-31.4, 9, 62.8, 4.4) + box(-33, 60, 66, 10) + box(-29, 30, 58, 3.6) + box(-7.6 + PH, 24, 15.2, 14) + `M${PH - 3} 37H${PH + 3}V42L${PH} 48L${PH - 3} 42Z`}"/><path d="${ring(-12, 5.5, 9.4) + ring(-12, 5.5, 2.4)}"/><path d="${spool(PH)}" fill="none" stroke="#a99f8f" stroke-width="1.6"/></g>`;
-  if (scene === "dawn") { const x = walk(KERF)[0]; return `<g transform="translate(0 -70)"><path fill-rule="nonzero" d="${box(-33, 56, 66, 14) + box(-31, 22, 4, 36) + box(27, 22, 4, 36) + box(-32, 22.4, 64, 4.4) + box(x - 6, 15, 12, 18.6) + `M${x - 2} 33H${x + 2}L${x} 42Z`}"/><g transform="translate(21 60.4)"><path d="${gear(12, 11.4, 9, 0)}"/></g></g>`; }
+  if (scene === "dawn") return `<g transform="translate(0 -70)"><path d="M-27 18.2H27L35.6 49V69H-35.6V49Z"/><g transform="translate(-21 60.4)"><path d="${gear(12, 11.4, 9, 0)}"/></g></g>`;
   let studs = ""; for (const [x, y] of [[8, 8.6], [-16, 16], [-8, 16], [0, 16], [-24, 20], [16, 20]]) studs += box(x + 1.4, y - 2.4, 5.2, 3);
   const arm = x => { let d = `M${x - 3.4} 34a3.4 3.4 0 0 1 6.8 0V55a3.4 3.4 0 0 1 -6.8 0Z`; for (let i = 0; i < 4; i++) d += ring(x, 34 + i * 7, 1.6); return d; };
   return `<g transform="translate(0 -78)"><path fill-rule="nonzero" d="${studs + box(8, 8.6, 8, 8) + box(-16, 16, 32, 4.4) + box(-24, 20, 48, 60)}"/><path d="${arm(-28.4) + arm(28.4)}"/></g>`;
