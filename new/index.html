@@ -10,15 +10,15 @@
 <meta property="og:title" content="創客小幫手">
 <meta property="og:description" content="輸入老師給的號碼，就進教室。">
 <meta property="og:type" content="website">
-<link rel="manifest" href="manifest.webmanifest?v=2026.12.24.4">
-<link rel="icon" href="icon-32.png?v=2026.12.24.4" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="icon-180.png?v=2026.12.24.4">
+<link rel="manifest" href="manifest.webmanifest?v=2026.12.24.5">
+<link rel="icon" href="icon-32.png?v=2026.12.24.5" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-180.png?v=2026.12.24.5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>if(navigator.standalone&&window.CSS&&CSS.supports("anchor-name","--a"))document.documentElement.classList.add("fog")</script>
 <style>body{background:#cdd7d9}#wait{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#cdd7d9;color:#20282b;font:18px/1.6 system-ui,-apple-system,"PingFang TC",sans-serif;transition:opacity .28s}#wait.off{opacity:0;pointer-events:none}#wait>div{position:relative;width:190px;height:190px;margin-bottom:26px}#wait>div>svg{position:absolute;inset:0;will-change:transform;transform:rotate(var(--r)) scaleX(var(--m));animation:wtO 2.8s cubic-bezier(.45,0,.2,1) infinite}#wait>div>svg:first-child{animation:none}@keyframes wtO{0%,6%{transform:rotate(0deg) scaleX(1)}45%,80%{transform:rotate(var(--r)) scaleX(var(--m))}100%{transform:rotate(0deg) scaleX(1)}}#wait .slow{opacity:0;font-size:16px;color:#4d5b60;animation:wtS .4s 7s forwards}@keyframes wtS{to{opacity:1}}@media (prefers-reduced-motion:reduce){#wait>div>svg{animation:none}}</style>
 <style>
-@font-face{font-family:"Iansui W";src:url("iansui.woff2?v=2026.12.24.4") format("woff2");font-display:swap}
-@font-face{font-family:"Iansui X";src:url("iansui-more.woff2?v=2026.12.24.4") format("woff2");font-display:swap}
+@font-face{font-family:"Iansui W";src:url("iansui.woff2?v=2026.12.24.5") format("woff2");font-display:swap}
+@font-face{font-family:"Iansui X";src:url("iansui-more.woff2?v=2026.12.24.5") format("woff2");font-display:swap}
 :root{
   --wall:#cdd7d9;--frame:#f7f4eb;--edge:#dcd8cb;--row:#e6ebea;--ink:#20282b;--soft:#4d5b60;--line:#9fadb1;--mat:#6d8881;--sky:#dfe9ea;--desk:#cbc1b2;--sun:#f3e3c4;--shutter:#5d7a80;
   --night:#14202a;--dusk:#2c3c45;--deep:#22313a;--dframe:#435560;--dedge:#364650;--bone:#f3ecdc;--fog:#b6c4c9;--eye:#f0b64d;
@@ -54,10 +54,10 @@ input,textarea{font:inherit;font-size:18px;color:var(--ink);background:#fff;bord
 input:focus-visible,textarea:focus-visible{outline:3px solid var(--shutter);outline-offset:1px;border-radius:8px}
 
 
-.wall,.half,.kind{background-image:url("wall.webp?v=2026.12.24.4");background-size:440px;background-blend-mode:soft-light}
+.wall,.half,.kind{background-image:url("wall.webp?v=2026.12.24.5");background-size:440px;background-blend-mode:soft-light}
 .wall{grid-area:wall;position:relative;overflow:hidden;background-color:var(--wall);z-index:-1}
-.wall::before{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;border-top:3px solid #8fa8a8;background:#b4c6c5 url("wall.webp?v=2026.12.24.4") 0 0/440px;background-blend-mode:soft-light}
-.wall i{position:absolute;right:-24px;top:-14px;width:min(108%,560px);aspect-ratio:688/432;background:url("bamboo.webp?v=2026.12.24.4") 0 0/100% 100%;transform-origin:100% 0;animation:breeze 7s ease-in-out 8 alternate}
+.wall::before{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;border-top:3px solid #8fa8a8;background:#b4c6c5 url("wall.webp?v=2026.12.24.5") 0 0/440px;background-blend-mode:soft-light}
+.wall i{position:absolute;right:-24px;top:-14px;width:min(108%,560px);aspect-ratio:688/432;background:url("bamboo.webp?v=2026.12.24.5") 0 0/100% 100%;transform-origin:100% 0;animation:breeze 7s ease-in-out 8 alternate}
 @keyframes breeze{from{transform:rotate(-.6deg)}to{transform:rotate(.9deg) translateX(4px)}}
 
 
@@ -86,7 +86,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--shutter);outl
 .soon nav{display:flex;gap:4px 14px;margin:4px 0 0 -10px}#out{margin-left:auto}
 .triple{display:grid;grid-template-rows:repeat(3,minmax(136px,1fr))}
 .half{display:grid;grid-template-columns:minmax(0,46%) 1fr;gap:20px;align-items:stretch;text-decoration:none;padding:16px var(--R) 16px var(--L)}
-.half{--bh:22%;background-image:url("wall.webp?v=2026.12.24.4"),linear-gradient(to top,var(--w2) var(--bh),var(--wl) 0 calc(var(--bh) + 3px),transparent 0);background-size:440px,auto;background-blend-mode:soft-light,normal;background-color:var(--w)}
+.half{--bh:22%;background-image:url("wall.webp?v=2026.12.24.5"),linear-gradient(to top,var(--w2) var(--bh),var(--wl) 0 calc(var(--bh) + 3px),transparent 0);background-size:440px,auto;background-blend-mode:soft-light,normal;background-color:var(--w)}
 .half.day{--w:var(--wall);--w2:#b4c6c5;--wl:#8fa8a8}.half.dawn{--w:#ddd0c0;--w2:#cdbaa4;--wl:#b0987d}.half.dusk{--w:var(--dusk);--w2:#22303a;--wl:#46596350;color:var(--bone);--frame:var(--dframe);--edge:var(--dedge)}
 .frame{display:block;background:var(--frame);padding:9px 9px 0;border-bottom:13px solid var(--frame);box-shadow:0 4px 0 var(--edge),10px 14px 0 0 rgba(20,40,46,.14)}
 .glass{display:block;overflow:hidden;position:relative}
@@ -397,66 +397,66 @@ body[data-v=desk] #net,body[data-v=folder] #net,body[data-v=plan] #net{top:calc(
 .whole .a .pair{margin:3px 0 0;padding:0;border:0;gap:3px}.whole .a .pair p{font-size:inherit;grid-template-columns:3em 1fr}.whole .a .pair b{margin:0}
 .files li img{display:block;width:100%;max-width:480px;height:auto;margin:4px 0 8px;grid-column:1/-1}.files li button:has(img)::after{grid-row:2/4}
 </style>
-<link rel="modulepreload" href="app.js?v=2026.12.24.4">
-<link rel="modulepreload" href="site.js?v=2026.12.24.4">
-<link rel="modulepreload" href="store.js?v=2026.12.24.4">
-<link rel="modulepreload" href="courses.js?v=2026.12.24.4">
-<link rel="modulepreload" href="mine.js?v=2026.12.24.4">
-<link rel="modulepreload" href="deck.js?v=2026.12.24.4">
-<link rel="modulepreload" href="plan.js?v=2026.12.24.4">
-<link rel="modulepreload" href="klass.js?v=2026.12.24.4">
-<link rel="modulepreload" href="edit.js?v=2026.12.24.4">
-<link rel="modulepreload" href="vis.js?v=2026.12.24.4">
-<link rel="modulepreload" href="paper.js?v=2026.12.24.4">
-<link rel="modulepreload" href="geo.js?v=2026.12.24.4">
-<link rel="modulepreload" href="samples.js?v=2026.12.24.4">
-<link rel="modulepreload" href="bed.js?v=2026.12.24.4">
-<link rel="modulepreload" href="part.js?v=2026.12.24.4">
-<link rel="modulepreload" href="head.js?v=2026.12.24.4">
-<link rel="modulepreload" href="art.js?v=2026.12.24.4">
-<link rel="modulepreload" href="cuts.js?v=2026.12.24.4">
-<link rel="modulepreload" href="nian.js?v=2026.12.24.4">
-<link rel="modulepreload" href="tree.js?v=2026.12.24.4">
-<link rel="modulepreload" href="machines.js?v=2026.12.24.4">
-<link rel="modulepreload" href="rider.js?v=2026.12.24.4">
-<link rel="modulepreload" href="horse.js?v=2026.12.24.4">
-<link rel="modulepreload" href="hopper.js?v=2026.12.24.4">
-<link rel="modulepreload" href="cards.js?v=2026.12.24.4">
-<link rel="modulepreload" href="make.js?v=2026.12.24.4">
-<link rel="modulepreload" href="photo.js?v=2026.12.24.4">
-<link rel="modulepreload" href="flat.js?v=2026.12.24.4">
-<link rel="modulepreload" href="scan.js?v=2026.12.24.4">
-<link rel="modulepreload" href="ring.js?v=2026.12.24.4">
-<link rel="modulepreload" href="plates.js?v=2026.12.24.4">
-<link rel="modulepreload" href="teacher.js?v=2026.12.24.4">
-<link rel="modulepreload" href="show.js?v=2026.12.24.4">
-<link rel="modulepreload" href="qr.js?v=2026.12.24.4">
-<link rel="modulepreload" href="uqr.js?v=2026.12.24.4">
-<link rel="modulepreload" href="leave.js?v=2026.12.24.4">
-<link rel="modulepreload" href="beast.js?v=2026.12.24.4">
-<link rel="modulepreload" href="spike.js?v=2026.12.24.4">
-<link rel="preload" href="iansui.woff2?v=2026.12.24.4" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="app.js?v=2026.12.24.5">
+<link rel="modulepreload" href="site.js?v=2026.12.24.5">
+<link rel="modulepreload" href="store.js?v=2026.12.24.5">
+<link rel="modulepreload" href="courses.js?v=2026.12.24.5">
+<link rel="modulepreload" href="mine.js?v=2026.12.24.5">
+<link rel="modulepreload" href="deck.js?v=2026.12.24.5">
+<link rel="modulepreload" href="plan.js?v=2026.12.24.5">
+<link rel="modulepreload" href="klass.js?v=2026.12.24.5">
+<link rel="modulepreload" href="edit.js?v=2026.12.24.5">
+<link rel="modulepreload" href="vis.js?v=2026.12.24.5">
+<link rel="modulepreload" href="paper.js?v=2026.12.24.5">
+<link rel="modulepreload" href="geo.js?v=2026.12.24.5">
+<link rel="modulepreload" href="samples.js?v=2026.12.24.5">
+<link rel="modulepreload" href="bed.js?v=2026.12.24.5">
+<link rel="modulepreload" href="part.js?v=2026.12.24.5">
+<link rel="modulepreload" href="head.js?v=2026.12.24.5">
+<link rel="modulepreload" href="art.js?v=2026.12.24.5">
+<link rel="modulepreload" href="cuts.js?v=2026.12.24.5">
+<link rel="modulepreload" href="nian.js?v=2026.12.24.5">
+<link rel="modulepreload" href="tree.js?v=2026.12.24.5">
+<link rel="modulepreload" href="machines.js?v=2026.12.24.5">
+<link rel="modulepreload" href="rider.js?v=2026.12.24.5">
+<link rel="modulepreload" href="horse.js?v=2026.12.24.5">
+<link rel="modulepreload" href="hopper.js?v=2026.12.24.5">
+<link rel="modulepreload" href="cards.js?v=2026.12.24.5">
+<link rel="modulepreload" href="make.js?v=2026.12.24.5">
+<link rel="modulepreload" href="photo.js?v=2026.12.24.5">
+<link rel="modulepreload" href="flat.js?v=2026.12.24.5">
+<link rel="modulepreload" href="scan.js?v=2026.12.24.5">
+<link rel="modulepreload" href="ring.js?v=2026.12.24.5">
+<link rel="modulepreload" href="plates.js?v=2026.12.24.5">
+<link rel="modulepreload" href="teacher.js?v=2026.12.24.5">
+<link rel="modulepreload" href="show.js?v=2026.12.24.5">
+<link rel="modulepreload" href="qr.js?v=2026.12.24.5">
+<link rel="modulepreload" href="uqr.js?v=2026.12.24.5">
+<link rel="modulepreload" href="leave.js?v=2026.12.24.5">
+<link rel="modulepreload" href="beast.js?v=2026.12.24.5">
+<link rel="modulepreload" href="spike.js?v=2026.12.24.5">
+<link rel="preload" href="iansui.woff2?v=2026.12.24.5" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-startup-image" href="start-1206x2622.png?v=2026.12.24.4" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1320x2868.png?v=2026.12.24.4" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1260x2736.png?v=2026.12.24.4" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1179x2556.png?v=2026.12.24.4" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1290x2796.png?v=2026.12.24.4" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1170x2532.png?v=2026.12.24.4" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1284x2778.png?v=2026.12.24.4" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1125x2436.png?v=2026.12.24.4" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1242x2688.png?v=2026.12.24.4" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-828x1792.png?v=2026.12.24.4" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-750x1334.png?v=2026.12.24.4" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1640x2360.png?v=2026.12.24.4" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1620x2160.png?v=2026.12.24.4" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1668x2388.png?v=2026.12.24.4" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1668x2420.png?v=2026.12.24.4" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-2048x2732.png?v=2026.12.24.4" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-2064x2752.png?v=2026.12.24.4" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1536x2048.png?v=2026.12.24.4" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="start-1488x2266.png?v=2026.12.24.4" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1206x2622.png?v=2026.12.24.5" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1320x2868.png?v=2026.12.24.5" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1260x2736.png?v=2026.12.24.5" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1179x2556.png?v=2026.12.24.5" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1290x2796.png?v=2026.12.24.5" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1170x2532.png?v=2026.12.24.5" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1284x2778.png?v=2026.12.24.5" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1125x2436.png?v=2026.12.24.5" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1242x2688.png?v=2026.12.24.5" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-828x1792.png?v=2026.12.24.5" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-750x1334.png?v=2026.12.24.5" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1640x2360.png?v=2026.12.24.5" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1620x2160.png?v=2026.12.24.5" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1668x2388.png?v=2026.12.24.5" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1668x2420.png?v=2026.12.24.5" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-2048x2732.png?v=2026.12.24.5" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-2064x2752.png?v=2026.12.24.5" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1536x2048.png?v=2026.12.24.5" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="start-1488x2266.png?v=2026.12.24.5" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 </head>
 <body>
 <!-- 載入中 -->
@@ -522,7 +522,7 @@ body[data-v=desk] #net,body[data-v=folder] #net,body[data-v=plan] #net{top:calc(
 </section>
 <input type="file" id="bk" accept=".json,application/json" hidden>
 <p id="net" role="status" hidden></p>
-<script type="module" src="app.js?v=2026.12.24.4"></script>
+<script type="module" src="app.js?v=2026.12.24.5"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>

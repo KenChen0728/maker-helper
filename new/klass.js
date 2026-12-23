@@ -1,7 +1,7 @@
 /* 教室：老師在自己的手機按「開教室」，才會有兩個號碼。別人的電腦不用登入，輸入號碼就進來。
    號碼用到活動最後一天的半夜十二點；好幾天的活動，每天開都是同一組。
    按「下課」，大螢幕馬上關；孩子的號碼留著，回家還能玩，要提早關就按「現在就關掉」。 */
-import { get, put, all, time } from "./store.js?v=2026.12.24.4";
+import { get, put, all, time } from "./store.js?v=2026.12.24.5";
 
 export const MANY = 36; // 一堂最多收幾片剪紙
 const four = no => { for (; ;) { const n = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); if (!no.includes(n) && !/(\d)\1\1/.test(n)) return n; } };

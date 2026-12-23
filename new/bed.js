@@ -1,9 +1,9 @@
 /* 印：噴頭走到哪，線就擠到哪。先描邊，再來回填滿，下一層換個方向，一層一層疊起來。
    站在機器前面往下看的樣子：板子是平的，列印頭正面對著你，掛在一根橫桿上（照 ARCO 畫，蓋子拿掉，看得到線往下走）。
    真的線只有 0.4 公釐寬，這裡畫成 1.7 公釐，才看得到是怎麼擠的；列印頭畫成真的四成大，才不會把窗花擋住。 */
-import { toPath } from "./geo.js?v=2026.12.24.4";
-import { THICK, LAYERS } from "./part.js?v=2026.12.24.4";
-import { OPEN, HOT, TIP, RINGS } from "./head.js?v=2026.12.24.4";
+import { toPath } from "./geo.js?v=2026.12.24.5";
+import { THICK, LAYERS } from "./part.js?v=2026.12.24.5";
+import { OPEN, HOT, TIP, RINGS } from "./head.js?v=2026.12.24.5";
 
 const FLAT = .58, TALL = .81, HEAD = .4, HALF = 37, // FLAT＝往前後多扁，TALL＝往上多高
   Q = Math.PI / 4, ROAD = 1.7, GAP = 1.95, still = matchMedia("(prefers-reduced-motion:reduce)");

@@ -2,7 +2,7 @@
    圖是 art/draw.py 畫的（先刷過顏色的紙剪下來，加蠟筆），存成兩層：card-代號-back.webp 在窗花下面，card-代號-front.webp 在窗花上面。
    中間那一片用真的：孩子掃好的外形，貼上紅紙的紋路。單位公釐，一張 A4 直的（210 × 297）；at 是窗花貼哪裡 [x, y, 半徑]。
    要印的範本 cards.pdf 由 cards.py 產生，只留一點點線。 */
-import { asset } from "./deck.js?v=2026.12.24.4";
+import { asset } from "./deck.js?v=2026.12.24.5";
 export const CARDS = [
   { id: "sheep", name: "一隻羊", at: [117, 119, 61] },
   { id: "lion", name: "一頭獅子", at: [105, 108, 61] },

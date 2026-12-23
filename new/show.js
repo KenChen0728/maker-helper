@@ -2,19 +2,19 @@
    上課模式＝大螢幕：左邊一張圖，右邊一句話，上面剩幾分鐘。鍵盤和簡報筆都能翻頁。
    講桌＝老師的手機：看得到大螢幕現在的樣子，加上只給老師看的提醒；在這裡換頁、點圖、拍照，大螢幕跟著動。
          下面一排縮圖可以先看別張：那時候只有手機在動，按「大螢幕切到這張」才會真的切過去。 */
-import { VIS, HINT } from "./vis.js?v=2026.12.24.4";
-import { theme, kindOf, night, ended } from "./courses.js?v=2026.12.24.4";
-import { pane, flat } from "./art.js?v=2026.12.24.4";
-import { readPhoto } from "./photo.js?v=2026.12.24.4";
-import { Scan } from "./scan.js?v=2026.12.24.4";
-import { toPart } from "./part.js?v=2026.12.24.4";
-import { plates, dishes, many } from "./plates.js?v=2026.12.24.4";
-import { qr } from "./qr.js?v=2026.12.24.4";
-import { signed } from "./teacher.js?v=2026.12.24.4";
-import { time, state as store } from "./store.js?v=2026.12.24.4";
-import * as K from "./klass.js?v=2026.12.24.4";
-import { leave } from "./leave.js?v=2026.12.24.4";
-import { deck, reveal, steps, dark, clock, asset, asks } from "./deck.js?v=2026.12.24.4";
+import { VIS, HINT } from "./vis.js?v=2026.12.24.5";
+import { theme, kindOf, night, ended } from "./courses.js?v=2026.12.24.5";
+import { pane, flat } from "./art.js?v=2026.12.24.5";
+import { readPhoto } from "./photo.js?v=2026.12.24.5";
+import { Scan } from "./scan.js?v=2026.12.24.5";
+import { toPart } from "./part.js?v=2026.12.24.5";
+import { plates, dishes, many } from "./plates.js?v=2026.12.24.5";
+import { qr } from "./qr.js?v=2026.12.24.5";
+import { signed } from "./teacher.js?v=2026.12.24.5";
+import { time, state as store } from "./store.js?v=2026.12.24.5";
+import * as K from "./klass.js?v=2026.12.24.5";
+import { leave } from "./leave.js?v=2026.12.24.5";
+import { deck, reveal, steps, dark, clock, asset, asks, phrase } from "./deck.js?v=2026.12.24.5";
 
 /* 孩子的號碼用到哪一天 */
 const home = k => { const l = K.lent(k.id); return l ? `用到${night(l.till)}` : ""; };
@@ -45,8 +45,8 @@ export const Show = {
       if (i < 0) { // 還沒開始：大家照著號碼進來。自己加的課沒有孩子那一頁，就只放課名
         const k = this.live, kid = t.kid; $("shV").className = "vis join"; $("shV").innerHTML = kid ? `<div class="code">${qr("j" + k.kid)}</div>` : pane(t.pic === "none" ? kindOf(t).id : t.pic, 78); $("shH").textContent = t.name; $("shP").innerHTML = kid ? `打開創客小幫手，輸入<b class="num4">${k.kid}</b>` : "等一下就開始。"; $("shG").hidden = true; this.vis = {};
       } else {
-        const alive = () => this.run === run; $("shH").textContent = d[0]; $("shP").textContent = d[1]; $("shG").hidden = !d[3]; $("shG").removeAttribute("role"); if (d[3]) { $("shG").textContent = d[3][1]; $("shG").href = "#" + d[3][0]; }
-        this.vis = mount($("shV"), x, { alive, say: (w, n) => { if (!alive()) return; $("shP").textContent = w || d[1]; if (x.photo) { const g = $("shG"); g.hidden = !n; g.textContent = "列印檔存到這台電腦"; g.removeAttribute("href"); g.setAttribute("role", "button"); g.tabIndex = 0; } }, done: on => { if (alive()) $("shH").textContent = on && d[4] ? d[4] : d[0]; }, cuts: K.cuts, room: this.room, lean: matchMedia("(min-width:840px) and (min-height:480px) and (orientation:landscape)").matches });
+        const alive = () => this.run === run; $("shH").innerHTML = phrase(d[0]); $("shP").innerHTML = phrase(d[1]); $("shG").hidden = !d[3]; $("shG").removeAttribute("role"); if (d[3]) { $("shG").textContent = d[3][1]; $("shG").href = "#" + d[3][0]; }
+        this.vis = mount($("shV"), x, { alive, say: (w, n) => { if (!alive()) return; $("shP").innerHTML = phrase(w || d[1]); if (x.photo) { const g = $("shG"); g.hidden = !n; g.textContent = "列印檔存到這台電腦"; g.removeAttribute("href"); g.setAttribute("role", "button"); g.tabIndex = 0; } }, done: on => { if (alive()) $("shH").innerHTML = phrase(on && d[4] ? d[4] : d[0]); }, cuts: K.cuts, room: this.room, lean: matchMedia("(min-width:840px) and (min-height:480px) and (orientation:landscape)").matches });
       }
       $("shPrev").hidden = i < 1; $("shNext").hidden = i < 0 && this.who === "screen"; $("shNext").textContent = i < 0 ? "開始" : i < S.length - 1 ? "下一段" : "下課"; if (i === S.length - 1 && this.live) $("shNext").hidden = true;
       /* 下面那條：一段多寬就是多久；自己加的沒寫幾分鐘，給一小格 */
