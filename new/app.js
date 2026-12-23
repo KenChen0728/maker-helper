@@ -1,14 +1,14 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE } from "./site.js?v=2026.12.23.9";
-import { start, watch, state as store } from "./store.js?v=2026.12.23.9";
-import { theme, themes, coming } from "./courses.js?v=2026.12.23.9";
-import { PLAN } from "./plan.js?v=2026.12.23.9";
-import { pane } from "./art.js?v=2026.12.23.9";
-import { signed, setSigned, door, knock, home, kind, folder, make, shelve } from "./teacher.js?v=2026.12.23.9";
-import { Show, Desk } from "./show.js?v=2026.12.23.9";
-import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.9";
-import { Chase } from "./beast.js?v=2026.12.23.9";
-import * as K from "./klass.js?v=2026.12.23.9";
+import { FIRE } from "./site.js?v=2026.12.23.10";
+import { start, watch, state as store } from "./store.js?v=2026.12.23.10";
+import { theme, themes, coming } from "./courses.js?v=2026.12.23.10";
+import { PLAN } from "./plan.js?v=2026.12.23.10";
+import { pane } from "./art.js?v=2026.12.23.10";
+import { signed, setSigned, door, knock, home, kind, folder, make, shelve } from "./teacher.js?v=2026.12.23.10";
+import { Show, Desk } from "./show.js?v=2026.12.23.10";
+import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.10";
+import { Chase } from "./beast.js?v=2026.12.23.10";
+import * as K from "./klass.js?v=2026.12.23.10";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "desk", "show", "cover", "papermake", "beastmake"];

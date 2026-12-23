@@ -1,7 +1,7 @@
 /* 印：噴頭走到哪，線就擠到哪。先描邊，再來回填滿，下一層換個方向，一層一層疊起來。
    真的線只有 0.4 公釐寬，這裡畫成 1.7 公釐，才看得到是怎麼擠的。 */
-import { toPath } from "./geo.js?v=2026.12.23.9";
-import { THICK, LAYERS } from "./part.js?v=2026.12.23.9";
+import { toPath } from "./geo.js?v=2026.12.23.10";
+import { THICK, LAYERS } from "./part.js?v=2026.12.23.10";
 
 const A = Math.sqrt(3) / 2, E = .5, HALF = 36, Q = Math.PI / 4, ROAD = 1.7, GAP = 1.95, still = matchMedia("(prefers-reduced-motion:reduce)");
 const TINT = { red: { side: "#7d2017", now: "#d9523f", top: "#b5352a", line: "rgba(255,214,202,.5)", hot: "#ffb48a" }, snow: { side: "#8d9fa8", now: "#ffffff", top: "#e1e8ea", line: "rgba(255,255,255,.75)", hot: "#ffe2c4" } };
@@ -36,7 +36,7 @@ export class Bed {
     const b = this.cv.getBoundingClientRect(), w = b.width, h = b.height; if (!w || !h) return; const d = Math.min(2.5, devicePixelRatio || 1), cv = this.cv, x = this.x;
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
-    const s0 = Math.min(w / 123, h * .9 / 80), near = this.part && !this.whole ? Math.max(1, Math.min(1.7, w * .92 / this.wide / s0, h * .7 / (this.wide * .58) / s0)) : 1, s = s0 * (1 + this.zoom * (near - 1)), up = s * THICK / LAYERS * 3, cx = w / 2, cy = h * (.54 + .05 * this.zoom); // 慢慢看的時候靠近一點，但整片都在畫面裡。 厚度畫成實際的 3 倍，才看得到層
+    const s0 = Math.min(w / 123, h * .9 / 80), near = this.part && !this.whole ? Math.max(1, Math.min(1.7, w * .92 / this.wide / s0, h * .7 / (this.wide * .58) / s0)) : 1, s = s0 * (1 + this.zoom * (near - 1)), up = s * THICK / LAYERS * 3.5, cx = w / 2, cy = h * (.54 + .05 * this.zoom); // 慢慢看的時候靠近一點，但整片都在畫面裡。 厚度畫成實際的 3.5 倍，才看得到層
     const iso = lift => x.setTransform(d * s * A, d * s * E, -d * s * A, d * s * E, d * cx, d * (cy - lift));
     const plate = c => { x.beginPath(); rr(x, -HALF, -HALF, 2 * HALF, 2 * HALF, 3.5); x.fillStyle = c; x.fill(); };
     x.save(); iso(-s * 1.8); plate("#171d20"); x.restore();

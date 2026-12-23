@@ -1,12 +1,12 @@
 /* 上課模式每一段的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.23.9";
-import { SAMPLES } from "./samples.js?v=2026.12.23.9";
-import { Bed } from "./bed.js?v=2026.12.23.9";
-import { LAYERS } from "./part.js?v=2026.12.23.9";
-import { cutPart, pane, flat } from "./art.js?v=2026.12.23.9";
-import { toPath } from "./geo.js?v=2026.12.23.9";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.23.9";
+import { Paper, autoCut } from "./paper.js?v=2026.12.23.10";
+import { SAMPLES } from "./samples.js?v=2026.12.23.10";
+import { Bed } from "./bed.js?v=2026.12.23.10";
+import { LAYERS } from "./part.js?v=2026.12.23.10";
+import { cutPart, pane, flat } from "./art.js?v=2026.12.23.10";
+import { toPath } from "./geo.js?v=2026.12.23.10";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.23.10";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
@@ -40,9 +40,9 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.23.9")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.23.10")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
-  /* 一層一層疊到 12 層：前兩層慢慢擠給大家看，再點一下就變快 */
+  /* 一層一層疊到 8 層：前兩層慢慢擠給大家看，再點一下就變快 */
   stack(box, c) { const B = new Bed(canvas(box)); B.whole = true; B.set(cutPart("red", 7)); let on = false, hurry = false; return () => { if (on) { hurry = true; return; } on = true; hurry = false; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.tick(Math.min(.05, (n - last) / 1000), B.n < 2 && !still.matches && !hurry); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
   rest(box, c, step) { box.innerHTML = pane(step.pic, 100); },
 /* 吊卡：自己剪的貼在厚卡片上，穿紅繩；下面再掛印好的那一片 */

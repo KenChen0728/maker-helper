@@ -1,9 +1,9 @@
 /* 剪好的紙 → 可以印的零件（單位 mm）：太細的地方補粗、在你選的地方加上掛環、轉到掛環朝上。 */
-import { R } from "./geo.js?v=2026.12.23.9";
-import { N, PPM } from "./paper.js?v=2026.12.23.9";
+import { R } from "./geo.js?v=2026.12.23.10";
+import { N, PPM } from "./paper.js?v=2026.12.23.10";
 
 const GM = { nx: N, ny: N, ppm: PPM, W: N / PPM, H: N / PPM }, PAD = 40, big = { nx: N + 2 * PAD, ny: N + 2 * PAD, ppm: PPM, W: (N + 2 * PAD) / PPM, H: (N + 2 * PAD) / PPM };
-export const THICK = 2.4, LAYERS = 12;
+export const THICK = 1.6, LAYERS = 8; // 2.4 的時候三片要印 44 分鐘，他改薄的
 const HOLE = 1.9, RING = 3.8, SOFT = 3; // 掛環的洞、外圈的半徑；SOFT＝接合處兩邊補的弧
 
 /* 同一張紙換掛環的位置，前面這一段只算一次 */
@@ -37,6 +37,6 @@ export function toPart(F, spot) {
   const main = R.splitLargest(B, big.nx, big.ny).main, c = Math.cos(best.a), s = Math.sin(best.a), up = p => [p[0] * c + p[1] * s, p[1] * c - p[0] * s];
   return { loops: R.trace(big, main, { eps: .35, iters: 3 }).map(l => l.map(up)), turn: 0, at: best.a, hang: t, area: R.areaMM(big, main) };
 }
-/* 列印時間和重量：和創客小幫手同一個粗估公式，還沒用基地的機器校正 */
-export const plateMin = parts => Math.max(3, Math.round((parts.reduce((t, p) => t + p.area * THICK * .72, 0) / 7 + LAYERS * 2.5 + 120) / 60));
+/* 列印時間和重量：用他 2026-12-23 切片的結果校正（三片、2.4 公釐，切片軟體寫 44 分鐘），還沒用基地的機器試過 */
+export const plateMin = parts => Math.max(3, Math.round((parts.reduce((t, p) => t + p.area * THICK * .72, 0) / 3.45 + LAYERS * 2.5 + 120) / 60));
 export const estimate = part => { const eff = part.area * THICK * .72; return { min: plateMin([part]), g: Math.round(eff / 1000 * 1.24 * 10) / 10 }; };
