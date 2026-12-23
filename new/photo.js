@@ -1,8 +1,8 @@
 /* 拍一張剪好的紙 → 和螢幕上剪的一樣的紙。先看紙是什麼顏色，再把它從桌面分出來，最後拉平（flat.js）。
    什麼顏色都可以，只要和桌面不一樣。要從正上方拍，紙的四邊留一點底色。 */
-import { R } from "./geo.js?v=2026.12.23.4";
-import { N } from "./paper.js?v=2026.12.23.4";
-import { flatten, join } from "./flat.js?v=2026.12.23.4";
+import { R } from "./geo.js?v=2026.12.23.5";
+import { N } from "./paper.js?v=2026.12.23.5";
+import { flatten, join } from "./flat.js?v=2026.12.23.5";
 
 const C = N / 2, RAD = 270;
 /* 回傳 { F, n }：n 是對稱的份數，1 是看不出對稱（多半拍斜了或翹太多），0 是畫線的圖。raw 是不要拉平，測試用 */
@@ -41,7 +41,7 @@ function colour(d, w, h) {
   /* 墊在下面的白紙整張都入鏡：它中間那個大洞裡，有另一塊顏色，那才是剪紙 */
   if (best) { const B = best, size = o => Math.sqrt((o.x1 - o.x0) * (o.y1 - o.y0)), inn = all.filter(o => o.far > 14 && o.x0 > B.x0 && o.x1 < B.x1 && o.y0 > B.y0 && o.y1 < B.y1 && size(o) > size(B) * .3 && gap(o.c, B.c) > 14).sort((a, b) => b.score - a.score)[0]; if (inn) best = inn; }
   if (!best || best.far < 9) return null; const bg = groups(best.out.filter(p => gap(p, best.c) > best.far * .6), 4).C, v = new Float32Array(w * h), e = Math.round(.3 * Math.max(best.x1 - best.x0, best.y1 - best.y0));
-  for (let y = Math.max(0, best.y0 - e); y < Math.min(h, best.y1 + e); y++) for (let x = Math.max(0, best.x0 - e); x < Math.min(w, best.x1 + e); x++) { const i = y * w + x, p = lab(d[4 * i], d[4 * i + 1], d[4 * i + 2]), a = gap(p, best.c); let b = 1e9; for (const c of bg) b = Math.min(b, gap(p, c)); v[i] = b / (a + b + 1e-6); } return { v, c: best.c };
+  for (let y = Math.max(0, best.y0 - e); y < Math.min(h, best.y1 + e); y++) for (let x = Math.max(0, best.x0 - e); x < Math.min(w, best.x1 + e); x++) { const i = y * w + x, p = lab(d[4 * i], d[4 * i + 1], d[4 * i + 2]), a = gap(p, best.c); let b = 1e9; for (const c of bg) b = Math.min(b, gap(p, c)); v[i] = b / (a + b + 1e-6); } return { v, c: best.c, far: best.far };
 }
 /* 不是紅的：先從照片四邊估出底色（亮度會漸層，所以用一個斜面去配），再看每一點和底色差多少 */
 function unlike(d, w, h) {
@@ -50,15 +50,19 @@ function unlike(d, w, h) {
   let M = [0, 1, 2].map(c => fit(c, P)); const at = (c, i) => M[c][0] + M[c][1] * ((i % w) / w - .5) + M[c][2] * ((i / w | 0) / h - .5), off = P.map(i => Math.abs(d[4 * i] - at(0, i)) + Math.abs(d[4 * i + 1] - at(1, i)) + Math.abs(d[4 * i + 2] - at(2, i))), cut = off.slice().sort((a, b) => a - b)[Math.floor(off.length * .8)] + 1; M = [0, 1, 2].map(c => fit(c, P.filter((_, k) => off[k] <= cut)));
   const v = new Float32Array(w * h); for (let i = 0; i < v.length; i++) { const R0 = at(0, i), G0 = at(1, i), B0 = at(2, i), Y0 = .3 * R0 + .59 * G0 + .11 * B0, r = d[4 * i], g = d[4 * i + 1], b = d[4 * i + 2], Y = .3 * r + .59 * g + .11 * b, k = Y / Math.max(Y0, 1), dr = r - Y - (R0 - Y0) * k, db = b - Y - (B0 - Y0) * k; v[i] = Math.min(1, Math.hypot(.6 * (Y - Y0), 1.6 * dr, 1.6 * db) / 150); } return v;
 }
-export function readPixels(d, w, h) {
+/* 掃描用：只找在哪裡。回傳 { mask, l, t, r, b, count } 或 { why } */
+export const spot = (d, w, h) => readPixels(d, w, h, true);
+export const readCanvas = c => { const w = c.width, h = c.height; return readPixels(c.getContext("2d").getImageData(0, 0, w, h).data, w, h); };
+export function readPixels(d, w, h, quick) {
   let v, th, m, big = null, how = ""; const G = { nx: w, ny: h, ppm: 1, W: w, H: h };
   /* 最大、而且沒有碰到照片邊邊的那一塊；全都碰到邊的話，edge 是 true */
   let edge = false; const pick = () => { m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = v[i] > th ? 1 : 0; big = null; R.components(m.slice(), w, h, l => { if (l.length < w * h * .012 || (big && l.length <= big.length)) return false; for (const i of l) { const x = i % w, y = i / w | 0; if (x < 2 || y < 2 || x > w - 3 || y > h - 3) { edge = true; return false; } } big = l.slice(); return false; }); return !!big; };
   const red = () => { v = redness(d, w * h); th = split(v, .3); if (!pick()) return false; v = holes(d, w, big); th = .66; return pick(); }, plain = () => { const u = unlike(d, w, h); v = u; th = split(v, .15); return pick(); };
   const seen = colour(d, w, h), reddish = seen && seen.c[1] > 34 && seen.c[2] > 5; // 紅、橘：用專門看紅色的那一套，陰影裡最準
-  if (reddish && red()) how = "red"; else if (seen && (v = seen.v, th = .5, pick())) how = "colour"; else if (red()) how = "red"; else if (plain()) how = "plain"; else return { why: edge ? "edge" : "none" };
+  if (reddish && red()) how = "red"; else if (seen && (!quick || seen.far > 14) && (v = seen.v, th = .5, pick())) how = "colour"; else if (quick) return { why: edge ? "edge" : "none" }; else if (red()) how = "red"; else if (plain()) how = "plain"; else return { why: edge ? "edge" : "none" };
   m = new Uint8Array(w * h); let l = w, r = 0, t = h, b = 0; const main0 = big; const on = new Uint8Array(w * h); for (let i = 0; i < on.length; i++) on[i] = v[i] > th ? 1 : 0; for (const i of big) { m[i] = 1; const px = i % w, py = i / w | 0; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > b) b = py; }
   R.components(on, w, h, p => { if (p.length > main0.length * .025 && p.length < main0.length) { let inn = true; for (const i of p) { const x = i % w, y = i / w | 0; if (x < l || x > r || y < t || y > b) { inn = false; break; } } if (inn) for (const i of p) m[i] = 1; } return false; }); // 中間連得太細、斷開的那幾塊也留著，等一下接回去
+  const box = { l, t, r, b }; if (quick) return { mask: m, count: big.length, ...box };
   const P = [], v2 = [0, 0, 0, 0, 0]; for (const i of big) { const px = i % w, y = i / w | 0; v2[0] += px; v2[1] += y; v2[2] += px * px; v2[3] += y * y; v2[4] += px * y; if (!m[i - 1] || !m[i + 1] || !m[i - w] || !m[i + w]) P.push([px + .5, y + .5]); }
   const k = big.length, mx = v2[0] / k, my = v2[1] / k, a = v2[2] / k - mx * mx, c = v2[3] / k - my * my, e = v2[4] / k - mx * my;
   /* 手機沒拿正，圓的會拍成扁的。摺兩次以上剪的紙，轉四分之一圈會一樣，所以可以把扁的拉回來；拉了真的更對稱才用。 */
@@ -71,5 +75,5 @@ export function readPixels(d, w, h) {
   };
   let R1 = take(I); const flat = Math.max(...[S[0], S[2]]) / Math.min(...[S[0], S[2]]); if (sd > 0 && flat < 1.6) { const R2 = take(S); if (R2.same > R1.same + .012 && R2.same > .55) R1 = R2; } const F = R1.F;
   const g = { nx: N, ny: N, ppm: 1, W: N, H: N }, main = join(R.smoothMask(g, F, 2.2)); // 小雜點和小破洞補起來
-  const inv = new Uint8Array(N * N); for (let i = 0; i < inv.length; i++) inv[i] = main[i] ? 0 : 1; R.components(inv, N, N, z => { if (z.length < 60) for (const i of z) main[i] = 1; return false; }); return { F: main, how };
+  const inv = new Uint8Array(N * N); for (let i = 0; i < inv.length; i++) inv[i] = main[i] ? 0 : 1; R.components(inv, N, N, z => { if (z.length < 60) for (const i of z) main[i] = 1; return false; }); return { F: main, how, box };
 }

@@ -1,16 +1,17 @@
 /* 上課模式和講桌。
    上課模式＝大螢幕：左邊一張圖，右邊一句話，上面剩幾分鐘。鍵盤和簡報筆都能翻頁。
    講桌＝老師的手機：看得到大螢幕現在的樣子，加上只給老師看的提醒；在這裡換頁、點圖、拍照，大螢幕跟著動。 */
-import { PLAN } from "./plan.js?v=2026.12.23.4";
-import { VIS, HINT } from "./vis.js?v=2026.12.23.4";
-import { theme, night, ended } from "./courses.js?v=2026.12.23.4";
-import { pane, flat } from "./art.js?v=2026.12.23.4";
-import { readPhoto } from "./photo.js?v=2026.12.23.4";
-import { toPart, plateMin } from "./part.js?v=2026.12.23.4";
-import { qr } from "./qr.js?v=2026.12.23.4";
-import { signed, save } from "./teacher.js?v=2026.12.23.4";
-import { time, state as store } from "./store.js?v=2026.12.23.4";
-import * as K from "./klass.js?v=2026.12.23.4";
+import { PLAN } from "./plan.js?v=2026.12.23.5";
+import { VIS, HINT } from "./vis.js?v=2026.12.23.5";
+import { theme, night, ended } from "./courses.js?v=2026.12.23.5";
+import { pane, flat } from "./art.js?v=2026.12.23.5";
+import { readPhoto } from "./photo.js?v=2026.12.23.5";
+import { Scan } from "./scan.js?v=2026.12.23.5";
+import { toPart, plateMin } from "./part.js?v=2026.12.23.5";
+import { qr } from "./qr.js?v=2026.12.23.5";
+import { signed, save } from "./teacher.js?v=2026.12.23.5";
+import { time, state as store } from "./store.js?v=2026.12.23.5";
+import * as K from "./klass.js?v=2026.12.23.5";
 
 /* 孩子的號碼用到哪一天 */
 const home = k => { const l = K.lent(k.id); return l ? `用到${night(l.till)}` : ""; };
@@ -22,7 +23,7 @@ function mount(box, step, c) { box.className = "vis " + step.show[2]; box.innerH
 const MACHINES = 2, dishes = n => n <= 5 ? 1 : Math.max(MACHINES, Math.ceil(n / 16)), many = n => n === 1 ? "一盤" : n === 2 ? "兩盤" : `${n} 盤`;
 /* 存成一盤一盤的列印檔。回傳一句話；沒存成就是空的 */
 async function plates() {
-  const P = K.cuts().filter(Boolean), d = dishes(P.length), { plate } = await import("./room.js?v=2026.12.23.4"), sets = Array.from({ length: d }, (_, i) => P.filter((_, j) => j % d === i)); if (!P.length || !await save("paper-cuts.zip", sets.map((s, i) => [`plate-${i + 1}.stl`, new Uint8Array(plate(s))]))) return "";
+  const P = K.cuts().filter(Boolean), d = dishes(P.length), { plate } = await import("./room.js?v=2026.12.23.5"), sets = Array.from({ length: d }, (_, i) => P.filter((_, j) => j % d === i)); if (!P.length || !await save("paper-cuts.zip", sets.map((s, i) => [`plate-${i + 1}.stl`, new Uint8Array(plate(s))]))) return "";
   const m = Math.max(...sets.map(plateMin)); return `存好了，${many(d)}。粗估一盤 ${m} 分鐘` + (m <= 45 ? "。" : m <= 66 ? "，怕印不完，切片時把高度改成 1.6 公釐。" : "，課上印不完，先印一半，其他下課後再印。");
 }
 
@@ -72,7 +73,7 @@ export const Desk = {
       el.innerHTML = s ? `<header><a class="back" href="#c${k.id}">‹ ${esc(t.name)}</a><span class="mins">約 ${s.m} 分鐘</span></header>
         ${s.photo ? `<div class="see"><span class="vis"></span></div>` : `<button type="button" class="see" data-do="tap" aria-label="大螢幕現在的畫面"><span class="vis"></span></button>`}<p class="hint"></p>
         <div class="notes"><h1 tabindex="-1">${s.h}</h1><p class="d">${s.d}</p>${s.big || s.small ? `<div class="pair">${s.big ? `<p><b>大的</b>${s.big}</p>` : ""}${s.small ? `<p><b>小的</b>${s.small}</p>` : ""}</div>` : ""}${s.photo ? `<div class="snap"><p role="status"></p></div>` : ""}</div>
-        <footer>${ids}<div class="act"><button type="button" class="sub" data-do="prev">${k.i ? "上一段" : "回到號碼"}</button>${s.photo ? `<button type="button" class="sub" data-do="next">下一段</button><button type="button" class="main" data-do="shot">拍一張</button>` : `<button type="button" class="main" data-do="${last ? "ask" : "next"}">${last ? "下課" : "下一段"}</button>`}</div></footer>`
+        <footer>${ids}<div class="act"><button type="button" class="sub" data-do="prev">${k.i ? "上一段" : "回到號碼"}</button>${s.photo ? `<button type="button" class="sub" data-do="next">下一段</button><button type="button" class="main" data-do="shot">掃一張</button>` : `<button type="button" class="main" data-do="${last ? "ask" : "next"}">${last ? "下課" : "下一段"}</button>`}</div></footer>`
         : `<header><a class="back" href="#c${k.id}">‹ ${esc(t.name)}</a><button type="button" class="sub" data-do="ask">關教室</button></header>
         <div class="notes lobby"><h1 tabindex="-1">教室開了</h1><p class="d">在他們的電腦打開創客小幫手，輸入號碼就進來，不用登入。</p><dl><div><dt>孩子的電腦</dt><dd>${k.kid}</dd><dt class="till">${home(k)}</dt></div><div><dt>接大螢幕的電腦</dt><dd>${k.big}</dd><dt class="till">按下課就關掉</dt></div></dl><p class="d">換頁、點圖都在這支手機上按，大螢幕會跟著動。</p></div>
         <footer><div class="act"><button type="button" class="main" data-do="next">開始第一段</button></div></footer>`;
@@ -83,15 +84,17 @@ export const Desk = {
   },
   /* 拍幾片了，按鈕就寫什麼 */
   photos() {
-    const box = $("desk").querySelector(".snap"); if (!box) return; const n = K.cuts().filter(Boolean).length, m = $("desk").querySelector(".act .main"); m.textContent = n ? `拍第 ${n + 1} 張` : "拍一張";
-    let b = box.querySelector(".sub"); if (n && !b) { b = document.createElement("button"); b.type = "button"; b.className = "sub"; b.dataset.do = "plate"; box.append(b); } if (b) { if (n) b.textContent = `拍完了，存成${many(dishes(n))}`; else b.remove(); }
+    const box = $("desk").querySelector(".snap"); if (!box) return; const n = K.cuts().filter(Boolean).length, m = $("desk").querySelector(".act .main"); m.textContent = n ? `掃第 ${n + 1} 張` : "掃一張";
+    let b = box.querySelector(".sub"); if (n && !b) { b = document.createElement("button"); b.type = "button"; b.className = "sub"; b.dataset.do = "plate"; box.append(b); } if (b) { if (n) b.textContent = `掃完了，存成${many(dishes(n))}`; else b.remove(); }
   },
   tell(x) { const p = $("desk").querySelector(".snap [role=status]"); if (p) p.textContent = x; },
-  async shot(file) { this.tell("正在看照片"); let r; try { r = await readPhoto(file); } catch { r = { why: "none" }; } if (!r.F) return this.tell(r.why === "edge" ? "紙要整張拍進去，四邊留一點空白，再拍一次。" : "找不到剪紙。墊一張顏色不一樣的紙，從正上方再拍一次。"); const C = K.cuts(), gap = C.findIndex(p => !p), i = gap < 0 ? C.length : gap; if (i >= K.MANY) return this.tell(`一次最多 ${K.MANY} 片，先存成列印檔，再拿掉幾片。`); K.hang(i, toPart(r.F)); this.tell(r.n === 1 ? `第 ${i + 1} 片掛上去了，但看起來歪歪的。點它拿掉，壓平再拍一次。` : `第 ${i + 1} 片拉平掛上去了，看一下形狀對不對。`); },
+  async shot(file) { this.tell("正在看照片"); let r; try { r = await readPhoto(file); } catch { r = { why: "none" }; } if (!r.F) return this.tell(r.why === "edge" ? "紙要整張拍進去，四邊留一點空白，再拍一次。" : "找不到剪紙。墊一張顏色不一樣的紙，從正上方再拍一次。"); this.put(r); },
+  /* 掛上大螢幕第一個空的格子 */
+  put(r) { const C = K.cuts(), gap = C.findIndex(p => !p), i = gap < 0 ? C.length : gap; if (i >= K.MANY) return this.tell(`一次最多 ${K.MANY} 片，先存成列印檔，再拿掉幾片。`); K.hang(i, toPart(r.F)); this.tell(r.n === 1 ? `第 ${i + 1} 片掛上去了，但看起來歪歪的。點它拿掉，壓平再拍一次。` : `第 ${i + 1} 片拉平掛上去了，看一下形狀對不對。`); },
   async plate() { this.tell(await plates() || "沒有存成，再按一次。"); },
   do(what) {
     const k = K.now(); if (!k) return; const S = PLAN[k.key].steps, go = i => K.set({ i, n: 0, left: 0, end: i < 0 ? 0 : time() + S[i].m * 6e4 });
-    if (what === "next") go(k.i + 1); if (what === "prev") go(k.i - 1); if (what === "tap" && this.vis.tap) K.set({ n: k.n + 1 }); if (what === "shot") $("shot2").click(); if (what === "plate") this.plate();
+    if (what === "next") go(k.i + 1); if (what === "prev") go(k.i - 1); if (what === "tap" && this.vis.tap) K.set({ n: k.n + 1 }); if (what === "shot") matchMedia("(hover:hover)").matches ? $("shot2").click() : Scan.open({ file: $("shot2"), keep: "掛上去", use: r => this.put(r) }); if (what === "plate") this.plate();
     if (what === "ask") { const f = $("desk").querySelector("footer"); f.innerHTML = `<div class="ask" role="alertdialog" aria-label="下課"><p>大螢幕會關掉。孩子回家還能玩，${home(k)}。</p><div class="act"><button type="button" class="sub" data-do="stay">還沒</button><button type="button" class="main" data-do="shut">下課</button></div></div>`; f.querySelector(".main").focus(); }
     if (what === "stay") { this.at = null; this.sync(); } if (what === "shut") { const id = k.id, t = theme(id); if (k.i >= 0) ended(t); location.hash = "c" + id; K.close(); }
   },

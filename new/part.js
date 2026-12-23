@@ -1,6 +1,6 @@
 /* 剪好的紙 → 可以印的零件（單位 mm）：太細的地方補粗、找一個最好掛的方向、加上掛環。 */
-import { R } from "./geo.js?v=2026.12.23.4";
-import { N, PPM } from "./paper.js?v=2026.12.23.4";
+import { R } from "./geo.js?v=2026.12.23.5";
+import { N, PPM } from "./paper.js?v=2026.12.23.5";
 
 const GM = { nx: N, ny: N, ppm: PPM, W: N / PPM, H: N / PPM };
 export const THICK = 2.4, LAYERS = 12;

@@ -1,14 +1,14 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE } from "./site.js?v=2026.12.23.4";
-import { start, watch, state as store } from "./store.js?v=2026.12.23.4";
-import { theme, themes, coming } from "./courses.js?v=2026.12.23.4";
-import { PLAN } from "./plan.js?v=2026.12.23.4";
-import { pane } from "./art.js?v=2026.12.23.4";
-import { signed, setSigned, door, knock, home, kind, folder, make } from "./teacher.js?v=2026.12.23.4";
-import { Show, Desk } from "./show.js?v=2026.12.23.4";
-import { Make, getRoom, wide } from "./make.js?v=2026.12.23.4";
-import { Chase } from "./beast.js?v=2026.12.23.4";
-import * as K from "./klass.js?v=2026.12.23.4";
+import { FIRE } from "./site.js?v=2026.12.23.5";
+import { start, watch, state as store } from "./store.js?v=2026.12.23.5";
+import { theme, themes, coming } from "./courses.js?v=2026.12.23.5";
+import { PLAN } from "./plan.js?v=2026.12.23.5";
+import { pane } from "./art.js?v=2026.12.23.5";
+import { signed, setSigned, door, knock, home, kind, folder, make } from "./teacher.js?v=2026.12.23.5";
+import { Show, Desk } from "./show.js?v=2026.12.23.5";
+import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.5";
+import { Chase } from "./beast.js?v=2026.12.23.5";
+import * as K from "./klass.js?v=2026.12.23.5";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "desk", "show", "cover", "papermake", "beastmake"];
@@ -57,7 +57,7 @@ const COVER = {
 };
 const HOPPER = "https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt94f5015eec2dae38/5f88025b722f2a15c7ba2521/hopper-bi-pdf-book1of1.pdf?locale=en-us"; // 樂高官方的組裝說明
 function cover(id) {
-  const [h, p, pic] = COVER[id], el = $("cover"), kidOnly = !signed.ok, one = $("co1"), two = $("co2"), snap = () => { $("shot").dataset.for = id; $("shot").click(); }; el.className = "v cover " + (id === "beast" ? "dusk" : id === "snow" ? "cold" : "day"); $("coS").innerHTML = pane(pic, 100, pic === "beast" ? "" : "swing"); $("coH").textContent = h; $("coP").textContent = p; $("shotSay").textContent = "";
+  const [h, p, pic] = COVER[id], el = $("cover"), kidOnly = !signed.ok, one = $("co1"), two = $("co2"), snap = () => shoot(id); el.className = "v cover " + (id === "beast" ? "dusk" : id === "snow" ? "cold" : "day"); $("coS").innerHTML = pane(pic, 100, pic === "beast" ? "" : "swing"); $("coH").textContent = h; $("coP").textContent = p; $("shotSay").textContent = "";
   const big = !signed.ok && !!(inside() || {}).big; $("coB").textContent = big ? "‹ 回大螢幕" : kidOnly ? "‹ 離開" : "‹ " + theme(KIDS[id]).name; $("coB").href = big ? "#screen" : kidOnly ? "#door" : "#c" + KIDS[id]; $("coB").onclick = kidOnly && !big ? () => K.pass("") : null;
   if (id === "beast") { one.textContent = "靠近牠"; one.onclick = () => location.hash = "beastmake"; two.hidden = false; two.textContent = "看組裝說明"; two.onclick = () => open(HOPPER, "_blank", "noopener"); return; } const go = () => location.hash = id + "make"; two.hidden = false;
   if (mouse.matches) { one.textContent = "先在螢幕上試剪"; one.onclick = go; two.textContent = "剪好了，放照片進來"; two.onclick = snap; } else { one.textContent = "拍我剪好的紙"; one.onclick = snap; two.textContent = "先在螢幕上試剪"; two.onclick = go; }

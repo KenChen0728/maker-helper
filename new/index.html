@@ -10,11 +10,11 @@
 <meta property="og:title" content="創客小幫手">
 <meta property="og:description" content="輸入老師給的號碼，就進教室。">
 <meta property="og:type" content="website">
-<link rel="manifest" href="manifest.webmanifest?v=2026.12.23.4">
-<link rel="icon" href="icon-32.png?v=2026.12.23.4" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="icon-180.png?v=2026.12.23.4">
+<link rel="manifest" href="manifest.webmanifest?v=2026.12.23.5">
+<link rel="icon" href="icon-32.png?v=2026.12.23.5" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-180.png?v=2026.12.23.5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=2026.12.23.4">
+<link rel="stylesheet" href="style.css?v=2026.12.23.5">
 </head>
 <body>
 
@@ -65,8 +65,15 @@
 
 <input type="file" id="shot" accept="image/*" hidden>
 <input type="file" id="shot2" accept="image/*" capture="environment" hidden>
+<!-- 掃描剪紙：相機的畫面 → 定格 → 拉出來的剪紙 -->
+<section id="scan" role="dialog" aria-label="掃描剪紙" hidden>
+  <video id="scV" playsinline muted></video><canvas id="scC"></canvas><canvas id="scF"></canvas><div id="scP"></div>
+  <button class="back" type="button" id="scX">‹ 關掉</button><p id="scT" role="status"></p>
+  <div class="act sc1"><button class="main" type="button" id="scG"></button></div>
+  <div class="act sc2"><button class="sub" type="button" id="scA"></button><button class="main" type="button" id="scB"></button></div>
+</section>
 <input type="file" id="bk" accept=".json,application/json" hidden>
 <p id="net" role="status" hidden></p>
-<script type="module" src="app.js?v=2026.12.23.4"></script>
+<script type="module" src="app.js?v=2026.12.23.5"></script>
 </body>
 </html>
