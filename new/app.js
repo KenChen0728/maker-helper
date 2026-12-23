@@ -1,15 +1,15 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.23.14";
-import { start, watch, state as store } from "./store.js?v=2026.12.23.14";
-import { theme, themes, coming } from "./courses.js?v=2026.12.23.14";
-import { PLAN } from "./plan.js?v=2026.12.23.14";
-import { pane } from "./art.js?v=2026.12.23.14";
-import { signed, setSigned, door, knock, home, kind, folder, make, shelve } from "./teacher.js?v=2026.12.23.14";
-import { Show, Desk } from "./show.js?v=2026.12.23.14";
-import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.14";
-import { Chase } from "./beast.js?v=2026.12.23.14";
-import * as K from "./klass.js?v=2026.12.23.14";
-import { leave } from "./leave.js?v=2026.12.23.14";
+import { FIRE, VERSION } from "./site.js?v=2026.12.23.15";
+import { start, watch, state as store } from "./store.js?v=2026.12.23.15";
+import { theme, themes, coming } from "./courses.js?v=2026.12.23.15";
+import { PLAN } from "./plan.js?v=2026.12.23.15";
+import { pane } from "./art.js?v=2026.12.23.15";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.23.15";
+import { Show, Desk } from "./show.js?v=2026.12.23.15";
+import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.23.15";
+import { Chase } from "./beast.js?v=2026.12.23.15";
+import * as K from "./klass.js?v=2026.12.23.15";
+import { leave } from "./leave.js?v=2026.12.23.15";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "desk", "show", "cover", "papermake", "beastmake"];
@@ -31,21 +31,24 @@ const inside = () => K.pass() ? K.who(K.pass()) : null;
 const may = (who, h) => { if (who === "all") return true; if (who === "me") return signed.ok; const w = inside(); return who === "big" ? !!(w && w.big) : signed.ok || !!w && theme(w.id).kid === h.replace(/make$/, ""); };
 /* 第一頁畫好了，載入中的畫面淡掉 */
 const ready = () => { const w = $("wait"); if (w) requestAnimationFrame(() => { w.classList.add("off"); setTimeout(() => w.remove(), 320); }); };
+/* 手機最上面放時間和電池的那一條，顏色跟著這一頁的最上面走（style.css 的 --top） */
+const tint = el => { const c = getComputedStyle(el).getPropertyValue("--top").trim(), m = document.querySelector("meta[name=theme-color]"); document.body.style.backgroundColor = c; if (m && c) m.content = c; };
 let at = null, view = "", out = null, word = "";
 function go(first) {
   let h = location.hash.slice(1); if (!h) h = signed.ok ? "home" : "door"; let r = route(h);
   if (!may(r[1], h)) { if (r[1] === "me") { signed.after = h; h = "login"; } else { const w = inside(); if (w && r[1] === "in") h = w.big ? "screen" : theme(w.id).kid; else { word = word || (K.pass() ? "這個號碼過期了，再跟老師拿新的。" : "先輸入老師給的號碼。"); K.pass(""); h = "door"; } } r = route(h); if (location.hash.slice(1) !== h) try { history.replaceState(null, "", "#" + h); } catch { } }
   if (!first && h === at && view === r[0]) return; const same = view === r[0];
-  const swap = () => { if (out) out(); out = r[3] || null; for (const v of VIEWS) $(v).hidden = v !== r[0]; at = h; view = r[0]; net(); document.body.dataset.v = view; r[2](); word = ""; const el = $(view); document.body.className = /dusk|chase/.test(el.className) ? "night" : ""; scrollTo(0, 0); };
+  const swap = () => { if (out) out(); out = r[3] || null; for (const v of VIEWS) $(v).hidden = v !== r[0]; at = h; view = r[0]; net(); document.body.dataset.v = view; r[2](); word = ""; const el = $(view); document.body.className = /dusk|chase/.test(el.className) ? "night" : ""; tint(el); if (view === "home") greet(); scrollTo(0, 0); };
   if (first) { swap(); return ready(); } const done = () => { const t = $(view).querySelector("h1"); if (t && !$(view).contains(document.activeElement)) t.focus({ preventScroll: true }); };
   if (document.startViewTransition && !still.matches && !(same && view === "kind")) { const v = document.startViewTransition(swap); v.ready.catch(() => { }); v.finished.then(done, done); } else { swap(); done(); }
 }
 addEventListener("hashchange", () => go());
 
+const typing = () => { const a = document.activeElement; return !!a && $(view).contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && a.type !== "checkbox"); };
 /* 別的裝置改了什麼：教室關了，孩子和大螢幕就回大門；開著，大螢幕就跟著換頁 */
 watch((col, id) => {
   if (!at) return; if (col === "state") { net(); if (store.owner === false && signed.ok) { if (FIRE) { setSigned(false); if (!/door|cover|papermake|beastmake/.test(view)) { signed.after = at; word = "再登入一次。"; location.hash = "login"; } } else if (view === "door") signed.ok = false; } return; }
-  if (col === "room") { if (!signed.ok && /cover|papermake|beastmake|show/.test(view) && !inside()) { K.pass(""); word = view === "show" ? "下課了，謝謝大家。" : "這個號碼不能用了，再跟老師拿新的。"; location.hash = "door"; return; } if (view === "show") return at === "screen" && !K.now() ? void (location.hash = "door") : Show.sync(); if (view === "door" && !FIRE && K.now() && /^j\d{4}$/.test(location.hash.slice(1))) return knock(location.hash.slice(2)); if (view === "desk") return K.now() ? Desk.sync() : void (location.hash === "#desk" && (location.hash = "home")); if (view === "home") home(); if (view === "folder") shelve(at.slice(1)); return; }
+  if (col === "room") { if (!signed.ok && /cover|papermake|beastmake|show/.test(view) && !inside()) { K.pass(""); word = view === "show" ? "下課了，謝謝大家。" : "這個號碼不能用了，再跟老師拿新的。"; location.hash = "door"; return; } if (view === "show") return at === "screen" && !K.now() ? void (location.hash = "door") : Show.sync(); if (view === "door" && !FIRE && K.now() && /^j\d{4}$/.test(location.hash.slice(1))) return knock(location.hash.slice(2)); if (view === "desk") return K.now() ? Desk.sync() : void (location.hash === "#desk" && (location.hash = "home")); if (view === "home") home(); if (view === "folder") stale() && !typing() ? folder(at.slice(1)) : shelve(at.slice(1)); return; }
   if (view === "folder" && /^cut-/.test(id || "")) return shelve(at.slice(1));
   if (/^(home|kind|folder)$/.test(view) && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && $(view).contains(document.activeElement))) route(at)[2]();
 });
@@ -68,7 +71,7 @@ function cover(id) {
 }
 $("shot").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) Make.photo(f, view === "papermake" ? Make.id : $("shot").dataset.for || "paper"); });
 /* 眼睛跟著手指看 */
-addEventListener("pointermove", e => { if (view !== "home" && view !== "cover") return; for (const s of $(view).querySelectorAll("svg.pic")) { const L = s.querySelectorAll("[data-pupil]"); if (!L.length) continue; const r = s.getBoundingClientRect(), dx = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 260)), dy = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height * .55) / 260)); for (const p of L) { p.setAttribute("cx", +p.dataset.pupil + dx * .95); p.setAttribute("cy", -3 + dy * .5); } } });
+addEventListener("pointermove", e => { if (view !== "home" && view !== "cover") return; for (const s of $(view).querySelectorAll("svg.pic")) { const L = s.querySelectorAll("[data-pupil]"); if (!L.length) continue; const r = s.getBoundingClientRect(), dx = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 260)), dy = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height * .55) / 260)); for (const p of L) { const k = +p.dataset.k || .95, y = p.dataset.y ? +p.dataset.y : -3; p.setAttribute("cx", +p.dataset.pupil + dx * k); p.setAttribute("cy", y + dy * k * .55); } } });
 
 /* ---------- 老師：兩小時怎麼上。手機一次一段，大一點的螢幕看整堂 ---------- */
 const clock = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`, step = {};

@@ -1,19 +1,21 @@
 /* 上課模式和講桌。
    上課模式＝大螢幕：左邊一張圖，右邊一句話，上面剩幾分鐘。鍵盤和簡報筆都能翻頁。
-   講桌＝老師的手機：看得到大螢幕現在的樣子，加上只給老師看的提醒；在這裡換頁、點圖、拍照，大螢幕跟著動。 */
-import { PLAN } from "./plan.js?v=2026.12.23.14";
-import { VIS, HINT } from "./vis.js?v=2026.12.23.14";
-import { theme, night, ended } from "./courses.js?v=2026.12.23.14";
-import { pane, flat } from "./art.js?v=2026.12.23.14";
-import { readPhoto } from "./photo.js?v=2026.12.23.14";
-import { Scan } from "./scan.js?v=2026.12.23.14";
-import { toPart } from "./part.js?v=2026.12.23.14";
-import { plates, dishes, many } from "./plates.js?v=2026.12.23.14";
-import { qr } from "./qr.js?v=2026.12.23.14";
-import { signed } from "./teacher.js?v=2026.12.23.14";
-import { time, state as store } from "./store.js?v=2026.12.23.14";
-import * as K from "./klass.js?v=2026.12.23.14";
-import { leave } from "./leave.js?v=2026.12.23.14";
+   講桌＝老師的手機：看得到大螢幕現在的樣子，加上只給老師看的提醒；在這裡換頁、點圖、拍照，大螢幕跟著動。
+         下面一排縮圖可以先看別張：那時候只有手機在動，按「大螢幕切到這張」才會真的切過去。 */
+import { PLAN } from "./plan.js?v=2026.12.23.15";
+import { VIS, HINT } from "./vis.js?v=2026.12.23.15";
+import { theme, night, ended } from "./courses.js?v=2026.12.23.15";
+import { pane, flat } from "./art.js?v=2026.12.23.15";
+import { readPhoto } from "./photo.js?v=2026.12.23.15";
+import { Scan } from "./scan.js?v=2026.12.23.15";
+import { toPart } from "./part.js?v=2026.12.23.15";
+import { plates, dishes, many } from "./plates.js?v=2026.12.23.15";
+import { qr } from "./qr.js?v=2026.12.23.15";
+import { signed } from "./teacher.js?v=2026.12.23.15";
+import { time, state as store } from "./store.js?v=2026.12.23.15";
+import * as K from "./klass.js?v=2026.12.23.15";
+import { leave } from "./leave.js?v=2026.12.23.15";
+import { deck, reveal } from "./deck.js?v=2026.12.23.15";
 
 /* 孩子的號碼用到哪一天 */
 const home = k => { const l = K.lent(k.id); return l ? `用到${night(l.till)}` : ""; };
@@ -25,7 +27,7 @@ function mount(box, step, c) { box.className = "vis " + step.show[2]; box.innerH
 export const Show = {
   run: 0, own: null,
   /* who：home＝老師自己的電腦直接放；screen＝基地的大螢幕，輸入號碼進來的 */
-  enter(id, who, room) { if (!this.ok) this.bind(); this.id = id; this.who = who; this.room = room; this.at = this.tapped = null; const t = theme(id); this.key = t.plan; this.own = null; const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? leave : null; $("show").className = "v show " + (this.key === "beast" ? "dusk" : "day"); this.sync(); },
+  enter(id, who, room) { if (!this.ok) this.bind(); this.id = id; this.who = who; this.room = room; this.at = this.tapped = null; const t = theme(id); this.key = t.plan; this.own = null; if (this.from != null) { this.own = this.fresh(this.from); this.from = null; } const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? leave : null; $("show").className = "v show " + (this.key === "beast" ? "dusk" : "day"); this.sync(); },
   leave() { this.run++; this.at = null; document.body.classList.remove("blackout"); },
   /* 現在上到哪：教室開著就跟著教室；沒開就自己記 */
   get live() { const k = K.now(); return k && k.id === this.id ? k : null; },
@@ -60,23 +62,25 @@ export const Show = {
 /* ==================== 講桌：老師的手機 ==================== */
 export const Desk = {
   run: 0,
+  look: null, // 正在先看哪一張；沒有就是跟著大螢幕
   enter(room) { this.room = room; this.at = null; const k = K.now(); if (!k) return location.hash = "home"; if (!this.ok) this.bind(); this.sync(); },
-  leave() { this.run++; this.at = null; },
+  leave() { this.run++; this.at = this.look = null; },
   sync() {
-    const k = K.now(), el = $("desk"); if (!k) return; const t = theme(k.id), S = PLAN[k.key].steps, s = S[k.i]; el.className = "v desk " + (k.key === "beast" ? "dusk" : "day");
-    if (this.at !== k.i) {
-      this.at = k.i; this.tapped = k.n; const run = ++this.run, ids = `<p class="ids"><span>孩子<b>${k.kid}</b></span><span>大螢幕<b>${k.big}</b></span></p>`, last = k.i === S.length - 1;
-      el.innerHTML = s ? `<header><a class="back" href="#c${k.id}">‹ ${esc(t.name)}</a><span class="mins">約 ${s.m} 分鐘</span></header>
-        ${s.photo ? `<div class="see"><span class="vis"></span></div>` : `<button type="button" class="see" data-do="tap" aria-label="大螢幕現在的畫面"><span class="vis"></span></button>`}<p class="hint"></p>
-        <div class="notes"><h1 tabindex="-1">${s.h}</h1><p class="d">${s.d}</p>${s.big || s.small ? `<div class="pair">${s.big ? `<p><b>大的</b>${s.big}</p>` : ""}${s.small ? `<p><b>小的</b>${s.small}</p>` : ""}</div>` : ""}${s.photo ? `<div class="snap"><p role="status"></p></div>` : ""}</div>
-        <footer>${ids}<div class="act"><button type="button" class="sub" data-do="prev">${k.i ? "上一段" : "回到號碼"}</button>${s.photo ? `<button type="button" class="sub" data-do="next">下一段</button><button type="button" class="main" data-do="shot">掃一張</button>` : `<button type="button" class="main" data-do="${last ? "ask" : "next"}">${last ? "下課" : "下一段"}</button>`}</div></footer>`
+    const k = K.now(), el = $("desk"); if (!k) return; const t = theme(k.id), S = PLAN[k.key].steps; if (this.look === k.i) this.look = null; const far = this.look !== null, i = far ? this.look : k.i, s = S[i], at = i + (far ? "先看" + k.i : ""); el.className = "v desk " + (k.key === "beast" ? "dusk" : "day");
+    if (this.at !== at) {
+      const was = this.at; this.at = at; this.tapped = k.n; const run = ++this.run, ids = `<p class="ids"><span>孩子<b>${k.kid}</b></span><span>大螢幕<b>${k.big}</b></span></p>`, last = i === S.length - 1, side = (what, x) => `<button type="button" class="sub" data-do="${what}">${x}</button>`, big = (what, x) => `<button type="button" class="main" data-do="${what}">${x}</button>`;
+      const strip = el.querySelector(".deck"), left = was === null || !strip ? null : strip.scrollLeft, talk = `<section class="talk"><h2>簡報</h2><p class="d">${far ? k.i < 0 ? "只有你看得到，大螢幕還在等大家進來。" : `只有你看得到，大螢幕還在第 ${k.i + 1} 張。` : "點一張先看，大螢幕不會動。"}</p>${deck(k.key, { now: k.i, look: i })}</section>`;
+      el.innerHTML = s ? `<header><a class="back" href="#c${k.id}">‹ ${esc(t.name)}</a><span class="mins">${far ? `先看第 ${i + 1} 張` : `約 ${s.m} 分鐘`}</span></header>
+        ${s.photo ? `<div class="see"><span class="vis"></span></div>` : `<button type="button" class="see" data-do="tap" aria-label="${far ? "這一張的畫面" : "大螢幕現在的畫面"}"><span class="vis"></span></button>`}<p class="hint"></p>
+        <div class="notes"><h1 tabindex="-1">${s.h}</h1><p class="d">${s.d}</p>${s.big || s.small ? `<div class="pair">${s.big ? `<p><b>大的</b>${s.big}</p>` : ""}${s.small ? `<p><b>小的</b>${s.small}</p>` : ""}</div>` : ""}${s.photo && !far ? `<div class="snap"><p role="status"></p></div>` : ""}</div>${talk}
+        <footer>${ids}<div class="act">${far ? side("near", k.i < 0 ? "回到號碼" : "回到現在") + big("jump", k.i < 0 ? "從這張開始" : "大螢幕切到這張") : side("prev", i ? "上一段" : "回到號碼") + (s.photo ? side("next", "下一段") + big("shot", "掃一張") : big(last ? "ask" : "next", last ? "下課" : "下一段"))}</div></footer>`
         : `<header><a class="back" href="#c${k.id}">‹ ${esc(t.name)}</a><button type="button" class="sub" data-do="ask">關教室</button></header>
-        <div class="notes lobby"><h1 tabindex="-1">教室開了</h1><p class="d">在他們的電腦打開創客小幫手，輸入號碼就進來，不用登入。</p><dl><div><dt>孩子的電腦</dt><dd>${k.kid}</dd><dt class="till">${home(k)}</dt></div><div><dt>接大螢幕的電腦</dt><dd>${k.big}</dd><dt class="till">按下課就關掉</dt></div></dl><p class="d">換頁、點圖都在這支手機上按，大螢幕會跟著動。</p></div>
-        <footer><div class="act"><button type="button" class="main" data-do="next">開始第一段</button></div></footer>`;
-      if (s) { const box = el.querySelector(".vis"), alive = () => this.run === run, hint = el.querySelector(".hint"), base = s.photo ? "拍好的會掛在這裡，點一片可以拿掉重拍" : HINT[s.show[2]] ? `點圖，大螢幕會${HINT[s.show[2]]}` : "大螢幕現在的畫面"; hint.textContent = base; this.vis = mount(box, s, { alive, small: true, say: x => { hint.textContent = s.photo ? base : x || base; }, done: () => { }, cuts: K.cuts, room: this.room }); }
-      if (s && s.photo) this.photos(); scrollTo(0, 0);
-    } else if (s && this.tapped !== k.n) { this.tapped = k.n; if (this.vis.tap) this.vis.tap(); }
-    if (s && this.vis.paint) { this.vis.paint(); this.photos(); }
+        <div class="notes lobby"><h1 tabindex="-1">教室開了</h1><p class="d">在他們的電腦打開創客小幫手，輸入號碼就進來，不用登入。</p><dl><div><dt>孩子的電腦</dt><dd>${k.kid}</dd><dt class="till">${home(k)}</dt></div><div><dt>接大螢幕的電腦</dt><dd>${k.big}</dd><dt class="till">按下課就關掉</dt></div></dl><p class="d">換頁、點圖都在這裡按，大螢幕會跟著動。</p></div>${talk}
+        <footer><div class="act">${big("next", "開始第一段")}</div></footer>`;
+      if (s) { const box = el.querySelector(".vis"), alive = () => this.run === run, hint = el.querySelector(".hint"), base = far ? "" : s.photo ? "拍好的會掛在這裡，點一片可以拿掉重拍" : HINT[s.show[2]] ? `點圖，大螢幕會${HINT[s.show[2]]}` : "大螢幕現在的畫面"; hint.textContent = base; this.vis = mount(box, s, { alive, small: true, say: x => { hint.textContent = s.photo ? base : x || base; }, done: () => { }, cuts: K.cuts, room: this.room }); }
+      if (s && s.photo && !far) this.photos(); reveal(el, Math.max(0, i), left); scrollTo(0, 0);
+    } else if (s && !far && this.tapped !== k.n) { this.tapped = k.n; if (this.vis.tap) this.vis.tap(); }
+    if (s && this.vis.paint) { this.vis.paint(); if (!far) this.photos(); }
   },
   /* 拍幾片了，按鈕就寫什麼 */
   photos() {
@@ -91,9 +95,9 @@ export const Desk = {
   async plate() { this.tell(await plates(K.cuts().filter(Boolean)) || "沒有存成，再按一次。"); },
   do(what) {
     const k = K.now(); if (!k) return; const S = PLAN[k.key].steps, go = i => K.set({ i, n: 0, left: 0, end: i < 0 ? 0 : time() + S[i].m * 6e4 });
-    if (what === "next") go(k.i + 1); if (what === "prev") go(k.i - 1); if (what === "tap" && this.vis.tap) K.set({ n: k.n + 1 }); if (what === "shot") matchMedia("(hover:hover)").matches ? $("shot2").click() : Scan.open({ file: $("shot2"), keep: "掛上去", use: r => this.put(r) }); if (what === "plate") this.plate();
+    if (what === "next") go(k.i + 1); if (what === "prev") go(k.i - 1); if (what === "tap" && this.vis.tap) this.look === null ? K.set({ n: k.n + 1 }) : this.vis.tap(); if (what === "near") { this.look = null; this.sync(); } if (what === "jump") go(this.look); if (what === "shot") matchMedia("(hover:hover)").matches ? $("shot2").click() : Scan.open({ file: $("shot2"), keep: "掛上去", use: r => this.put(r) }); if (what === "plate") this.plate();
     if (what === "ask") { const f = $("desk").querySelector("footer"); f.innerHTML = `<div class="ask" role="alertdialog" aria-label="下課"><p>大螢幕會關掉。孩子回家還能玩，${home(k)}。</p><div class="act"><button type="button" class="sub" data-do="stay">還沒</button><button type="button" class="main" data-do="shut">下課</button></div></div>`; f.querySelector(".main").focus(); }
     if (what === "stay") { this.at = null; this.sync(); } if (what === "shut") { const id = k.id, t = theme(id); if (k.i >= 0) ended(t); location.hash = "c" + id; K.close(); }
   },
-  bind() { this.ok = 1; $("desk").addEventListener("click", e => { const t = e.target.closest("[data-take]"); if (t) return K.take(+t.dataset.take); const b = e.target.closest("[data-do]"); if (b) this.do(b.dataset.do); }); $("shot2").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) this.shot(f); }); }
+  bind() { this.ok = 1; $("desk").addEventListener("click", e => { const t = e.target.closest("[data-take]"); if (t) return K.take(+t.dataset.take); const d = e.target.closest(".deck [data-s]"); if (d) { this.look = +d.dataset.s; return this.sync(); } const b = e.target.closest("[data-do]"); if (b) this.do(b.dataset.do); }); $("shot2").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) this.shot(f); }); }
 };

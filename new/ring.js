@@ -1,6 +1,6 @@
 /* 選掛環的位置：剪紙的角和邊有圓點，點哪裡，掛環就長在哪裡，整片轉到掛環朝上。 */
-import { spots, toPart } from "./part.js?v=2026.12.23.14";
-import { toPath } from "./geo.js?v=2026.12.23.14";
+import { spots, toPart } from "./part.js?v=2026.12.23.15";
+import { toPath } from "./geo.js?v=2026.12.23.15";
 
 const INK = { red: ["#c1392d", "#8a251c"], snow: ["#eef2f4", "#8fa1a9"] }, still = matchMedia("(prefers-reduced-motion:reduce)");
 export class Ring {

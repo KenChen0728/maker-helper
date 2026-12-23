@@ -1,12 +1,14 @@
 /* 每一堂課的圖：作品最後會在哪裡，就畫那個地方。窗花在窗上、雪花在樹上、萬花筒從圓筒的洞看、年獸在晚上的村子外。
+   首頁的三種機器畫的是機器正在做東西（machines.js），不是某一堂課的作品。
    都用剪紙的畫法：一片一片疊，邊緣一條暗邊，不用漸層。 */
-import { autoCut, Paper } from "./paper.js?v=2026.12.23.14";
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.14";
-import { toPart } from "./part.js?v=2026.12.23.14";
-import { CUTS } from "./cuts.js?v=2026.12.23.14";
-import { toPath } from "./geo.js?v=2026.12.23.14";
-import { face, curve, maskPath } from "./nian.js?v=2026.12.23.14";
-import { tree, tiers, flake, field } from "./tree.js?v=2026.12.23.14";
+import { autoCut, Paper } from "./paper.js?v=2026.12.23.15";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.23.15";
+import { toPart } from "./part.js?v=2026.12.23.15";
+import { CUTS } from "./cuts.js?v=2026.12.23.15";
+import { toPath } from "./geo.js?v=2026.12.23.15";
+import { face, curve, maskPath } from "./nian.js?v=2026.12.23.15";
+import { tree, tiers, flake, field } from "./tree.js?v=2026.12.23.15";
+import { printer, laser, robot, shade } from "./machines.js?v=2026.12.23.15";
 
 /* cuts.js 有先算好的就直接用，沒有才當場算 */
 const ready = c => ({ loops: c.l.map(s => { const n = s.split(" "), p = []; for (let j = 0; j < n.length; j += 2) p.push([n[j] / 100, n[j + 1] / 100]); return p; }), turn: 0, hang: c.h, area: c.a });
@@ -36,15 +38,17 @@ export function picture(pic, h = 100) {
   if (pic === "tag") return sky("#dbe3da", "#b9c6b8", .86) + `<g transform="translate(0 ${h * .54}) scale(${m * 1.32})">${tag()}</g>`;
   if (pic === "beast") return sky("#14202a") + `<g transform="translate(0 ${h * .58}) scale(${m * 2.55})">${faceSVG(false)}</g>`;
   if (pic === "peek") return sky("#14202a") + `<g transform="translate(0 ${h * .95}) scale(${m * 3})">${faceSVG(true)}</g>`;
+  if (pic === "print") return sky("#dfe9ea", "#9fb5bc", .82) + `<g transform="translate(0 ${h * .82}) scale(${m > .78 ? 1 : m / .78}) translate(0 -64)">${printer()}</g>`;
+  if (pic === "laser") return sky("#e9dccf", "#b79a76", .82) + `<g transform="translate(0 ${h * .82}) scale(${m > .78 ? 1 : m / .78}) translate(0 -64)">${laser()}</g>`;
+  if (pic === "lego") return sky("#14202a") + [[-41, 9, .6], [-33, 26, .4], [-20, 7, .45], [24, 6, .4], [36, 17, .6], [43, 31, .4], [-45, 44, .4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y * h / 78}" r="${r}" fill="#8fa3ab"/>`).join("") + `<g transform="translate(0 ${h - 78})">${robot()}</g>`;
   return sky("#e4e6e0", "#c9cfca", .82);
 }
 export const pane = (pic, h = 100, cls = "") => `<svg class="pic ${cls}" viewBox="-50 0 100 ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${picture(pic, h)}</svg>`;
 /* 老師拍進來的一片：平平地掛在小格子裡 */
 export const flat = p => `<svg class="pic" viewBox="-36 -40 72 80" aria-hidden="true">${two(toPath(p.loops), "#c1392d", "#8a251c", `transform="rotate(${p.turn * 180 / Math.PI})"`)}</svg>`;
-/* 窗子底下桌上的光：影子是同一個形狀斜斜壓在桌面上，所以每個洞都對得上 */
+/* 窗子底下桌上的光：影子是窗裡那台機器的形狀，斜斜壓在桌面上 */
 export function light(scene) {
-  const box = (bg, edge, s) => `<svg class="light" viewBox="0 0 600 170" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect width="600" height="170" fill="${bg}"/><path d="M0 0H600V5H0Z" fill="${edge}"/>${s}</svg>`;
-  if (scene === "day") { const p = cutPart("red", 7); return box("#cbc1b2", "#b3a897", `<path d="M190 14H520L404 160H74Z" fill="#f2e4c8"/><g transform="matrix(2.6 0 1.24 -1.58 304 80)"><path d="${toPath(p.loops)}" transform="rotate(${p.turn * 180 / Math.PI})" fill="#a89e8e" fill-rule="evenodd"/></g>`); }
-  if (scene === "dawn") return box("#c0ad95", "#a8957d", `<path d="M60 14H390L560 160H230Z" fill="#eecfa0"/><g transform="matrix(3.6 0 2.1 -1.9 262 34)" class="shade">${horse()}</g>`);
-  return box("#222f37", "#1a252c", `<path d="M120 14H430L316 160H6Z" fill="#2f404a"/><g transform="matrix(7.6 0 3.6 -4.6 208 72)"><path d="${maskPath()}" fill="#1d2930"/></g>`);
+  const [desk, edge, sun, dark, grain, patch] = { day: ["#cbc1b2", "#b3a897", "#f2e4c8", "#a99f8f", "#bdb2a1", "M190 14H520L404 160H74Z"], dawn: ["#c0ad95", "#a8957d", "#eecfa0", "#a58f73", "#b19c82", "M60 14H390L560 160H230Z"], dusk: ["#222f37", "#1a252c", "#33454f", "#1b272e", "#1d2930", "M120 14H430L316 160H6Z"] }[scene];
+  const m = { day: "matrix(3.9 0 1.7 -1.72 318 18)", dawn: "matrix(3.9 0 -1.75 -1.72 222 18)", dusk: "matrix(3.5 0 1.5 -1.62 250 14)" }[scene];
+  return `<svg class="light" viewBox="0 0 600 170" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect width="600" height="170" fill="${desk}"/><path d="M-10 46C120 42 260 50 610 44M-10 92C160 98 330 86 610 94M-10 138C200 132 380 142 610 136" stroke="${grain}" stroke-width="1.6" fill="none"/><path d="M0 0H600V5H0Z" fill="${edge}"/><path d="${patch}" fill="${sun}"/><clipPath id="lt-${scene}"><path d="${patch}"/></clipPath><g clip-path="url(#lt-${scene})"><g transform="${m}" fill="${dark}" fill-rule="evenodd">${shade(scene)}</g></g></svg>`;
 }
