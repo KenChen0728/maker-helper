@@ -1,18 +1,18 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.24.5";
-import { SAMPLES } from "./samples.js?v=2026.12.24.5";
-import { Bed } from "./bed.js?v=2026.12.24.5";
-import { LAYERS } from "./part.js?v=2026.12.24.5";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.24.5";
-import { toPath } from "./geo.js?v=2026.12.24.5";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.5";
-import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.5";
-import { asset } from "./deck.js?v=2026.12.24.5";
-import * as HEAD from "./head.js?v=2026.12.24.5";
-import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.5";
-import { pic } from "./store.js?v=2026.12.24.5";
+import { Paper, autoCut } from "./paper.js?v=2026.12.24.6";
+import { SAMPLES } from "./samples.js?v=2026.12.24.6";
+import { Bed } from "./bed.js?v=2026.12.24.6";
+import { LAYERS } from "./part.js?v=2026.12.24.6";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.24.6";
+import { toPath } from "./geo.js?v=2026.12.24.6";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.6";
+import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.6";
+import { asset } from "./deck.js?v=2026.12.24.6";
+import * as HEAD from "./head.js?v=2026.12.24.6";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.6";
+import { pic } from "./store.js?v=2026.12.24.6";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
@@ -42,7 +42,7 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.5")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.6")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
   /* 一層一層疊到 5 層：前兩層慢慢擠給大家看，再點一下就變快 */
   stack(box, c) { const B = new Bed(canvas(box)); B.whole = true; B.set(cutPart("red", 7)); let on = false, hurry = false; return () => { if (on) { hurry = true; return; } on = true; hurry = false; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.tick(Math.min(.05, (n - last) / 1000), B.n < 2 && !still.matches && !hurry); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
@@ -81,7 +81,7 @@ export const VIS = {
     draw(); return () => { k = (k + 1) % (N.length + 2); draw(); };
   },
   /* 賀卡下面掛印好的 */
-  both(box, c) { const L = c.cuts().filter(Boolean), p = L[0] || cutPart("red", 7), z = .92; box.innerHTML = svg("-20 -52 250 436", `<g>${`<path d="M62 12L105 -26L148 12M105 -26V-50" fill="none" stroke="#a8322a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`}${cardArt(CARDS[0], toPath((L[0] || cutPart("red", 7, true)).loops), L[0] ? deg(p) : 0)}<path d="M62 12L105 -26L148 12" fill="none" stroke="#a8322a" stroke-width="2.6" stroke-linecap="round"/><path d="M105 288V${(316).toFixed(0)}" stroke="#a8322a" stroke-width="2.6"/><g transform="translate(105 ${(316 + p.hang * z).toFixed(1)}) scale(${z}) rotate(${deg(p)})">${two(toPath(p.loops))}</g></g>`); },
+  both(box, c) { const L = c.cuts().filter(Boolean), p = L[0] || cutPart("red", 7), z = .84; box.innerHTML = svg("-20 -52 250 436", `<g>${`<path d="M62 12L105 -26L148 12M105 -26V-50" fill="none" stroke="#a8322a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`}${cardArt(CARDS[0], toPath((L[0] || cutPart("red", 7, true)).loops), L[0] ? deg(p) : 0)}<path d="M62 12L105 -26L148 12" fill="none" stroke="#a8322a" stroke-width="2.6" stroke-linecap="round"/><path d="M105 288V${(316).toFixed(0)}" stroke="#a8322a" stroke-width="2.6"/><g transform="translate(105 ${(316 + p.hang * z).toFixed(1)}) scale(${z}) rotate(${deg(p)})">${two(toPath(p.loops))}</g></g>`); },
   /* 要還的三樣：剪刀、打洞器、蠟筆 */
   tools(box) { box.innerHTML = svg("0 0 196 108", `<image href="${asset("tools.webp")}" width="196" height="108" preserveAspectRatio="none"/>`); },
   face(box) { box.innerHTML = svg("-17 -20 34 33", ""); face(box.firstChild, false); },

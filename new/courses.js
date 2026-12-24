@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.24.5";
-import { MINE } from "./mine.js?v=2026.12.24.5";
+import { all, get, put, time } from "./store.js?v=2026.12.24.6";
+import { MINE } from "./mine.js?v=2026.12.24.6";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [

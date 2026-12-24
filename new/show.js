@@ -2,19 +2,19 @@
    上課模式＝大螢幕：左邊一張圖，右邊一句話，上面剩幾分鐘。鍵盤和簡報筆都能翻頁。
    講桌＝老師的手機：看得到大螢幕現在的樣子，加上只給老師看的提醒；在這裡換頁、點圖、拍照，大螢幕跟著動。
          下面一排縮圖可以先看別張：那時候只有手機在動，按「大螢幕切到這張」才會真的切過去。 */
-import { VIS, HINT } from "./vis.js?v=2026.12.24.5";
-import { theme, kindOf, night, ended } from "./courses.js?v=2026.12.24.5";
-import { pane, flat } from "./art.js?v=2026.12.24.5";
-import { readPhoto } from "./photo.js?v=2026.12.24.5";
-import { Scan } from "./scan.js?v=2026.12.24.5";
-import { toPart } from "./part.js?v=2026.12.24.5";
-import { plates, dishes, many } from "./plates.js?v=2026.12.24.5";
-import { qr } from "./qr.js?v=2026.12.24.5";
-import { signed } from "./teacher.js?v=2026.12.24.5";
-import { time, state as store } from "./store.js?v=2026.12.24.5";
-import * as K from "./klass.js?v=2026.12.24.5";
-import { leave } from "./leave.js?v=2026.12.24.5";
-import { deck, reveal, steps, dark, clock, asset, asks, phrase } from "./deck.js?v=2026.12.24.5";
+import { VIS, HINT } from "./vis.js?v=2026.12.24.6";
+import { theme, kindOf, night, ended } from "./courses.js?v=2026.12.24.6";
+import { pane, flat } from "./art.js?v=2026.12.24.6";
+import { readPhoto } from "./photo.js?v=2026.12.24.6";
+import { Scan } from "./scan.js?v=2026.12.24.6";
+import { toPart } from "./part.js?v=2026.12.24.6";
+import { plates, dishes, many } from "./plates.js?v=2026.12.24.6";
+import { qr } from "./qr.js?v=2026.12.24.6";
+import { signed } from "./teacher.js?v=2026.12.24.6";
+import { time, state as store } from "./store.js?v=2026.12.24.6";
+import * as K from "./klass.js?v=2026.12.24.6";
+import { leave } from "./leave.js?v=2026.12.24.6";
+import { deck, reveal, steps, dark, clock, asset, asks, phrase } from "./deck.js?v=2026.12.24.6";
 
 /* 孩子的號碼用到哪一天 */
 const home = k => { const l = K.lent(k.id); return l ? `用到${night(l.till)}` : ""; };

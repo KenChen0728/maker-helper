@@ -1,16 +1,16 @@
 /* 賀卡：孩子剪的那一片貼上去，變成畫裡的一個東西。
    圖是 art/draw.py 畫的（先刷過顏色的紙剪下來，加蠟筆），存成兩層：card-代號-back.webp 在窗花下面，card-代號-front.webp 在窗花上面。
-   中間那一片用真的：孩子掃好的外形，貼上紅紙的紋路。單位公釐，一張 A4 直的（210 × 297）；at 是窗花貼哪裡 [x, y, 半徑]。
+   中間那一片用真的：孩子掃好的外形，貼上紅紙的紋路。單位公釐，一張 A4 直的（210 × 297）；at 是窗花貼哪裡 [x, y, 半徑]；半徑 74 是真的大小：15 公分的色紙，剪好離中心最遠 74（描線板也是 74）。
    要印的範本 cards.pdf 由 cards.py 產生，只留一點點線。 */
-import { asset } from "./deck.js?v=2026.12.24.5";
+import { asset } from "./deck.js?v=2026.12.24.6";
 export const CARDS = [
-  { id: "sheep", name: "一隻羊", at: [117, 119, 61] },
-  { id: "lion", name: "一頭獅子", at: [105, 108, 61] },
-  { id: "fire", name: "煙火", at: [105, 97, 55] },
-  { id: "vase", name: "一朵花", at: [117, 90, 55] },
-  { id: "table", name: "年夜飯", at: [105, 118, 58] }
+  { id: "sheep", name: "一隻羊", at: [121, 113, 74] },
+  { id: "lion", name: "一頭獅子", at: [105, 104, 74] },
+  { id: "fire", name: "煙火", at: [105, 95, 74] },
+  { id: "vase", name: "一朵花", at: [112, 94, 74] },
+  { id: "table", name: "年夜飯", at: [105, 121, 74] }
 ];
-export const BLANK = { id: "blank", at: [105, 122, 63], plain: true };
+export const BLANK = { id: "blank", at: [105, 122, 74], plain: true };
 export const HOLES = [[62, 12], [148, 12], [105, 288]];
 let n = 0;
 /* 先把圖抓好，點下去才不會空一下 */
