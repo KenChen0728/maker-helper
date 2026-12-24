@@ -1,19 +1,19 @@
 /* 老師看的頁：登入、首頁、我的課、一堂課的資料夾、接到新的課。孩子和基地的電腦看不到這些頁。 */
-import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, things, tick, addThing, dropThing, left, jot, setJot, heads, setHeads, links, addLink, dropLink, ideas, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.24.7";
-import { pane, stage, light, flat } from "./art.js?v=2026.12.24.7";
-import { play } from "./machines.js?v=2026.12.24.7";
-import { downhill } from "./rider.js?v=2026.12.24.7";
-import { deck, steps, planOf, lend, asset } from "./deck.js?v=2026.12.24.7";
-import { TIPS } from "./plan.js?v=2026.12.24.7";
-import { Show, Desk } from "./show.js?v=2026.12.24.7";
-import { FIRE, VERSION } from "./site.js?v=2026.12.24.7";
-import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.24.7";
-import * as K from "./klass.js?v=2026.12.24.7";
-import { last } from "./leave.js?v=2026.12.24.7";
-import { Scan } from "./scan.js?v=2026.12.24.7";
-import { readPhoto } from "./photo.js?v=2026.12.24.7";
-import { toPart } from "./part.js?v=2026.12.24.7";
-import { plates, dishes, many, longest } from "./plates.js?v=2026.12.24.7";
+import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, things, tick, addThing, dropThing, left, jot, setJot, heads, setHeads, links, addLink, dropLink, ideas, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.24.8";
+import { pane, stage, light, flat } from "./art.js?v=2026.12.24.8";
+import { play } from "./machines.js?v=2026.12.24.8";
+import { downhill } from "./rider.js?v=2026.12.24.8";
+import { deck, steps, planOf, lend, asset } from "./deck.js?v=2026.12.24.8";
+import { TIPS } from "./plan.js?v=2026.12.24.8";
+import { Show, Desk } from "./show.js?v=2026.12.24.8";
+import { FIRE, VERSION } from "./site.js?v=2026.12.24.8";
+import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.24.8";
+import * as K from "./klass.js?v=2026.12.24.8";
+import { last } from "./leave.js?v=2026.12.24.8";
+import { Scan } from "./scan.js?v=2026.12.24.8";
+import { readPhoto } from "./photo.js?v=2026.12.24.8";
+import { toPart } from "./part.js?v=2026.12.24.8";
+import { plates, dishes, many, longest } from "./plates.js?v=2026.12.24.8";
 
 const art = t => t.pic === "none" ? kindOf(t).id : t.pic; // 剛接到、還沒畫圖的課，先用那種機器的圖
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -129,7 +129,7 @@ export function folder(id, fresh) {
   const saving = (box, run) => { clearTimeout(box.slow); box.slow = setTimeout(() => box.textContent = "還沒連上網路，先記在這台，連上會自己補。", 5000); const n = box.run = (box.run || 0) + 1; run().then(ok => { if (n !== box.run) return; clearTimeout(box.slow); box.textContent = ok ? "記好了" : "沒有存成，先記在這台，下次打開會再試。"; }); };
   const J = $("jot"); if (J) J.addEventListener("input", () => saving($("jotS"), () => setJot(t, J.value)));
   each("[data-n]", a => { const x = old[+a.dataset.n], n = { ...(note(t, x) || {}) }; n[a.dataset.k] = a.value.trim(); saving(a.closest("details").querySelector(".saved"), () => write(t, x, n)); }, "input");
-  each("[data-f]", async b => { const s = b.querySelector("span") || b.closest("li").querySelector("span"), old = b.old = b.old || s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.24.7")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
+  each("[data-f]", async b => { const s = b.querySelector("span") || b.closest("li").querySelector("span"), old = b.old = b.old || s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.24.8")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
   shelve(id); on("scanIt", () => { const f = $("shot3"); f.onchange = async () => { const p = f.files[0]; f.value = ""; if (!p) return; told(id, "正在看照片"); let r; try { r = await readPhoto(p); } catch { r = {}; } if (!r.F) return told(id, r.why === "edge" ? "紙要整張拍進去，四邊留一點空白，再拍一次。" : "找不到剪紙。墊一張顏色不一樣的紙，從正上方再拍一次。"); collect(id, r); }; matchMedia("(hover:hover)").matches ? f.click() : Scan.open({ file: f, keep: "收起來", use: r => collect(id, r) }); });
 }
 const count2 = T => { const n = T.filter(o => !o.on).length; return n ? `還有 ${n} 件` : T.length ? "都好了" : ""; };

@@ -1,21 +1,23 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.24.7";
-import { SAMPLES } from "./samples.js?v=2026.12.24.7";
-import { Bed } from "./bed.js?v=2026.12.24.7";
-import { LAYERS } from "./part.js?v=2026.12.24.7";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.24.7";
-import { toPath } from "./geo.js?v=2026.12.24.7";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.7";
-import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.7";
-import { asset } from "./deck.js?v=2026.12.24.7";
-import * as HEAD from "./head.js?v=2026.12.24.7";
-import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.7";
-import { pic } from "./store.js?v=2026.12.24.7";
+import { Paper, autoCut } from "./paper.js?v=2026.12.24.8";
+import { SAMPLES } from "./samples.js?v=2026.12.24.8";
+import { Bed } from "./bed.js?v=2026.12.24.8";
+import { LAYERS } from "./part.js?v=2026.12.24.8";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.24.8";
+import { toPath } from "./geo.js?v=2026.12.24.8";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.8";
+import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.8";
+import { asset } from "./deck.js?v=2026.12.24.8";
+import * as HEAD from "./head.js?v=2026.12.24.8";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.8";
+import { pic } from "./store.js?v=2026.12.24.8";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
+/* 打開以後的小圖：摺 k 次打一個洞 */
+const dots = k => svg("-50 -50 100 100", `<rect class="q" x="-45" y="-45" width="90" height="90"/><text class="q" y="17" text-anchor="middle" font-size="50">？</text><path class="a" fill-rule="evenodd" d="M-46-46h92v92h-92z${[[11, -34], [-11, -34], [11, 34], [-11, 34], [34, -11], [-34, -11], [34, 11], [-34, 11]].slice(0, 2 ** k).map(([x, y]) => `M${x - 4.5} ${y}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z`).join("")}"/>`);
 const RULES = [["flee", "碰到紅色", "往後逃"], ["go", "看到東西", "往前衝"], ["wait", "都沒有", "停下來"]];
 const RED = ["#c1392d", "#8a251c"], two = (d, [a, b] = RED) => `<path d="${d}" fill="${b}" fill-rule="evenodd" transform="translate(0 1)"/><path d="${d}" fill="${a}" fill-rule="evenodd"/>`, cord = d => `<path d="${d}" fill="none" stroke="#a8322a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>`, deg = p => (p.turn * 180 / Math.PI).toFixed(1);
 const word = (x, y, s, t, c = "#20282b") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-family="Iansui W, serif" fill="${c}">${t}</text>`;
@@ -24,8 +26,26 @@ export const VIS = {
   own(box, c, step) { let on = ""; const paint = async () => { if (!step.ph || on === step.ph) return; const v = await pic(step.ph); if (!v || !c.alive() || on === step.ph) return; on = step.ph; box.innerHTML = `<img class="shot" src="${v}" alt="">`; }; paint(); return Object.assign(() => { }, { paint }); },
   /* 真的一片紙、真的一片印好的，一樣的形狀。點一下靠近看，字出來 */
   twin(box, c) { box.innerHTML = `<div class="two-up">${[["paper", "紙", "有摺痕"], ["print", "機器印的", "有一條一條的線"]].map(([k, a, b]) => `<figure class="${k}"><img src="${asset(`real-${k}.webp`)}" alt=""><figcaption><b>${a}</b>${b}</figcaption></figure>`).join("")}</div>`; return () => c.done(box.classList.toggle("told")); },
-  /* 先摺好、剪一刀，猜了再打開 */
-  guess(box, c) { const P = new Paper(canvas(box)); autoCut(P, 3, [SAMPLES[0].cuts[3]]); P.draw(); return async () => { if (P.busy) return; if (P.k) { await P.open(); if (c.alive()) c.done(true); } else { await P.foldTo(3); if (c.alive()) c.done(false); } }; },
+  /* 循序漸進：摺一次打一個洞，猜了再打開；換一張摺兩次，再換一張摺三次。前面的答案留在下面，看得出每多摺一次就變兩倍。
+     色紙 15 公分是方的；洞離邊約 2 公分，真的打洞器打得到 */
+  guess(box, c) {
+    box.innerHTML = `<canvas></canvas><ol class="tally">${[1, 2, 3].map(k => `<li>${dots(k)}<span>摺 ${k} 次<b>&nbsp;</b></span></li>`).join("")}</ol>`;
+    const P = new Paper(box.firstChild), L = [...box.querySelectorAll(".tally li")], hole = Array.from({ length: 20 }, (_, i) => [48 + Math.cos(i * Math.PI / 10) * 15, Math.sin(i * Math.PI / 10) * 15 - 146]);
+    let j = c.n || 0, want = j, run = false; const at = () => { const s = j % 6; return [(s >> 1) + 1, s % 2]; }; // 第幾種摺法、打開了沒
+    const tell = () => {
+      const [k, open] = at(); L.forEach((e, i) => { const on = i < k - 1 || i === k - 1 && open; e.classList.toggle("told", !!on); e.classList.toggle("now", i === k - 1); e.querySelector("b").textContent = on ? `${2 ** (i + 1)} 個` : "\u00a0"; });
+      c.done(open ? ["2 個", "4 個", "8 個！"][k - 1] : k > 1 ? `摺${k > 2 ? "三" : "兩"}次呢？` : false);
+      if (!c.small) c.say(open ? ["那摺兩次呢？", "那摺三次呢？", "多摺一次，洞就變兩倍。"][k - 1] : k > 2 ? "2 個、4 個，接下來是幾個？" : ""); else if (j) c.say(open ? ["2 個。點圖，換摺兩次的", "4 個。點圖，換摺三次的", "8 個。再點圖，從頭來一次"][k - 1] : k > 2 ? "換大家摺、打洞、猜。猜好了再點圖打開" : "");
+    };
+    const set = () => { const [k, open] = at(), q = P.quick; P.quick = true; P.reset(true, "square"); P.k = P.top = k; P.refresh(); P.cut(hole); if (open) { P.k = 0; P.refresh(); } P.quick = q; P.draw(); tell(); }; set();
+    return async n => {
+      want = n ?? want + 1; if (run) return; run = true;
+      while (j !== want && c.alive()) {
+        if (want < j || want > j + 1) { j = want; set(); continue; } j++; const [k, open] = at(); if (open) { await P.open(); if (c.alive()) tell(); continue; }
+        tell(); P.reset(true, "square"); P.draw(); await nap(still.matches ? 0 : 350); for (let i = 0; i < k && c.alive(); i++) await P.foldOnce(); if (c.alive()) P.cut(hole);
+      } run = false;
+    };
+  },
   /* 摺、剪、打開，一直重播；點一下停住 */
   loop(box, c) {
     const P = new Paper(canvas(box)), s = SAMPLES[0]; let on = !still.matches; if (!on) { autoCut(P, 3, s.cuts, "eight", "square"); P.draw(); return null; }
@@ -42,7 +62,7 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.7")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.8")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
   /* 一層一層疊到 5 層：前兩層慢慢擠給大家看，再點一下就變快 */
   stack(box, c) { const B = new Bed(canvas(box)); B.whole = true; B.set(cutPart("red", 7)); let on = false, hurry = false; return () => { if (on) { hurry = true; return; } on = true; hurry = false; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.tick(Math.min(.05, (n - last) / 1000), B.n < 2 && !still.matches && !hurry); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },

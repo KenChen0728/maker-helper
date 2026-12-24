@@ -2,10 +2,10 @@
    寫好的在 plan.js；老師自己改過的（換照片、改字、加一張、拿掉、換順序）記在 deck-課的代號，蓋在上面。
    大螢幕沒有登入，讀不到老師那一格，所以開教室時抄一份到 room/deck，照片抄到 room/pic-…。
    縮圖是 slides.py 先拍好的（slides-paper.webp、slides-beast.webp），plan.js 或 vis.js 改過要重跑一次。 */
-import { PLAN } from "./plan.js?v=2026.12.24.7";
-import { get, put, pic } from "./store.js?v=2026.12.24.7";
-import { theme, kindOf } from "./courses.js?v=2026.12.24.7";
-import { now } from "./klass.js?v=2026.12.24.7";
+import { PLAN } from "./plan.js?v=2026.12.24.8";
+import { get, put, pic } from "./store.js?v=2026.12.24.8";
+import { theme, kindOf } from "./courses.js?v=2026.12.24.8";
+import { now } from "./klass.js?v=2026.12.24.8";
 
 const VER = (import.meta.url.split("?")[1] || ""), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /* 大螢幕上的字：換行只換在標點後面，不要把「可以」「怎麼」切成兩半。一句比格子還長才會在中間斷 */
