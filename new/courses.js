@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.24.11";
-import { MINE } from "./mine.js?v=2026.12.24.11";
+import { all, get, put, time } from "./store.js?v=2026.12.24.12";
+import { MINE } from "./mine.js?v=2026.12.24.12";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -11,7 +11,7 @@ const COURSES = [
   { id: "paper", kind: "print", name: "剪紙變立體", say: "剪好的紙拍一張，印成拉不破的。" },
   { id: "tinker", kind: "print", name: "自己設計，自己印", say: "用 Tinkercad 畫，印成吊飾或教具。" },
   { id: "walk", kind: "laser", name: "會走下坡的玩具", say: "不用電池，放上斜坡自己走。" },
-  { id: "robot", kind: "lego", name: "會看、會逃的怪獸", say: "裝上眼睛和鼻子，讓牠自己決定要衝還是要逃。" },
+  { id: "robot", kind: "lego", name: "會聞、會逃的怪獸", say: "裝上鼻子，讓牠自己決定要走還是要逃。" },
   { id: "linkage", kind: "lego", name: "會走路的機器", say: "先挑一台會走的，換一個孔看哪裡不一樣，再照著組。" }
 ];
 const THEMES = [
@@ -20,9 +20,9 @@ const THEMES = [
     files: [["賀卡範本", "cards.pdf", "5 款加一張空白，獅子的臉在第 3 頁", "see-cards.webp"], ["描線板", [["3D 列印", "trace-print.zip"], ["雷切", "trace-laser.svg"], ["紙版和用法", "trace-paper.pdf"]], "三種做法選一種，按了就存檔", "see-trace.webp"], ["外框，畫圖用", "frames.pdf", "給不想剪的孩子"], ["試印檔", "test-plate.zip", "一盤 5 片"], ["流程表", "plan-paper.pdf", "網路不穩時用"], ["空白的形狀", [["彩色印，直接剪", "red-shapes.pdf"], ["黑白印，印在紅紙上", "line-shapes.pdf"]], "沒有色紙的時候用"]] },
   { id: "snow", course: "paper", name: "六個角的雪花", tag: "適合 12 月", idea: "雪花為什麼都是六個角？紙要先摺成三等份，剪一刀會出現 12 個。用白色線材印。", pic: "snow", kid: "snow" },
   { id: "kalei", course: "paper", name: "萬花筒", tag: "哪個月都能上", idea: "剪兩片，用不同顏色印，中間穿一根軸疊在一起。轉一下，圖案就變。十片兩兩疊，配得出 45 種。", pic: "kalei" },
-  { id: "beast", course: "robot", name: "趕年獸", tag: "過年", build: ["https://education.lego.com/en-us/support/spike-prime/building-instructions", "樂高組裝說明", "官方網站，往下找 Hopper，先照著蓋一隻"], hours: "2 小時", pic: "beast", kid: "beast", plan: "beast",
-    todo: [[0, "蓋一隻，看感測器裝不裝得上、會不會倒著跑"], [6, "腳尖繞橡皮筋、輪子鎖歪一個孔，各走一次，記下走多遠"], [1, "借一台要用的電腦（多半是 Chromebook），用 Chrome 連一次樂高"], [7, "每台主機先用 SPIKE App 更新到最新，要插 USB 線"], [2, "每一套樂高各連一次，按「送給年獸」"], [3, "每一套都充飽電，主機改名編號"], [4, "紅、藍卡紙一組各 2 張，深色厚紙一人 1 張"], [5, "地上用紙膠帶貼出村子的線，再貼一條每 10 公分一格的"]],
-    files: [["流程表", "plan-beast.pdf", "網路不穩時用"]] },
+  { id: "beast", course: "robot", name: "趕年獸", tag: "過年", build: ["beastbuild", "組裝說明"], hours: "2 小時", pic: "beast", kid: "beast", plan: "beast",
+    todo: [[0, "照「組裝說明」組一台，記下花幾分鐘、哪一步難懂"], [6, "腳尖繞橡皮筋、換一次腳，各走一次，記下走多遠"], [1, "借一台要用的電腦（多半是 Chromebook），用 Chrome 連一次樂高"], [7, "每台主機先用 SPIKE App 更新到最新，要插 USB 線"], [2, "每一套樂高各連一次，看左右馬達和鼻子都打勾"], [3, "每一套都充飽電，主機改名編號"], [8, "每一套先把 8 種零件挑好裝一袋，換腳的零件另外一袋"], [4, "紅、藍卡紙一組各 2 張，深色厚紙一人 1 張"], [5, "地上貼起跑線、每 10 公分一格的膠帶，和村子的線"]],
+    files: [["組裝說明書", "kit-beast.pdf", "四張，沒有網路也能照著組", "see-kit.webp"], ["流程表", "plan-beast.pdf", "網路不穩時用"]] },
   { id: "machine", course: "linkage", name: "會走的機器", tag: "給大學生、國高中", hours: "100 分鐘", pic: "walker", kid: "walker", plan: "walker",
     todo: ["自己照網頁組一台「大步走」，記下花幾分鐘", "轉 5 圈量走幾公分，跟網頁算的比比看", "數一下零件夠幾組，一組要的在「照著組」第一頁", "主機更新、充飽電", "地上貼起跑線和每 10 公分一格的膠帶"],
     files: [["流程表", "plan-walker.pdf", "網路不穩時用"]] }
@@ -43,9 +43,9 @@ const MORE = {
     { a: "做成會轉的杯墊", b: "有人把兩片格子疊起來做成杯墊，轉一下圖案就變。我們的格子換成孩子自己剪的。", u: "https://www.printables.com/model/769752-kaleidoscope-coaster", need: "印兩片不同顏色，中間穿一根軸轉轉看" }
   ],
   beast: [
-    { a: "戴上舞獅的頭", b: "沒有樂高的班也上年獸：小紙箱當頭，邊邊黏一圈剪成條的色紙，嘴巴會開合。我們拿小紙盒套在主機上，眼睛和鼻子的地方留洞就好。", need: "找幾個小紙盒，套套看會不會太重" },
-    { a: "兩隻面對面", b: "牠們看到東西就往前衝。兩組的放在一起會怎樣？先猜，再放。", need: "試試兩隻年獸面對面" },
-    { a: "規則反過來", b: "看到東西就逃，碰到紅色才停，就變成薑餅人。換個節日，同一套樂高再上一堂。這個要改程式，想上再跟 Claude 說。", need: "想一個「看到就逃」的角色" }
+    { a: "戴上舞獅的頭", b: "沒有樂高的班也上年獸：小紙箱當頭，邊邊黏一圈剪成條的色紙，嘴巴會開合。我們拿小紙盒套在主機上，鼻子的地方留洞就好。", need: "找幾個小紙盒，套套看會不會太重" },
+    { a: "兩隻面對面", b: "加裝眼睛以後，牠們看到東西就往前衝。兩組的放在一起會怎樣？先猜，再放。", need: "試試兩隻年獸面對面，要先加裝眼睛" },
+    { a: "規則反過來", b: "加裝眼睛，看到東西就逃，碰到紅色才停，就變成薑餅人。換個節日，同一套樂高再上一堂。這個要改程式，想上再跟 Claude 說。", need: "想一個「看到就逃」的角色" }
   ],
   machine: [
     { a: "真的仿生獸", b: "荷蘭藝術家用塑膠管做的沙灘怪獸，一隻腳有 11 根棍子，腳尖幾乎是平平地走。用樂高做四隻腳大約要 4 箱零件，有人算好了每一根多長。", u: "https://www.diywalkers.com/strandbeest-optimizer-for-lego.html", need: "想做仿生獸：先數零件夠不夠做一隻腳" },

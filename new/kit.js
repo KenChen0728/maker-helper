@@ -1,7 +1,7 @@
 /* 照著組：把一台走路機拆成一步一步，每一步要拿什麼、插在第幾孔。全部從設計算出來，換了孔，步驟跟著換。
    座標跟 linkage.js 一樣（孔距，馬達中心是原點，x 往前、y 往上），多一個 z：往機器人的右邊是正的。
    樂高的規矩：短插銷剛好穿兩層、長插銷穿三層，所以每一根在第幾層都要算好。 */
-import { BEAM, pose, rodOf, layer, bolts, plugs } from "./linkage.js?v=2026.12.24.11";
+import { BEAM, STUFF, pose, rodOf, layer, bolts, plugs } from "./linkage.js?v=2026.12.24.12";
 
 const isX = (d, k) => (BEAM[d.leg].x || []).includes(k);
 /* 所有的零件：棍子放在哪一層、插銷從第幾層穿到第幾層。s＝1 右邊、-1 左邊 */
@@ -19,7 +19,7 @@ export function solids(d) {
 /* 線插哪裡：[左邊馬達, 右邊馬達]。挑腳掃不到的，後面的先 */
 export const ports = o => [["A", "B"], ["C", "D"], ["E", "F"]][(o.T.F ? plugs(o.T).pop() : 2) ?? 2];
 /* 讓它走的程式（SPIKE App 的 Python）。兩邊一直對齊：哪一邊轉多了就慢一點，不然走久了兩隻腳會變成同時踩 */
-export const code = (o, turns = 5) => { const [l, r] = ports(o), cw = !o.W || o.W.dir < 0; return `import runloop, motor
+export const code = (o, turns = 5, at = ports(o)) => { const [l, r] = at, cw = !o.W || o.W.dir < 0; return `import runloop, motor
 from hub import port
 
 RIGHT = port.${r}    # 右邊的馬達
@@ -70,3 +70,10 @@ export function steps(o) {
     { h: "先用手轉一圈", p: `每個地方都轉得過去，再開電，插銷有點緊是正常的。開始前把右邊的曲柄轉到前面、左邊轉到後面，程式讓右邊${cw ? "順" : "逆"}時針、左邊${cw ? "逆" : "順"}時針，一樣快。`, add: [], go: true, see: [-30, 14, 1.15] }
   ]; return S;
 }
+/* 拆開看：越外面的一層拉得越遠；鎖在主機上的跟著主機往上，跟著腳動的往下。回傳 [x, y, z] 要多移多少 */
+export const apart = s => {
+  if (s.k === "hub") return [0, 5.4, 0]; if (s.k === "motor") return [0, -.6, 0]; if (s.k === "wire") return [0, 0, 0]; const w = Array.isArray(s.z) ? (Math.abs(s.z[0]) + Math.abs(s.z[1])) / 2 : s.z || 0; if (s.w) return [0, 2.2, 0];
+  const up = /^(rail|bolt)/.test(s.id) ? 5.4 : /^(piv)/.test(s.id) ? 4.4 : /^(fr|rr)/.test(s.id) ? 2.6 : /^knee/.test(s.id) ? .6 : -.6; return [0, up, (w - 3.1) * 1.9 * s.s];
+};
+/* 每一種零件標一個名字，標在右邊那一個上 */
+export const tags = o => { const d = o.d, n = {}; for (const s of solids(d)) { if (s.id.endsWith("L") || s.k === "wire") continue; const k = s.k === "beam" || s.k === "pin" ? s.c : s.k, name = s.k === "hub" ? "主機" : s.k === "motor" ? "中的馬達" : BEAM[s.c] ? BEAM[s.c].n : STUFF[s.c][0].split("，")[0]; if (!Object.values(n).includes(name) && k) n[s.id] = name; } return n; };

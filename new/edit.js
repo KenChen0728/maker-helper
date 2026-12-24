@@ -1,11 +1,10 @@
 /* 改簡報：換成自己的照片、改字、寫提醒、加一張、換順序、拿掉。
    改了馬上存，教室正開著的話，大螢幕也跟著變。原本的都還在，隨時放得回去。 */
-import { steps, gone, change, deck, reveal, dark, planOf, phrase } from "./deck.js?v=2026.12.24.11";
-import { theme } from "./courses.js?v=2026.12.24.11";
-import { putPic, dropPic, pic } from "./store.js?v=2026.12.24.11";
-import { VIS } from "./vis.js?v=2026.12.24.11";
-import { getRoom } from "./make.js?v=2026.12.24.11";
-import * as K from "./klass.js?v=2026.12.24.11";
+import { steps, gone, change, deck, reveal, dark, planOf, phrase } from "./deck.js?v=2026.12.24.12";
+import { theme } from "./courses.js?v=2026.12.24.12";
+import { putPic, dropPic, pic } from "./store.js?v=2026.12.24.12";
+import { VIS } from "./vis.js?v=2026.12.24.12";
+import * as K from "./klass.js?v=2026.12.24.12";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /* 照片縮小：投影夠清楚、傳得快。小的那張給縮圖用 */
@@ -38,7 +37,7 @@ export const Edit = {
         <div class="acts2">${i ? btn("up", "往前移") : ""}${i < S.length - 1 ? btn("down", "往後移") : ""}${btn("off", "拿掉這張")}${b && (s.show[0] !== b.show[0] || s.show[1] !== b.show[1]) ? btn("words", "字改回原本的") : ""}</div></form>` : ""}
       ${out.length ? `<section class="offs"><h2>拿掉的</h2><ul>${out.map(o => `<li><span>${esc(o.name)}</span>${`<button type="button" class="sub" data-back="${esc(o.k)}">放回來</button>`}${o.mine ? `<button type="button" class="sub red" data-kill="${esc(o.k)}">刪掉</button>` : ""}</li>`).join("")}</ul></section>` : ""}`;
     if (s && s.sp) pic(s.sp).then(v => { const g = el.querySelector(".big16 .sp"); if (v && g && this.run === run) g.src = v; });
-    if (s) { const box = el.querySelector(".big16 .vis"), T = VIS[s.show[2]](box, { alive: () => this.run === run, small: true, say() { }, done() { }, cuts: K.cuts, room: getRoom }, s); box.onclick = () => { if (typeof T === "function") T(); }; reveal(el, i, left); }
+    if (s) { const box = el.querySelector(".big16 .vis"), T = VIS[s.show[2]](box, { alive: () => this.run === run, small: true, say() { }, done() { }, cuts: K.cuts }, s); box.onclick = () => { if (typeof T === "function") T(); }; reveal(el, i, left); }
     el.onclick = e => { const d = e.target.closest(".deck [data-s]"), a = e.target.closest("[data-e]"), r = e.target.closest("[data-back]"), x = e.target.closest("[data-kill]"); if (d) { this.k = S[+d.dataset.s].k; return this.paint(); } if (r) { this.k = r.dataset.back; return this.act(D => { delete D.s[this.k].off; }); } if (x) return this.kill(x.dataset.kill); if (a) { e.preventDefault(); this.do(a.dataset.e, S, i); } };
     for (const f of el.querySelectorAll("[data-f]")) f.addEventListener("input", () => { const q = f.dataset.f, v = q === "d" ? f.value : q === "m" ? Math.min(240, +f.value.replace(/\D/g, "") || 0) : f.value.replace(/\n/g, " "), B = el.querySelector(".big16"); if (q === "h") { B.querySelector("b").innerHTML = phrase(v); const m = el.querySelector(".deck .look .mini b"); if (m) m.innerHTML = phrase(v); } if (q === "p") B.querySelector("p").innerHTML = phrase(v); this.one(q, b && (q === "h" && v === b.show[0] || q === "p" && v === b.show[1]) ? undefined : v); });
     const F = el.querySelector("form"); if (F) F.addEventListener("submit", e => e.preventDefault());

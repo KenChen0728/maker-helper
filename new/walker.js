@@ -1,10 +1,11 @@
 /* 會走的機器：先挑一台已經會走的，換一個孔，馬上看到哪裡不一樣；再照著組。
    給大學生和國高中：每一格都能換，換了什麼、差多少、為什麼走不動，都用算的（linkage.js）。
    國小那一堂用的是 stroll.js：大架構固定，只換四格。
-   三個畫面：挑一台（rack）、改改看（lab）、照著組（brick.js，有立體圖）。 */
-import { BEAM, STUFF, START, LEGS, test, tips, shift, legTo, parts, rodOf, bolts } from "./linkage.js?v=2026.12.24.11";
-import { Bench, beam, line, nick } from "./bench.js?v=2026.12.24.11";
-import { steps, code } from "./kit.js?v=2026.12.24.11";
+   三個畫面：挑一台（rack）、改改看（lab）、照著組（brick.js，有立體圖，可以拆開看）。組好直接連主機，讓它走 5 圈（link.js）。 */
+import { BEAM, STUFF, START, LEGS, test, tips, shift, legTo, parts, rodOf, bolts } from "./linkage.js?v=2026.12.24.12";
+import { Bench, beam, line, nick } from "./bench.js?v=2026.12.24.12";
+import { steps, code, tags } from "./kit.js?v=2026.12.24.12";
+import { Line, LINK } from "./link.js?v=2026.12.24.12";
 
 const $ = id => document.getElementById(id), KEEP = "mh-lab", num = (v, n = 1) => (Math.round(v * 10 ** n) / 10 ** n).toFixed(n), cm = v => num(Math.abs(v) / 10), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const zee = d => d.leg === "Z", count = d => BEAM[d.leg].h.length, top = (d, i) => zee(d) ? count(d) - i : i + 1; // 從曲柄那一頭數來第幾孔
@@ -40,8 +41,8 @@ const photo = q => q.beam ? (() => { const B = BEAM[q.k], z = q.k === "Z"; retur
 const named = ([k, n]) => ({ k, c: n, beam: !!BEAM[k], n: BEAM[k] ? BEAM[k].n : STUFF[k][0] });
 
 export const Lab = {
-  enter() { if (!this.ok) this.bind(); this.on = true; if (!this.S) this.load(); this.screen(this.S.d ? this.S.at : "rack", true); },
-  leave() { this.on = false; for (const m of this.minis || []) m.stop(); if (this.bench) this.bench.stop(); if (this.brick) this.brick.stop(); },
+  enter() { if (!this.ok) this.bind(); this.on = true; Line.on = (e, x) => this.hear(e, x); Line.ready(); if (!this.S) this.load(); this.screen(this.S.d ? this.S.at : "rack", true); },
+  leave() { this.on = false; for (const m of this.minis || []) m.stop(); if (this.bench) this.bench.stop(); if (this.brick) this.brick.stop(); Line.on = () => { }; if (Line.hub && Line.hub.running) Line.stop(); },
   load() { let s = null; try { s = JSON.parse(sessionStorage.getItem(KEEP)); } catch { } this.S = s && s.d && BEAM[s.d.leg] ? s : { d: null, row: "b", goal: "fast", many: false, back: [], at: "rack" }; },
   save() { try { const { d, base, name, row, goal, many, at, step, solid } = this.S; sessionStorage.setItem(KEEP, JSON.stringify({ d, base, name, row, goal, many, at, step, solid, back: this.S.back.slice(-12) })); } catch { } },
   bind() {
@@ -49,7 +50,7 @@ export const Lab = {
     $("wmT").addEventListener("click", e => { const b = e.target.closest("[data-at]"); if (b) this.screen(b.dataset.at); });
     $("wmP").addEventListener("click", e => { if (e.target.closest("#wmC")) return this.screen("lab"); const b = e.target.closest("[data-i]"); if (b) this.pick(+b.dataset.i); });
     $("wmA").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const D = b.dataset; if (D.row) this.row(D.row); else if (D.step) this.turnTo(+D.step); else if (D.goal) this.ask(D.goal); else if (D.do) this[D.do](); });
-    $("wm3T").addEventListener("click", () => { this.S.solid = !this.S.solid; this.scene(); this.save(); }); const H = $("wmH"); H.addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) this[b.dataset.do](b.dataset.by); });
+    $("wm3T").addEventListener("click", () => { if (this.S.at === "build") return this.open3(); this.S.solid = !this.S.solid; this.scene(); this.save(); }); const H = $("wmH"); H.addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) this[b.dataset.do](b.dataset.by); });
     /* 棍子上的孔：點一下，或按住滑過去 */
     const at = e => { const L = [...H.querySelectorAll(".hole")], b = L.find(b => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; }); return b && !b.disabled ? +b.dataset.i : -1; }; let drag = null;
     H.addEventListener("pointerdown", e => { if (!e.target.closest(".holes")) return; drag = { id: e.pointerId, x: e.clientX, i: -1 }; });
@@ -80,20 +81,36 @@ export const Lab = {
   },
   /* 從旁邊看，或立體的。走不了的一律從旁邊看，才看得到卡在哪裡 */
   async scene() { const S = this.S, deep = S.solid && this.o.ok, run = this.turnNo = (this.turnNo || 0) + 1; if (deep) { const b = await this.solid(); if (run !== this.turnNo || S.at !== "lab" || !this.on) return; if (!b) { S.solid = false; return this.scene(); } } $("wmS").hidden = !!deep; $("wm3D").hidden = !deep; $("wm3T").textContent = deep ? "從旁邊看" : "立體的"; $("wm3T").hidden = !this.o.ok || this.flat3; if (deep) { this.bench.stop(); this.brick.fit(); this.brick.set(this.o); this.brick.goal = null; this.brick.walk(); } else { if (this.brick) this.brick.stop(); this.bench.play(); } },
-  async solid() { if (!this.brick && !this.flat3) try { const { Brick } = await import("./brick.js?v=2026.12.24.11"); this.brick = this.brick || new Brick($("wm3D")); } catch { this.flat3 = true; } return this.brick; },
+  async solid() { if (!this.brick && !this.flat3) try { const { Brick } = await import("./brick.js?v=2026.12.24.12"); this.brick = this.brick || new Brick($("wm3D")); } catch { this.flat3 = true; } return this.brick; },
   /* ---------- 照著組 ---------- */
   async build() {
-    const S = this.S, o = this.o = test(S.d); this.look = null; $("wmL").className = "lab kitting"; $("wm3T").hidden = true; const n = KEYS.filter(k => !same(S.d[k], START[S.base].d[k])).length; $("wmN").innerHTML = `<b>${S.name}</b>${n ? `<span>改過 ${n} 格</span>` : ""}`;
+    const S = this.S, o = this.o = test(S.d); this.look = null; this.open = false; $("wmL").className = "lab kitting"; $("wm3T").hidden = true; const n = KEYS.filter(k => !same(S.d[k], START[S.base].d[k])).length; $("wmN").innerHTML = `<b>${S.name}</b>${n ? `<span>改過 ${n} 格</span>` : ""}`;
     if (!o.ok) { $("wmS").hidden = false; $("wm3D").hidden = true; if (!this.bench) this.bench = new Bench($("wmS"), { pick: k => this.row(k) }); this.bench.set(o); this.bench.play(); $("wmA").innerHTML = ""; $("wmH").innerHTML = `<header><h2>這一台還走不動</h2></header><p class="doit">${WHY[o.why](o)[1]}先改到走得動，再照著組。</p><footer><button type="button" class="main" data-do="fixit">回去改</button></footer>`; return; }
-    this.book = steps(o); S.step = Math.min(S.step || 0, this.book.length - 1); $("wmS").hidden = true; $("wm3D").hidden = false; this.page(true); const b = await this.solid(); if (S.at !== "build" || !this.on) return; if (b) { b.fit(); b.set(o); b.step(this.book, S.step, true); } else { $("wmS").hidden = false; $("wm3D").hidden = true; if (!this.bench) this.bench = new Bench($("wmS"), { pick: k => this.row(k) }); this.bench.set(o); this.bench.play(); }
+    this.book = steps(o); S.step = Math.min(S.step || 0, this.book.length - 1); $("wmS").hidden = true; $("wm3D").hidden = false; this.page(true); const b = await this.solid(); if (S.at !== "build" || !this.on) return; if (b) { b.fit(); b.set(o); b.step(this.book, S.step, true); $("wm3T").hidden = false; $("wm3T").textContent = "拆開看"; } else { $("wmS").hidden = false; $("wm3D").hidden = true; if (!this.bench) this.bench = new Bench($("wmS"), { pick: k => this.row(k) }); this.bench.set(o); this.bench.play(); }
   },
   fixit() { this.screen("lab"); },
+  /* 拆開看：每一種零件標名字；再按一次裝回去 */
+  open3() { this.open = !this.open; $("wm3T").textContent = this.open ? "裝回去" : "拆開看"; if (this.open) this.brick.explode(true, tags(this.o)); else this.brick.step(this.book, this.S.step, true); },
+  /* ---------- 連主機，走 5 圈 ---------- */
+  hear(e) { if (this.S.at !== "build" || !this.book || !this.book[this.S.step].go || e === "parts" && !this.fresh()) return; if (e === "stop" && this.ran) { this.ran = false; this.done5 = true; } if (Line.broke) this.done5 = false; this.drive(); },
+  fresh() { const k = [Line.legs, Line.linked].join(); if (k === this.seen) return false; this.seen = k; return true; },
+  /* 主按鈕現在是什麼、旁邊寫什麼 */
+  drive() {
+    const b = $("wmH").querySelector("[data-do=run5]"), box = $("wmX"); if (!b || !box) return; const run = Line.hub && Line.hub.running, none = Line.known && !Line.any, o = this.o, say = (h, p, t, more = "") => { box.innerHTML = `<h2>${h}</h2><p>${p}</p>${more}`; b.textContent = t; b.hidden = !t; };
+    if (none) return say("要讓它走，請用電腦", "這台不能連樂高。用電腦或 Chromebook 的 Chrome 開同一頁，或複製下面的程式，貼到 SPIKE App。", ""); if (Line.busy) return say(Line.busy, Line.linked ? "很快，不用一秒。" : "跳出來的視窗，選你們的主機。", "");
+    if (!Line.linked) return say(Line.fail ? "還沒連上" : "連上主機，直接走", Line.fail || "", LINK, `<div class="hubpic">${Line.guide()}</div>`); if (Line.legs < 2) return say(Line.legs ? "只找到一顆馬達" : "還沒找到馬達", "線要插到底，會聽到喀一聲。", "");
+    if (run) return say("在走了", "看四隻腳有沒有輪流踩。", "停"); const [l, r] = Line.parts.legs.map(i => "ABCDEF"[i]), flip = `<button type="button" class="sub" data-do="other">左右相反，換過來</button>`; if (this.done5) return say("走完了，量量看", `電腦算的是 ${num(Math.abs(o.per) * 5 / 10, 0)} 公分，你們量到幾公分？`, "再走一次", flip);
+    if (Line.broke) return say("程式停住了", "看馬達的線有沒有插緊，再按一次。", "走 5 圈");
+    say("馬達找到了", `左邊 ${l}，右邊 ${r}。先把右邊的曲柄轉到前面、左邊的轉到後面，放在起跑線上。`, "走 5 圈");
+  },
+  async run5() { if (!Line.linked) return Line.link(); if (Line.hub.running) { this.ran = false; return Line.stop(); } this.done5 = false; this.ran = true; if (!await Line.run((p, turn) => { const L = p.legs.map(i => "ABCDEF"[i]); return code(this.o, 5, turn % 2 ? [L[1], L[0]] : L); }) && Line.linked) { this.ran = false; $("wmX").querySelector("p").textContent = "沒有傳成功，再按一次。"; } },
+  other() { Line.flip(); this.done5 = false; this.drive(); },
   async copy() { const b = $("wmA").querySelector("[data-do=copy]"), pre = $("wmA").querySelector("pre"); try { await navigator.clipboard.writeText(pre.textContent); b.textContent = "複製好了"; } catch { const r = document.createRange(); r.selectNodeContents(pre); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "選好了，長按複製"; } },
   page(quiet) {
-    const S = this.S, i = S.step, L = this.book, x = L[i], o = this.o, all = x.all, list = all ? o.parts.map(q => ({ ...q })) : Object.entries((x.take || []).reduce((m, [k, c]) => (m[k] = (m[k] || 0) + c, m), {})).map(named).sort((a, b) => b.beam - a.beam), over = o.boxes > 1;
-    $("wmH").innerHTML = `<header><h2 tabindex="-1">${i ? `${i}. ` : ""}${x.h}</h2></header><p class="doit">${x.p}</p><footer>${i ? `<button type="button" class="sub" data-do="prev">上一步</button>` : `<span></span>`}${this.brick && !all && !x.go ? `<button type="button" class="sub" data-do="again">再裝一次</button>` : ""}${i < L.length - 1 ? `<button type="button" class="main" data-do="next">${i ? "下一步" : "開始組"}</button>` : `<button type="button" class="main" data-do="fixit">再改改看</button>`}</footer>`;
-    $("wmA").innerHTML = `<section class="now"><h2>${all ? "全部的零件" : x.go ? "電腦算的，組好自己量量看" : list.length ? "這一步要拿" : "不用拿零件"}</h2>${x.go ? `<ul class="calc"><li><span>轉一圈走</span><b>${cm(o.per)} 公分</b></li><li><span>身體晃</span><b>${num(o.sway, 0)} 度</b></li></ul><details class="codebox"><summary>讓它走的程式</summary><p>貼到 SPIKE App 的 Python 專案，走 5 圈就停。</p><button type="button" class="sub" data-do="copy">複製程式</button><pre>${code(o).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre></details>` : `<ul class="bag">${list.map(q => `<li>${photo(q)}<span>${q.n}</span><b>${q.c}</b></li>`).join("")}</ul>`}${all ? `<p class="d">${over ? `要 ${o.boxes} 箱：${o.parts.filter(q => q.c > q.q).map(q => `${q.n}一箱只有 ${q.q} 根`).join("，")}。` : "還有主機 1 個、中的馬達 2 顆。一箱就夠。"}</p>` : ""}</section>
-      <section class="pages"><h2>每一步</h2><ol>${L.map((y, j) => `<li><button type="button" data-step="${j}" ${j === i ? 'aria-current="step"' : ""}>${j ? `<i>${j}</i>` : "<i></i>"}${y.h}</button></li>`).join("")}</ol></section>`; const c = $("wmA").querySelector("[aria-current]"); if (c && matchMedia("(min-width:900px) and (min-height:480px)").matches) c.scrollIntoView({ block: "nearest" }); if (!quiet) { const h = $("wmH").querySelector("h2"); if (h) h.focus({ preventScroll: true }); }
+    this.open = false; $("wm3T").textContent = "拆開看"; const S = this.S, i = S.step, L = this.book, x = L[i], o = this.o, all = x.all, list = all ? o.parts.map(q => ({ ...q })) : Object.entries((x.take || []).reduce((m, [k, c]) => (m[k] = (m[k] || 0) + c, m), {})).map(named).sort((a, b) => b.beam - a.beam), over = o.boxes > 1;
+    $("wmH").innerHTML = `<header><h2 tabindex="-1">${i ? `${i}. ` : ""}${x.h}</h2></header><p class="doit">${x.p}</p><footer>${i ? `<button type="button" class="sub" data-do="prev">上一步</button>` : `<span></span>`}${this.brick && !all && !x.go ? `<button type="button" class="sub" data-do="again">再裝一次</button>` : ""}${i < L.length - 1 ? `<button type="button" class="main" data-do="next">${i ? "下一步" : "開始組"}</button>` : `<button type="button" class="sub" data-do="fixit">再改改看</button><button type="button" class="main" data-do="run5"></button>`}</footer>`;
+    $("wmA").innerHTML = `<section class="now"><h2>${all ? "全部的零件" : x.go ? "電腦算的，組好自己量量看" : list.length ? "這一步要拿" : "不用拿零件"}</h2>${x.go ? `<ul class="calc"><li><span>轉一圈走</span><b>${cm(o.per)} 公分</b></li><li><span>身體晃</span><b>${num(o.sway, 0)} 度</b></li></ul><div class="hubbox" id="wmX"></div><details class="codebox"><summary>讓它走的程式</summary><p>貼到 SPIKE App 的 Python 專案，走 5 圈就停。</p><button type="button" class="sub" data-do="copy">複製程式</button><pre>${code(o).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre></details>` : `<ul class="bag">${list.map(q => `<li>${photo(q)}<span>${q.n}</span><b>${q.c}</b></li>`).join("")}</ul>`}${all ? `<p class="d">${over ? `要 ${o.boxes} 箱：${o.parts.filter(q => q.c > q.q).map(q => `${q.n}一箱只有 ${q.q} 根`).join("，")}。` : "還有主機 1 個、中的馬達 2 顆。一箱就夠。"}</p>` : ""}</section>
+      <section class="pages"><h2>每一步</h2><ol>${L.map((y, j) => `<li><button type="button" data-step="${j}" ${j === i ? 'aria-current="step"' : ""}>${j ? `<i>${j}</i>` : "<i></i>"}${y.h}</button></li>`).join("")}</ol></section>`; const c = $("wmA").querySelector("[aria-current]"); if (c && matchMedia("(min-width:900px) and (min-height:480px)").matches) c.scrollIntoView({ block: "nearest" }); if (x.go) { this.done5 = this.ran = false; this.drive(); } if (!quiet) { const h = $("wmH").querySelector("h2"); if (h) h.focus({ preventScroll: true }); }
   },
   turnTo(i) { const L = this.book; if (!L || i < 0 || i >= L.length) return; this.S.step = i; this.page(); this.save(); if (this.brick) this.brick.step(L, i); }, next() { this.turnTo(this.S.step + 1); }, prev() { this.turnTo(this.S.step - 1); }, again() { if (this.brick) this.brick.again(); },
   /* 換上去。live＝手指還按著在滑，先不要記一步 */

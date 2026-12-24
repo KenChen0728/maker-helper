@@ -56,7 +56,7 @@ export class Hub {
     if (id === 0x20) { this.running = !m[1]; this.half = ""; this.on(m[1] ? "stop" : "start"); }
     if (id === 0x3c) { // 一包裡面有好幾樣零件；哪一樣一秒半沒再出現，才算拔掉
       const v = new DataView(m.buffer, m.byteOffset), now = Date.now(); for (const [k, i] of cut(m)) { if (k === 0) this.battery = m[i + 1]; if (k === 10 || k === 12 || k === 13) this.seen[m[i + 1]] = { k, t: now, v: k === 12 ? v.getInt8(i + 2) : k === 13 ? v.getInt16(i + 2, true) : 0 }; }
-      const p = { legs: [], eye: null, nose: null }; for (const at in this.seen) { const { k, t, v } = this.seen[at]; if (now - t > 1500) { delete this.seen[at]; continue; } if (k === 10) p.legs.push(+at); if (k === 12) { p.nose = +at; p.color = v; } if (k === 13) { p.eye = +at; p.mm = v; } } this.parts = p; this.on("parts", p);
+      const p = { legs: [], eye: null, nose: null }; for (const at in this.seen) { const { k, t, v } = this.seen[at]; if (now - t > 1500) { delete this.seen[at]; continue; } if (k === 10) p.legs.push(+at); if (k === 12) { p.nose = +at; p.color = v; } if (k === 13) { p.eye = +at; p.mm = v; } } p.legs = sides(p.legs); this.parts = p; this.on("parts", p);
     }
   }
   async write(msg) { const f = pack(msg), n = this.packet || f.length; for (let i = 0; i < f.length; i += n) await this.line.write(f.slice(i, i + n)); }
@@ -75,7 +75,9 @@ export class Hub {
 
 /* ---------- 年獸的程式。parts 是網頁自己認出來的，插哪一孔都可以 ---------- */
 const P = i => "port." + "ABCDEF"[i];
-/* 四種走法：馬達怎麼裝，往前走的轉法就不一樣。每按一次「換一種走法」就換下一種。
+/* 主機左邊是 A、C、E，右邊是 B、D、F。照說明書，左邊的馬達插左邊、右邊的插右邊，第一次就會往前走 */
+const sides = L => L.length === 2 && (L[0] + L[1]) % 2 ? [...L].sort((a, b) => a % 2 - b % 2) : L;
+/* 四種走法：馬達怎麼裝，往前走的轉法就不一樣。每按一次「倒著走」就換下一種。
    樂高的配對以為兩個馬達一左一右、軸朝外：0 是這樣，1 是左右插反。兩個馬達朝同一邊就是 2 和 3。
    ahead 是轉向的數字：0 兩邊一起往前，100 或 -100 是一邊往前一邊往後 */
 const gait = (turn, legs) => ({ a: legs[turn === 1 ? 1 : 0], b: legs[turn === 1 ? 0 : 1], ahead: [0, 0, 100, -100][turn] });
@@ -89,37 +91,38 @@ const pair = (a, b, note = "") => `def legs(left, right):${note}
 
 legs(${P(a)}, ${P(b)})`;
 export const HUES = { red: ["紅色", "== color.RED"], blue: ["藍色", "in (color.BLUE, color.AZURE)"] }, ACTS = { back: ["往後逃", "go(-1)", "往後逃"], spin: ["轉圈圈", "spin()", "原地轉"], stop: ["停住", "stay()", "停住不動"] };
-/* tell：要不要寫中文說明（給人看的才寫，傳進主機的不寫） */
-export function code({ see, power, flee, hue, act, turn }, parts, tell) {
-  const g = gait(turn, parts.legs), c = t => tell ? "  # " + t : "", h = t => tell ? "\n# " + t : "", H = HUES[hue], A = ACTS[act];
-  return `import runloop, motor_pair, distance_sensor, color_sensor, color
+/* 沒裝眼睛：一直往前走，鼻子碰到怕的顏色就逃。裝了眼睛（距離感測器）才多問一句：看到幾公分內有東西。
+   tell：要不要寫中文說明（給人看的才寫，傳進主機的不寫） */
+export function code({ see, speed, flee, hue, act, turn }, parts, tell) {
+  const g = gait(turn, parts.legs), c = t => tell ? "  # " + t : "", h = t => tell ? "\n# " + t : "", H = HUES[hue], A = ACTS[act], eye = parts.eye !== null && parts.eye !== undefined;
+  return `import runloop, motor_pair, ${eye ? "distance_sensor, " : ""}color_sensor, color
 from hub import port
 ${h("可以改的數字，就是牠的腦袋")}
-SEE = ${see}${c("看到幾公分內的東西")}
-POWER = ${power}${c("用多少力氣跑，最多 100")}
+${eye ? `SEE = ${see}${c("看到幾公分內的東西")}
+` : ""}SPEED = ${speed}${c("走多快，最多 100")}
 FLEE = ${flee}${c("碰到" + H[0] + "，" + A[0] + "幾秒")}
 ${h("兩條腿")}
 ${pair(g.a, g.b, c("左邊的馬達、右邊的馬達"))}
 
 def go(way):${c("1 是往前，-1 是往後")}
-    motor_pair.move(motor_pair.PAIR_1, ${g.ahead}, velocity=way * POWER * 10)
+    motor_pair.move(motor_pair.PAIR_1, ${g.ahead}, velocity=way * SPEED * 10)
 
 def stay():${c("停下來")}
     motor_pair.stop(motor_pair.PAIR_1)
 ${act === "spin" ? `
 def spin():${c("原地轉圈圈")}
-    motor_pair.move(motor_pair.PAIR_1, ${g.ahead ? 0 : 100}, velocity=POWER * 10)
+    motor_pair.move(motor_pair.PAIR_1, ${g.ahead ? 0 : 100}, velocity=SPEED * 10)
 ` : ""}
 async def main():
     now = ""
     while True:${c("一直重複，從上面開始問")}
-        cm = distance_sensor.distance(${P(parts.eye)}) / 10${c("眼睛：前面幾公分有東西")}
         if color_sensor.color(${P(parts.nose)}) ${H[1]}:${c("鼻子碰到" + H[0])}
             want = "flee"
-        elif 0 < cm < SEE:${c("不然，看到東西")}
+${eye ? `        elif 0 < distance_sensor.distance(${P(parts.eye)}) < SEE * 10:${c("不然，眼睛看到東西（公分乘 10 是公釐）")}
             want = "go"
         else:${c("都沒有")}
-            want = "wait"
+            want = "wait"` : `        else:${c("不然")}
+            want = "go"`}
         if want != now:
             now = want
             print(now)${c("告訴螢幕，哪一塊要亮")}
@@ -127,23 +130,36 @@ async def main():
                 ${A[1]}${c(A[2])}
                 await runloop.sleep_ms(FLEE * 1000)
                 now = ""
-            elif now == "go":
+            ${eye ? `elif now == "go":
                 go(1)${c("往前衝")}
             else:
-                stay()
+                stay()` : `else:
+                go(1)${c("往前走")}`}
         await runloop.sleep_ms(50)
 
 runloop.run(main())
 `; }
-/* 還沒裝眼睛和鼻子：往前走三秒，看牠往哪邊走 */
-export const walk = ({ power, turn }, parts) => { const g = gait(turn, parts.legs); return `import runloop, motor_pair
+/* 剛組好：往前走三秒，看牠往哪邊走 */
+export const walk = ({ speed, turn }, parts) => { const g = gait(turn, parts.legs); return `import runloop, motor_pair
 from hub import port
 
 ${pair(g.a, g.b)}
 
 async def main():
-    motor_pair.move(motor_pair.PAIR_1, ${g.ahead}, velocity=${power * 10})
+    motor_pair.move(motor_pair.PAIR_1, ${g.ahead}, velocity=${speed * 10})
     await runloop.sleep_ms(3000)
+    motor_pair.stop(motor_pair.PAIR_1)
+
+runloop.run(main())
+`; };
+/* 換了腳以後：剛好轉幾圈就停，才能跟電腦算的比 */
+export const laps = ({ speed, turn, n = 5 }, parts) => { const g = gait(turn, parts.legs); return `import runloop, motor_pair
+from hub import port
+
+${pair(g.a, g.b)}
+
+async def main():
+    await motor_pair.move_for_degrees(motor_pair.PAIR_1, ${n * 360}, ${g.ahead}, velocity=${speed * 10})
     motor_pair.stop(motor_pair.PAIR_1)
 
 runloop.run(main())
