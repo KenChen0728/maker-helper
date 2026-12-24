@@ -2,7 +2,7 @@
    照老師 2026-12-24 組的那一台。滾球座和感測器裝在第幾孔，是拿他的照片反推相機再比對出來的；孔位照官方零件的尺寸。
    單位是孔距（8 公釐）：馬達中心是原點，x 往前、y 往上、z 往牠的右邊。
    每一根插銷有沒有插到洞、零件會不會互撞，用 kid/check.mjs 檢查。這裡不用 three.js，立體的畫在 brick.js。 */
-import { beam, line } from "./bench.js?v=2026.12.24.13";
+import { beam, line } from "./bench.js?v=2026.12.24.14";
 
 const AZ = "#5fb0cb", INK = "#1b2329", MAG = "#a8456b", GREY = "#aeb7ba";
 /* 零件：叫什麼、一箱幾個（BrickLink 45678 的清單） */

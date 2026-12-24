@@ -1,10 +1,10 @@
 /* 立體圖：大學那堂的走路機（set、walk），和年獸的身體（load、explode）。照著組的每一步、拆開看、立體的走走看。
    零件是自己畫的簡單樣子，尺寸和孔位照真的（孔距 8 公釐）。單位是孔距：x 往前、y 往上、z 往機器人的右邊。
    three.js 很大，只有看立體圖的時候才載這個檔。 */
-import * as THREE from "./three.module.min.js?v=2026.12.24.13";
-import { BEAM, TURN, TIP, pose, layer, plugs } from "./linkage.js?v=2026.12.24.13";
-import { solids, apart } from "./kit.js?v=2026.12.24.13";
-import { ROD } from "./robot.js?v=2026.12.24.13";
+import * as THREE from "./three.module.min.js?v=2026.12.24.14";
+import { BEAM, TURN, TIP, pose, layer, plugs } from "./linkage.js?v=2026.12.24.14";
+import { solids, apart } from "./kit.js?v=2026.12.24.14";
+import { ROD } from "./robot.js?v=2026.12.24.14";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), still = matchMedia("(prefers-reduced-motion:reduce)"), mix = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
 const INKY = "#20292f", crossHole = () => made("crossHole", () => { const s = new THREE.Shape(), a = .32, b = .12; [[b, a], [b, b], [a, b], [a, -b], [b, -b], [b, -a], [-b, -a], [-b, -b], [-a, -b], [-a, b], [-b, b], [-b, a]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return new THREE.ShapeGeometry(s); });

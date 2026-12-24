@@ -1,24 +1,24 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）；會不會走是照力學算的（gait.js）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.24.13";
-import { SAMPLES } from "./samples.js?v=2026.12.24.13";
-import { Bed } from "./bed.js?v=2026.12.24.13";
-import { LAYERS } from "./part.js?v=2026.12.24.13";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.24.13";
-import { toPath } from "./geo.js?v=2026.12.24.13";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.13";
-import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.24.13";
-import { steps as build, START as BODY, solids, angle, count, ROD } from "./robot.js?v=2026.12.24.13";
-import { bag, still as frame } from "./body.js?v=2026.12.24.13";
-import { brick } from "./link.js?v=2026.12.24.13";
-import { beam } from "./bench.js?v=2026.12.24.13";
-import { asset } from "./deck.js?v=2026.12.24.13";
-import * as HEAD from "./head.js?v=2026.12.24.13";
-import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.13";
-import { pic } from "./store.js?v=2026.12.24.13";
-import { Street } from "./street.js?v=2026.12.24.13";
-import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.24.13";
+import { Paper, autoCut } from "./paper.js?v=2026.12.24.14";
+import { SAMPLES } from "./samples.js?v=2026.12.24.14";
+import { Bed } from "./bed.js?v=2026.12.24.14";
+import { LAYERS } from "./part.js?v=2026.12.24.14";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.24.14";
+import { toPath } from "./geo.js?v=2026.12.24.14";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.14";
+import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.24.14";
+import { steps as build, START as BODY, solids, angle, count, ROD } from "./robot.js?v=2026.12.24.14";
+import { bag, still as frame } from "./body.js?v=2026.12.24.14";
+import { brick } from "./link.js?v=2026.12.24.14";
+import { beam } from "./bench.js?v=2026.12.24.14";
+import { asset } from "./deck.js?v=2026.12.24.14";
+import * as HEAD from "./head.js?v=2026.12.24.14";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.14";
+import { pic } from "./store.js?v=2026.12.24.14";
+import { Street } from "./street.js?v=2026.12.24.14";
+import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.24.14";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
@@ -66,9 +66,9 @@ export const VIS = {
     (async () => { while (c.alive()) { P.reset(true, "square"); P.draw(); await nap(900); for (let k = 0; k < 3 && c.alive(); k++) { await P.foldOnce(); await nap(500); } for (const q of s.cuts.slice(1)) { if (!c.alive()) return; P.cut(q.map(([u, r]) => [Math.sin(u * Math.PI / 4) * r * 262, -Math.cos(u * Math.PI / 4) * r * 262])); await nap(900); } await P.open(); await nap(3600); while (!on && c.alive()) await nap(300); } })();
     return () => { on = !on; };
   },
-  /* 大螢幕：除夕老街，老師每拍一片就亮一扇窗（street.js）；再按一下，看整條街。手機：一格一片，點一片可以拿掉重拍 */
+  /* 大螢幕：除夕老街，老師每拍一片就亮一扇窗（street.js）；再按一下，看整條街。手機：一格一片，點一片可以拿掉重拍。改簡報那一頁（look）看到的是老街 */
   street(box, c) {
-    if (c.small) { const paint = () => { const P = c.cuts(), free = P.every(Boolean) && P.length < 36 ? [null] : []; box.innerHTML = `<div class="ten">${[...P, ...free].map((p, i) => p ? `<button type="button" class="glass" data-take="${i}" aria-label="第 ${i + 1} 片，點一下拿掉">${flat(p)}</button>` : `<span class="glass"></span>`).join("")}</div>`; }; paint(); return Object.assign(() => { }, { paint }); }
+    if (c.small && !c.look) { const paint = () => { const P = c.cuts(), free = P.every(Boolean) && P.length < 36 ? [null] : []; box.innerHTML = `<div class="ten">${[...P, ...free].map((p, i) => p ? `<button type="button" class="glass" data-take="${i}" aria-label="第 ${i + 1} 片，點一下拿掉">${flat(p)}</button>` : `<span class="glass"></span>`).join("")}</div>`; }; paint(); return Object.assign(() => { }, { paint }); }
     const S = new Street(box); let k = c.n || 0, n = 0; const tell = m => { if (!c.alive()) return; n = m; const all = k % 2 === 1; c.done(all && n ? "找找看，哪一扇是你的？" : false); c.say(n ? all ? `亮了 ${n} 扇窗。` : n < 36 ? `亮了 ${n} 扇，下一個！` : "36 扇全亮了！" : ""); }, paint = () => S.set(c.cuts(), tell);
     paint(); S.grand(k % 2 === 1, true); tell(n); return Object.assign(m => { k = m ?? k + 1; S.grand(k % 2 === 1); tell(n); }, { paint });
   },
@@ -135,7 +135,7 @@ export const VIS = {
   /* 蓋身體：跟孩子電腦上是同一份步驟。大螢幕用立體的，零件一個一個飛進來；手機、還沒載到、畫不出來，就用拍好的 */
   onebyone(box, c) {
     const L = build(), N = L.length; let k = (c.n || 0) % N, b = null; const pic = () => { box.innerHTML = frame(k); }, tell = () => { const x = L[k]; c.done(k ? `${k}. ${x.h}` : x.h); c.say(c.small ? k ? `第 ${k} 步：${x.h}` : x.h : x.p); if (c.bag) c.bag(k && x.take ? bag(x.take, 13) : ""); };
-    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.24.13").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; b.load(solids(BODY), { angle: angle(BODY) }); b.step(L, k, true); }).catch(() => { });
+    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.24.14").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; b.load(solids(BODY), { angle: angle(BODY) }); b.step(L, k, true); }).catch(() => { });
     return n => { const was = k; k = (n ?? k + 1) % N; tell(); b ? b.step(L, k, k !== was + 1) : pic(); };
   },
   /* 連主機：四步，一步一步按。最後一張看腳往哪邊踩 */

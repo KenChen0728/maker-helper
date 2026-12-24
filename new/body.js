@@ -1,8 +1,8 @@
 /* 組裝年獸的身體。一步一步照著裝（#beastbuild）；換零件（#beastswap）：從手上這一台，換成「換腳」那一頁挑的那一台，先拆什麼、再裝什麼。
    零件、孔位、步驟都在 robot.js（kid/check.mjs 檢查過），立體圖是 brick.js；電腦畫不出立體圖，就改用拍好的（kit.webp，kid/shots.py 拍的）。 */
-import { START, solids, steps, plan, angle, tags, picture, count, KIT, lack } from "./robot.js?v=2026.12.24.13";
-import { asset } from "./deck.js?v=2026.12.24.13";
-import * as K from "./klass.js?v=2026.12.24.13";
+import { START, solids, steps, plan, angle, tags, picture, count, KIT, lack } from "./robot.js?v=2026.12.24.14";
+import { asset } from "./deck.js?v=2026.12.24.14";
+import * as K from "./klass.js?v=2026.12.24.14";
 
 const $ = id => document.getElementById(id), KEEP = "mh-body";
 /* 這一組做到哪裡：整堂課都記著，重新整理也還在。換一堂課（號碼不一樣）就從頭來。
@@ -32,7 +32,7 @@ export const Body = {
   },
   /* 立體圖第一次才載。載不到或這台畫不出來，就用拍好的圖 */
   async solid() {
-    if (!this.b && !this.flat) { $("bdL").classList.add("wait3"); try { const { Brick } = await import("./brick.js?v=2026.12.24.13"); this.b = this.b || new Brick($("bd3D")); } catch { this.flat = true; } $("bdL").classList.remove("wait3"); }
+    if (!this.b && !this.flat) { $("bdL").classList.add("wait3"); try { const { Brick } = await import("./brick.js?v=2026.12.24.14"); this.b = this.b || new Brick($("bd3D")); } catch { this.flat = true; } $("bdL").classList.remove("wait3"); }
     if (!this.on) return; if (this.b) { this.b.fit(); this.show(true); } else { $("bdL").classList.add("flatpic"); this.photo(); } $("bdX").hidden = !this.b;
   },
   photo() { $("bd3D").innerHTML = this.mode === "swap" ? `<p class="noview">這台電腦畫不出立體圖，照旁邊的字換也可以。</p>` : still(this.i); },

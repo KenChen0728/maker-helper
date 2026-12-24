@@ -1,10 +1,10 @@
 /* 改簡報：換成自己的照片、改字、寫提醒、加一張、換順序、拿掉。
    改了馬上存，教室正開著的話，大螢幕也跟著變。原本的都還在，隨時放得回去。 */
-import { steps, gone, change, deck, reveal, dark, planOf, phrase } from "./deck.js?v=2026.12.24.13";
-import { theme } from "./courses.js?v=2026.12.24.13";
-import { putPic, dropPic, pic } from "./store.js?v=2026.12.24.13";
-import { VIS } from "./vis.js?v=2026.12.24.13";
-import * as K from "./klass.js?v=2026.12.24.13";
+import { steps, gone, change, deck, reveal, dark, planOf, phrase } from "./deck.js?v=2026.12.24.14";
+import { theme } from "./courses.js?v=2026.12.24.14";
+import { putPic, dropPic, pic } from "./store.js?v=2026.12.24.14";
+import { VIS } from "./vis.js?v=2026.12.24.14";
+import * as K from "./klass.js?v=2026.12.24.14";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /* 照片縮小：投影夠清楚、傳得快。小的那張給縮圖用 */
@@ -22,11 +22,11 @@ export const Edit = {
   async set(f, quiet) { this.busy = true; const run = this.now = (this.now || 0) + 1, slow = setTimeout(() => this.say("還沒連上網路，先記在這台。"), 5000), going = change(this.id, f); this.busy = false; const ok = await going; clearTimeout(slow); if (run === this.now && !quiet) this.say(ok ? "存好了" : "沒有存成，先記在這台，下次打開會再試。"); return ok; },
   one(q, v) { return this.set(D => { (D.s[this.k] = D.s[this.k] || {})[q] = v; }); },
   paint() {
-    const id = this.id, t = theme(id); if (!t) return location.hash = "kall"; const S = steps(id), el = $("edit"), out = gone(id); let i = S.findIndex(s => s.k === this.k); if (i < 0) i = Math.min(this.i || 0, S.length - 1); this.i = i; const s = S[i], strip = el.querySelector(".deck"), left = strip && el.dataset.id === id ? strip.scrollLeft : null, run = ++this.run; if (s) this.k = s.k; el.dataset.id = id;
+    const id = this.id, t = theme(id); if (!t) return location.hash = "kall"; const S = steps(id), el = $("edit"), out = gone(id); let i = S.findIndex(s => s.k === this.k); if (i < 0) i = Math.min(this.i || 0, S.length - 1); this.i = i; const s = S[i], strip = el.querySelector(".deck"), left = strip && el.dataset.id === id ? strip.scrollLeft : null, run = ++this.run, old = el.querySelector(".big16 .vis"); if (old && old.bye) old.bye(); if (s) this.k = s.k; el.dataset.id = id;
     /* room：旁邊有沒有位置放照片。標題在上面、圖佔滿的那幾張沒有 */
     const P = planOf(id), b = s && P && P.steps.find(x => x.id === s.k), own = s && s.show[2] === "own", live = s && !!s.photo, room = s && !live && !(s.wide && !s.ph) && !(own && !s.ph), btn = (d, x, c = "sub") => `<button type="button" class="${c}" data-e="${d}">${x}</button>`;
     el.innerHTML = `<header><a class="back" href="#c${id}">‹ ${esc(t.name)}</a><h1 tabindex="-1">改簡報</h1><p id="edS" role="status"></p></header>
-      ${s ? `<div class="big16 ${dark(id) ? "night" : ""} ${own && !s.ph ? "plain" : !s.show[0] && !s.show[1] ? "only" : s.wide && !s.ph ? "asks" : ""}"><div class="vis ${s.show[2]}"></div><div class="tx"><b>${phrase(s.show[0])}</b><p>${phrase(s.show[1])}</p>${s.sp ? `<img class="sp" alt="">` : ""}</div></div>` : `<div class="blank"><p>還沒有簡報。拍一張照片，寫一句話，就是一張。</p>${btn("add", "做第一張", "main")}</div>`}
+      ${s ? `<div class="big16 ${dark(id) ? "night" : ""} ${s.show[2] === "street" ? "full" : own && !s.ph ? "plain" : !s.show[0] && !s.show[1] ? "only" : s.wide && !s.ph ? "asks" : ""}"><div class="vis ${s.show[2]}"></div><div class="tx"><b>${phrase(s.show[0])}</b><p>${phrase(s.show[1])}</p>${s.sp ? `<img class="sp" alt="">` : ""}</div></div>` : `<div class="blank"><p>還沒有簡報。拍一張照片，寫一句話，就是一張。</p>${btn("add", "做第一張", "main")}</div>`}
       ${s ? `<div class="strip">${deck(id, { look: i, more: `<li><button type="button" class="plus" data-e="add"><span class="mini"><em>＋</em></span><small>在第 ${i + 1} 張後面加</small></button></li>` })}</div>
       <form class="fix" autocomplete="off"><h2>第 ${i + 1} 張</h2>
         <div class="acts2">${live ? `<p class="d">這一張會掛上孩子剪的，圖不能換，字可以改。</p>` : own ? btn("photo", s.ph ? "換一張照片" : "放照片", s.ph ? "pill" : "pill hot") + (s.ph && b ? btn("undo", "放回原本的圖") : "") : btn("photo", "換成我的照片", "pill")}${room ? s.sp ? btn("side", "換旁邊的照片", "pill") + btn("noside", "旁邊的拿掉") : btn("side", "旁邊放一張照片", "pill") : ""}</div>
@@ -37,7 +37,7 @@ export const Edit = {
         <div class="acts2">${i ? btn("up", "往前移") : ""}${i < S.length - 1 ? btn("down", "往後移") : ""}${btn("off", "拿掉這張")}${b && (s.show[0] !== b.show[0] || s.show[1] !== b.show[1]) ? btn("words", "字改回原本的") : ""}</div></form>` : ""}
       ${out.length ? `<section class="offs"><h2>拿掉的</h2><ul>${out.map(o => `<li><span>${esc(o.name)}</span>${`<button type="button" class="sub" data-back="${esc(o.k)}">放回來</button>`}${o.mine ? `<button type="button" class="sub red" data-kill="${esc(o.k)}">刪掉</button>` : ""}</li>`).join("")}</ul></section>` : ""}`;
     if (s && s.sp) pic(s.sp).then(v => { const g = el.querySelector(".big16 .sp"); if (v && g && this.run === run) g.src = v; });
-    if (s) { const box = el.querySelector(".big16 .vis"), T = VIS[s.show[2]](box, { alive: () => this.run === run, small: true, say() { }, done() { }, cuts: K.cuts }, s); box.onclick = () => { if (typeof T === "function") T(); }; reveal(el, i, left); }
+    if (s) { const box = el.querySelector(".big16 .vis"), T = VIS[s.show[2]](box, { alive: () => this.run === run, small: true, look: true, say() { }, done() { }, cuts: K.cuts }, s); box.onclick = () => { if (typeof T === "function") T(); }; reveal(el, i, left); }
     el.onclick = e => { const d = e.target.closest(".deck [data-s]"), a = e.target.closest("[data-e]"), r = e.target.closest("[data-back]"), x = e.target.closest("[data-kill]"); if (d) { this.k = S[+d.dataset.s].k; return this.paint(); } if (r) { this.k = r.dataset.back; return this.act(D => { delete D.s[this.k].off; }); } if (x) return this.kill(x.dataset.kill); if (a) { e.preventDefault(); this.do(a.dataset.e, S, i); } };
     for (const f of el.querySelectorAll("[data-f]")) f.addEventListener("input", () => { const q = f.dataset.f, v = q === "d" ? f.value : q === "m" ? Math.min(240, +f.value.replace(/\D/g, "") || 0) : f.value.replace(/\n/g, " "), B = el.querySelector(".big16"); if (q === "h") { B.querySelector("b").innerHTML = phrase(v); const m = el.querySelector(".deck .look .mini b"); if (m) m.innerHTML = phrase(v); } if (q === "p") B.querySelector("p").innerHTML = phrase(v); this.one(q, b && (q === "h" && v === b.show[0] || q === "p" && v === b.show[1]) ? undefined : v); });
     const F = el.querySelector("form"); if (F) F.addEventListener("submit", e => e.preventDefault());
