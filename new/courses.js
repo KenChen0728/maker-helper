@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.24.10";
-import { MINE } from "./mine.js?v=2026.12.24.10";
+import { all, get, put, time } from "./store.js?v=2026.12.24.11";
+import { MINE } from "./mine.js?v=2026.12.24.11";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -11,7 +11,8 @@ const COURSES = [
   { id: "paper", kind: "print", name: "剪紙變立體", say: "剪好的紙拍一張，印成拉不破的。" },
   { id: "tinker", kind: "print", name: "自己設計，自己印", say: "用 Tinkercad 畫，印成吊飾或教具。" },
   { id: "walk", kind: "laser", name: "會走下坡的玩具", say: "不用電池，放上斜坡自己走。" },
-  { id: "robot", kind: "lego", name: "會看、會逃的怪獸", say: "裝上眼睛和鼻子，讓牠自己決定要衝還是要逃。" }
+  { id: "robot", kind: "lego", name: "會看、會逃的怪獸", say: "裝上眼睛和鼻子，讓牠自己決定要衝還是要逃。" },
+  { id: "linkage", kind: "lego", name: "會走路的機器", say: "先挑一台會走的，換一個孔看哪裡不一樣，再照著組。" }
 ];
 const THEMES = [
   { id: "nian", course: "paper", name: "不會破的窗花", tag: "過年", hours: "2 小時", pic: "cut", kid: "paper", plan: "paper",
@@ -21,7 +22,10 @@ const THEMES = [
   { id: "kalei", course: "paper", name: "萬花筒", tag: "哪個月都能上", idea: "剪兩片，用不同顏色印，中間穿一根軸疊在一起。轉一下，圖案就變。十片兩兩疊，配得出 45 種。", pic: "kalei" },
   { id: "beast", course: "robot", name: "趕年獸", tag: "過年", build: ["https://education.lego.com/en-us/support/spike-prime/building-instructions", "樂高組裝說明", "官方網站，往下找 Hopper，先照著蓋一隻"], hours: "2 小時", pic: "beast", kid: "beast", plan: "beast",
     todo: [[0, "蓋一隻，看感測器裝不裝得上、會不會倒著跑"], [6, "腳尖繞橡皮筋、輪子鎖歪一個孔，各走一次，記下走多遠"], [1, "借一台要用的電腦（多半是 Chromebook），用 Chrome 連一次樂高"], [7, "每台主機先用 SPIKE App 更新到最新，要插 USB 線"], [2, "每一套樂高各連一次，按「送給年獸」"], [3, "每一套都充飽電，主機改名編號"], [4, "紅、藍卡紙一組各 2 張，深色厚紙一人 1 張"], [5, "地上用紙膠帶貼出村子的線，再貼一條每 10 公分一格的"]],
-    files: [["流程表", "plan-beast.pdf", "網路不穩時用"]] }
+    files: [["流程表", "plan-beast.pdf", "網路不穩時用"]] },
+  { id: "machine", course: "linkage", name: "會走的機器", tag: "給大學生、國高中", hours: "100 分鐘", pic: "walker", kid: "walker", plan: "walker",
+    todo: ["自己照網頁組一台「大步走」，記下花幾分鐘", "轉 5 圈量走幾公分，跟網頁算的比比看", "數一下零件夠幾組，一組要的在「照著組」第一頁", "主機更新、充飽電", "地上貼起跑線和每 10 公分一格的膠帶"],
+    files: [["流程表", "plan-walker.pdf", "網路不穩時用"]] }
 ];
 /* 還能怎麼變：備課卡住的時候翻一翻。u 是別人做過的，沒有 u 的是我們想的、還沒試；need 是想試的話，加進準備清單的那一句 */
 const MORE = {
@@ -42,6 +46,11 @@ const MORE = {
     { a: "戴上舞獅的頭", b: "沒有樂高的班也上年獸：小紙箱當頭，邊邊黏一圈剪成條的色紙，嘴巴會開合。我們拿小紙盒套在主機上，眼睛和鼻子的地方留洞就好。", need: "找幾個小紙盒，套套看會不會太重" },
     { a: "兩隻面對面", b: "牠們看到東西就往前衝。兩組的放在一起會怎樣？先猜，再放。", need: "試試兩隻年獸面對面" },
     { a: "規則反過來", b: "看到東西就逃，碰到紅色才停，就變成薑餅人。換個節日，同一套樂高再上一堂。這個要改程式，想上再跟 Claude 說。", need: "想一個「看到就逃」的角色" }
+  ],
+  machine: [
+    { a: "真的仿生獸", b: "荷蘭藝術家用塑膠管做的沙灘怪獸，一隻腳有 11 根棍子，腳尖幾乎是平平地走。用樂高做四隻腳大約要 4 箱零件，有人算好了每一根多長。", u: "https://www.diywalkers.com/strandbeest-optimizer-for-lego.html", need: "想做仿生獸：先數零件夠不夠做一隻腳" },
+    { a: "載東西比賽", b: "主機上面放橡皮擦，一次加一個，看誰載最多還走得動。重心會變高，本來很穩的也可能會倒。", need: "準備一樣大的橡皮擦 20 個" },
+    { a: "走沙子、走毯子", b: "桌上走得好的，到毯子上常常會卡住。腳抬得高的這時候就贏了。", need: "找一塊短毛毯試走" }
   ],
   tag: [{ a: "做教室每天用的", b: "置物櫃名牌、點名牌、玩具籃的標籤。做法一樣，回去天天看得到。", need: "先問學員，教室裡最缺哪一種牌子" }],
   horse: [{ a: "換人來騎", b: "馬不動，上面換成孩子自己畫的人或動物，重心要重新找一次。", need: "切幾片空白的騎士，試試重心" }]
@@ -71,6 +80,8 @@ export const until = t => { const x = coming(t), d = x && gap(x.d) <= 0 ? noon(l
 export const night = v => { const d = iso(new Date(v - 1)); return (d === iso() ? "今天" : " " + say(d)) + "晚上十二點"; };
 export const ended = t => { const x = coming(t); if (x && gap(last(x)) === 0) put("teacher", `over-${t.id}-${x.d}`, { at: time() }); };
 
+/* 這堂課的人怎麼叫：國小的叫孩子，大學的叫學生 */
+export const them = t => t.course === "linkage" ? "學生" : "孩子";
 /* 準備清單：寫好的照順序編號，自己加的放在 add 底下。勾過的是照編號記的，所以在中間插一條新的時，要自己寫編號（[編號, 文字]），舊的編號不要動 */
 const list = t => get("teacher", "todo-" + t.id) || {}, stamp = () => "k" + Date.now().toString(36);
 export const things = t => [...(t.todo || []).map((o, i) => Array.isArray(o) ? o : [i, o]).map(([i, x]) => ({ k: String(i), x, on: !!list(t)[i] })), ...Object.entries(list(t).add || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => ({ k, x: v.x, on: !!v.on, mine: true }))], left = t => things(t).filter(o => !o.on).length;

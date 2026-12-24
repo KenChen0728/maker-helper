@@ -2,7 +2,7 @@
    同一台機器人，換腳、換腳尖、換屁股、換快慢，照力學算給孩子看（gait.js）。
    在滑的地方留下紅色刮痕，抓住的地方留下綠色腳印。一次只換一格，才知道是哪一格有用。
    孩子那一頁（Stroll）和大螢幕的簡報（vis.js 的 feet）用同一條跑道（Track）。 */
-import { Walker, LEGS, AXLE, TAIL } from "./gait.js?v=2026.12.24.10";
+import { Walker, LEGS, AXLE, TAIL } from "./gait.js?v=2026.12.24.11";
 
 const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; }, f = n => n.toFixed(1), still = matchMedia("(prefers-reduced-motion:reduce)");
 const YEL = "#e6b63d", BONE = "#efeadc", AZU = "#5fb0cb", DIM = "#41899f", INK = "#1b2329", RED = "#e0614c", OK = "#8fbf9a";

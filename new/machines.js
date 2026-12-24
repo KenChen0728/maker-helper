@@ -2,8 +2,8 @@
    3D 列印＝噴頭把紅線疊成窗花；雷切＝雷射光在木板上切齒輪；樂高＝有凸點的積木組成的機器人，眼睛是距離感測器。
    和其他圖一樣用剪紙的畫法：一片一片疊，下緣一條暗邊，不用漸層。
    每張圖照 100 × 78 畫，中間 60 × 50 是一定看得到的範圍，其他會隨窗子的形狀被裁掉。 */
-import { cutPart } from "./art.js?v=2026.12.24.10";
-import { toPath } from "./geo.js?v=2026.12.24.10";
+import { cutPart } from "./art.js?v=2026.12.24.11";
+import { toPath } from "./geo.js?v=2026.12.24.11";
 
 const T = (d, a, b, dy = 1.1, more = "") => `<path d="${d}" fill="${b}" transform="translate(0 ${dy})"/><path d="${d}" fill="${a}" ${more}/>`;
 const box = (x, y, w, h, r = 0) => r ? `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}Z` : `M${x} ${y}h${w}v${h}h${-w}Z`;
