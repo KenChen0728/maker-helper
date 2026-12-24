@@ -5,8 +5,8 @@
    cue 是現在可以怎麼說，講桌手機放大給老師看：圖有幾步，就一步一句（第一句是還沒按的時候）；整張同一句就寫一句。tip 是這一步最容易錯的地方。
    bare 是萬一機器壞了怎麼上；bring 是要帶的東西：[名字, 單位, n 個人要多少]。
    孩子看的字不寫毫米（他們沒有感覺），用幾張紙、尺上的一小格來比；題目不要超過他們學過的：小數三年級下學期才教。 */
-import { steps as build } from "./four.js?v=2026.12.25.2";
-import { steps as build2 } from "./robot.js?v=2026.12.25.2";
+import { steps as build } from "./four.js?v=2026.12.25.3";
+import { steps as build2 } from "./robot.js?v=2026.12.25.3";
 const kit = build(), kit2 = build2(); // cue 的句數要跟 vis.js 的 BEATS 對得起來（多一句），kid/cues.mjs 會檢查。beast 是四隻腳走路的年獸，paddle 是兩隻腳划的
 export const PLAN = {
   paper: {

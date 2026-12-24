@@ -2,10 +2,10 @@
    給大學生和國高中：每一格都能換，換了什麼、差多少、為什麼走不動，都用算的（linkage.js）。
    國小那一堂用的是 stroll.js：大架構固定，只換四格。
    三個畫面：挑一台（rack）、改改看（lab）、照著組（brick.js，有立體圖，可以拆開看）。組好直接連主機，讓它走 5 圈（link.js）。 */
-import { BEAM, STUFF, START, LEGS, test, tips, shift, legTo, parts, rodOf, bolts } from "./linkage.js?v=2026.12.25.2";
-import { Bench, beam, line, nick } from "./bench.js?v=2026.12.25.2";
-import { steps, code, tags } from "./kit.js?v=2026.12.25.2";
-import { Line, LINK } from "./link.js?v=2026.12.25.2";
+import { BEAM, STUFF, START, LEGS, test, tips, shift, legTo, parts, rodOf, bolts } from "./linkage.js?v=2026.12.25.3";
+import { Bench, beam, line, nick } from "./bench.js?v=2026.12.25.3";
+import { steps, code, tags } from "./kit.js?v=2026.12.25.3";
+import { Line, LINK } from "./link.js?v=2026.12.25.3";
 
 /* 寫程式那一頁：學生改過的程式記在 MINE；主機回報的錯，找出是第幾行，再換成看得懂的話 */
 const MINE = "mh-walk-code", WRONG = /^Traceback|^\w*(Error|Exception|Interrupt)\b/, HINT = [[/^IndentationError/, "縮排不對。同一段要縮一樣多（四個空格），冒號的下一行要多縮一層。"], [/^SyntaxError/, "寫法主機看不懂。看這一行和上一行：括號有沒有成對、冒號有沒有少、引號有沒有關。"], [/^NameError/, "有一個名字主機不認得。多半是打錯字，或還沒設定就拿來用。"], [/^AttributeError/, "沒有這個功能。檢查「點」後面那個字的拼法。"], [/^TypeError/, "給的東西不對：少給、多給，或該給數字的地方給了別的。"], [/^ValueError/, "給的數字或選項不能用。"], [/^ZeroDivisionError/, "除以 0 了。"], [/^ImportError/, "import 後面的名字打錯了，或主機沒有這個模組。"], [/^OSError/, "主機找不到那一個洞的零件。看線有沒有插緊，RIGHT、LEFT 的字母對不對。"]];
@@ -87,7 +87,7 @@ export const Lab = {
   },
   /* 從旁邊看，或立體的。走不了的一律從旁邊看，才看得到卡在哪裡 */
   async scene() { const S = this.S, deep = S.solid && this.o.ok, run = this.turnNo = (this.turnNo || 0) + 1; if (deep) { const b = await this.solid(); if (run !== this.turnNo || S.at !== "lab" || !this.on) return; if (!b) { S.solid = false; return this.scene(); } } $("wmS").hidden = !!deep; $("wm3D").hidden = !deep; $("wm3T").textContent = deep ? "從旁邊看" : "立體的"; $("wm3T").hidden = !this.o.ok || this.flat3; if (deep) { this.bench.stop(); this.brick.fit(); this.brick.set(this.o); this.brick.goal = null; this.brick.walk(); } else { if (this.brick) this.brick.stop(); this.bench.play(); } },
-  async solid() { if (!this.brick && !this.flat3) try { const { Brick } = await import("./brick.js?v=2026.12.25.2"); this.brick = this.brick || new Brick($("wm3D")); } catch { this.flat3 = true; } return this.brick; },
+  async solid() { if (!this.brick && !this.flat3) try { const { Brick } = await import("./brick.js?v=2026.12.25.3"); this.brick = this.brick || new Brick($("wm3D")); } catch { this.flat3 = true; } return this.brick; },
   /* ---------- 照著組 ---------- */
   async build() {
     const S = this.S, o = this.o = test(S.d); this.look = null; this.open = false; $("wmL").className = "lab kitting"; $("wm3T").hidden = true; const n = KEYS.filter(k => !same(S.d[k], START[S.base].d[k])).length; $("wmN").innerHTML = `<b>${S.name}</b>${n ? `<span>改過 ${n} 格</span>` : ""}`;

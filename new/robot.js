@@ -3,7 +3,7 @@
    單位是孔距（8 公釐）：馬達中心是原點，x 往前、y 往上、z 往牠的右邊。
    每一根插銷有沒有插到洞、零件會不會互撞，用 kid/check.mjs 檢查。這裡不用 three.js，立體的畫在 brick.js。
    這是兩隻腳划的那一台（課的代號 paddle）；四隻腳走路的在 four.js。零件的名字和小圖兩台共用，都在這裡。 */
-import { beam, line } from "./bench.js?v=2026.12.25.2";
+import { beam, line } from "./bench.js?v=2026.12.25.3";
 
 const AZ = "#5fb0cb", INK = "#1b2329", MAG = "#a8456b", GREY = "#aeb7ba", YEL = "#e6b63d";
 /* 零件：叫什麼、一箱幾個（BrickLink 45678 的清單） */

@@ -1,6 +1,6 @@
 /* 剪好的紙 → 可以印的零件（單位 mm）：太細的地方補粗、在你選的地方加上掛環、轉到掛環朝上。 */
-import { R } from "./geo.js?v=2026.12.25.2";
-import { N, PPM } from "./paper.js?v=2026.12.25.2";
+import { R } from "./geo.js?v=2026.12.25.3";
+import { N, PPM } from "./paper.js?v=2026.12.25.3";
 
 const GM = { nx: N, ny: N, ppm: PPM, W: N / PPM, H: N / PPM }, PAD = 54, big = { nx: N + 2 * PAD, ny: N + 2 * PAD, ppm: PPM, W: (N + 2 * PAD) / PPM, H: (N + 2 * PAD) / PPM };
 export const THICK = 1, LAYERS = 5, SIZE = 50 / 60; // 畫面上照直徑 60 算，存列印檔時縮成 50（room.js）；他 2026-12-23 印出來後把厚度定成 1 公釐

@@ -1,6 +1,6 @@
 /* 連主機的那條線。年獸（beast.js）、換一孔（pace.js）、換腳（stroll.js）、會走的機器（walker.js）共用同一條：在一頁連上了，換到別頁不用再連一次。
    畫面各頁自己畫，這裡只管現在連到哪、找到哪些零件、傳程式。有變化就叫 Line.on（現在開著的那一頁）。 */
-import { Hub, can } from "./spike.js?v=2026.12.25.2";
+import { Hub, can } from "./spike.js?v=2026.12.25.3";
 
 export const WIRE = "改用 USB 線", AIR = "改用藍牙", LINK = "連接主機";
 const HEART = [".x.x.", "xxxxx", "xxxxx", ".xxx.", "..x.."];

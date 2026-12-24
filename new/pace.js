@@ -3,11 +3,11 @@
    從旁邊看牠走 5 圈（bench.js 畫的，走多遠是 linkage.js 算的，跟 MuJoCo 對過），一種一種比。
    挑好了按「照這樣換」，去 body.js 看怎麼換；換好了，連著的主機真的走 5 圈，跟電腦算的比。
    孩子那一頁（Pace）和簡報（vis.js 的 gait、change）用同一條跑道（Lane）。 */
-import { Bench, beam, line } from "./bench.js?v=2026.12.25.2";
-import { WAYS, way, whole, same, START } from "./four.js?v=2026.12.25.2";
-import { ROD } from "./robot.js?v=2026.12.25.2";
-import { Line } from "./link.js?v=2026.12.25.2";
-import { Bot, Kit, upright } from "./bots.js?v=2026.12.25.2";
+import { Bench, beam, line } from "./bench.js?v=2026.12.25.3";
+import { WAYS, way, whole, same, START } from "./four.js?v=2026.12.25.3";
+import { ROD } from "./robot.js?v=2026.12.25.3";
+import { Line } from "./link.js?v=2026.12.25.3";
+import { Bot, Kit, upright } from "./bots.js?v=2026.12.25.3";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), TURNS = 5;
 /* 轉 5 圈走幾公分 */

@@ -1,19 +1,19 @@
 /* 老師看的頁：登入、首頁、我的課、一堂課的資料夾、接到新的課。孩子和基地的電腦看不到這些頁。 */
-import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, things, tick, addThing, dropThing, left, jot, setJot, heads, setHeads, links, addLink, dropLink, ideas, them, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.25.2";
-import { pane, stage, light, flat } from "./art.js?v=2026.12.25.2";
-import { play } from "./machines.js?v=2026.12.25.2";
-import { downhill } from "./rider.js?v=2026.12.25.2";
-import { deck, steps, planOf, lend, asset } from "./deck.js?v=2026.12.25.2";
-import { TIPS } from "./plan.js?v=2026.12.25.2";
-import { Show, Desk } from "./show.js?v=2026.12.25.2";
-import { FIRE, VERSION } from "./site.js?v=2026.12.25.2";
-import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.25.2";
-import * as K from "./klass.js?v=2026.12.25.2";
-import { last } from "./leave.js?v=2026.12.25.2";
-import { Scan } from "./scan.js?v=2026.12.25.2";
-import { readPhoto } from "./photo.js?v=2026.12.25.2";
-import { toPart } from "./part.js?v=2026.12.25.2";
-import { choose } from "./choose.js?v=2026.12.25.2";
+import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, things, tick, addThing, dropThing, left, jot, setJot, heads, setHeads, links, addLink, dropLink, ideas, them, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.25.3";
+import { pane, stage, light, flat } from "./art.js?v=2026.12.25.3";
+import { play } from "./machines.js?v=2026.12.25.3";
+import { downhill } from "./rider.js?v=2026.12.25.3";
+import { deck, steps, planOf, lend, asset } from "./deck.js?v=2026.12.25.3";
+import { TIPS } from "./plan.js?v=2026.12.25.3";
+import { Show, Desk } from "./show.js?v=2026.12.25.3";
+import { FIRE, VERSION } from "./site.js?v=2026.12.25.3";
+import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.25.3";
+import * as K from "./klass.js?v=2026.12.25.3";
+import { last } from "./leave.js?v=2026.12.25.3";
+import { Scan } from "./scan.js?v=2026.12.25.3";
+import { readPhoto } from "./photo.js?v=2026.12.25.3";
+import { toPart } from "./part.js?v=2026.12.25.3";
+import { choose } from "./choose.js?v=2026.12.25.3";
 
 const art = t => t.pic === "none" ? kindOf(t).id : t.pic; // 剛接到、還沒畫圖的課，先用那種機器的圖
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -95,7 +95,7 @@ export function folder(id, fresh) {
   const facts = whole([x && days(x, s === "done"), t.hours, x && x.place, x && x.who]), now = here || s === "next" && !d; // now＝就是今天，或教室正開著
   const door = g => `<a ${/^https:/.test(g[0]) ? `href="${esc(g[0])}" target="_blank" rel="noopener"` : `href="#${g[0]}"`}><b>${esc(g[1])}</b></a>`;
   const go = [P && ["plan" + id, "流程和分工"], t.kid && [t.kid, them(t) + "的畫面"], t.build && [t.build[0], t.build[1]]].filter(Boolean);
-  const fold = (k, h, n, x) => { const o = unfold[id + k] ?? (k === "files" && s === "next" && !now); return `<details data-k="${k}" ${o ? "open" : ""}><summary><b>${h}</b><span>${n}</span></summary>${x}</details>`; };
+  const fold = (k, h, n, x) => { const o = unfold[id + k] ?? (k === "files" && s === "next" && !now && roomy.matches); /* 還沒上的課，電腦上「先印好帶去的」直接打開；手機先收著，才不會把準備清單擠到很下面 */ return `<details data-k="${k}" ${o ? "open" : ""}><summary><b>${h}</b><span>${n}</span></summary>${x}</details>`; };
   /* 開教室：當天放最上面；平常就是排演，跟簡報放在一起 */
   const other = room && !here ? `<p class="d">「${esc((theme(room.id) || {}).name)}」還開著，按了會先關掉那一間的大螢幕。</p>` : "", kidNo = held && !here ? `<p class="lend">${them(t)}的號碼 <b>${held.n}</b> 還能用到${night(held.till)}，回家也能玩。<button class="sub" type="button" id="revoke">現在就關掉</button></p>` : "";
   const openup = S.length && now ? `<div class="openup"><button class="main" type="button" id="openup">${here ? "回到講桌，繼續上課" : "開教室"}</button><p>${here ? `教室開著。${t.kid ? `${them(t)} ${room.kid}，` : ""}大螢幕 ${room.big}` : "手機變成遙控器，大螢幕輸入號碼就跟著動。"}</p>${other}${kidNo}</div>` : "", rehearse = S.length && !now ? `<div class="reh"><button class="sub" type="button" id="openup">用手機遙控大螢幕，排演一次</button>${other}${kidNo}</div>` : "";
@@ -129,7 +129,7 @@ export function folder(id, fresh) {
   const saving = (box, run) => { clearTimeout(box.slow); box.slow = setTimeout(() => box.textContent = "還沒連上網路，先記在這台，連上會自己補。", 5000); const n = box.run = (box.run || 0) + 1; run().then(ok => { if (n !== box.run) return; clearTimeout(box.slow); box.textContent = ok ? "記好了" : "沒有存成，先記在這台，下次打開會再試。"; }); };
   const J = $("jot"); if (J) J.addEventListener("input", () => saving($("jotS"), () => setJot(t, J.value)));
   each("[data-n]", a => { const x = old[+a.dataset.n], n = { ...(note(t, x) || {}) }; n[a.dataset.k] = a.value.trim(); saving(a.closest("details").querySelector(".saved"), () => write(t, x, n)); }, "input");
-  each("[data-f]", async b => { const s = b.querySelector("span") || b.closest("li").querySelector("span"), old = b.old = b.old || s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.25.2")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
+  each("[data-f]", async b => { const s = b.querySelector("span") || b.closest("li").querySelector("span"), old = b.old = b.old || s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.25.3")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
   shelve(id); on("scanIt", () => { const f = $("shot3"); f.onchange = async () => { const p = f.files[0]; f.value = ""; if (!p) return; told(id, "正在看照片"); let r; try { r = await readPhoto(p); } catch { r = {}; } if (!r.F) return told(id, r.why === "edge" ? "紙要整張拍進去，四邊留一點空白，再拍一次。" : "找不到剪紙。墊一張顏色不一樣的紙，從正上方再拍一次。"); collect(id, r); }; matchMedia("(hover:hover)").matches ? f.click() : Scan.open({ file: f, keep: "收起來", use: r => collect(id, r) }); });
 }
 const count2 = T => { const n = T.filter(o => !o.on).length; return n ? `還有 ${n} 件` : T.length ? "都好了" : ""; };
