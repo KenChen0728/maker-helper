@@ -1,8 +1,8 @@
 /* 拍一張剪好的紙 → 和螢幕上剪的一樣的紙。先看紙是什麼顏色，再把它從桌面分出來，最後拉平（flat.js）。
    什麼顏色都可以，只要和桌面不一樣。要從正上方拍，紙的四邊留一點底色。 */
-import { R } from "./geo.js?v=2026.12.24.8";
-import { N } from "./paper.js?v=2026.12.24.8";
-import { flatten, join } from "./flat.js?v=2026.12.24.8";
+import { R } from "./geo.js?v=2026.12.24.9";
+import { N } from "./paper.js?v=2026.12.24.9";
+import { flatten, join } from "./flat.js?v=2026.12.24.9";
 
 const C = N / 2, RAD = 270;
 /* 回傳 { F, n }：n 是對稱的份數，1 是看不出對稱（多半拍斜了或翹太多），0 是畫線的圖。raw 是不要拉平，測試用 */
@@ -31,7 +31,7 @@ function holes(d, w, big) {
 const lab = (() => { const L = new Float32Array(256); for (let i = 0; i < 256; i++) { const v = i / 255; L[i] = v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; } const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; return (r, g, b) => { r = L[r | 0]; g = L[g | 0]; b = L[b | 0]; const x = f((.4124 * r + .3576 * g + .1805 * b) / .9505), y = f(.2126 * r + .7152 * g + .0722 * b), z = f((.0193 * r + .1192 * g + .9505 * b) / 1.089); return [(116 * y - 16) * .55, 500 * (x - y), 200 * (y - z)]; }; })(); // 亮度只算一半，摺痕的明暗才不會被當成兩種顏色
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 function groups(P, k) { const C = [P[P.length >> 1]]; while (C.length < k) { let f = P[0], m = -1; for (let i = 0; i < P.length; i += 7) { const q = Math.min(...C.map(c => gap(c, P[i]))); if (q > m) { m = q; f = P[i]; } } C.push(f); } const of = new Uint8Array(P.length); for (let t = 0; t < 10; t++) { const S = C.map(() => [0, 0, 0, 0]); P.forEach((p, i) => { let b = 0, m = 1e9; C.forEach((c, j) => { const q = gap(c, p); if (q < m) { m = q; b = j; } }); of[i] = b; const s = S[b]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++; }); S.forEach((s, j) => { if (s[3]) C[j] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; }); } return { C, of }; }
-function colour(d, w, h) {
+function colour(d, w, h, quick) {
   const z = Math.max(1, Math.round(Math.max(w, h) / 200)), W = Math.floor(w / z), H = Math.floor(h / z), P = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let r = 0, g = 0, b = 0; for (let j = 0; j < z; j++) for (let i = 0; i < z; i++) { const q = 4 * ((y * z + j) * w + x * z + i); r += d[q]; g += d[q + 1]; b += d[q + 2]; } P.push(lab(r / z / z, g / z / z, b / z / z)); }
   const { C, of } = groups(P, 9), sets = C.map((_, i) => [i]); for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) if (gap(C[i], C[j]) < 26) sets.push([i, j]);
   let best = null; const all = []; for (const s of sets) { const m = new Uint8Array(W * H).map((_, i) => s.includes(of[i]) ? 1 : 0); R.components(m, W, H, L => {
@@ -40,7 +40,7 @@ function colour(d, w, h) {
     const far = out.map(p => gap(p, c)).sort((a, b) => a - b)[out.length * .3 | 0], mid = Math.hypot(sx / l.length / W - .5, sy / l.length / H - .5), score = Math.min(far, 45) * Math.sqrt(l.length / W / H) * Math.exp(-3 * mid * mid); const o = { score, l, c, out, far, x0: x0 * z, x1: x1 * z + z, y0: y0 * z, y1: y1 * z + z }; all.push(o); if (!best || score > best.score * 1.04) best = o; return false; }); }
   /* 墊在下面的白紙整張都入鏡：它中間那個大洞裡，有另一塊顏色，那才是剪紙 */
   if (best) { const B = best, size = o => Math.sqrt((o.x1 - o.x0) * (o.y1 - o.y0)), inn = all.filter(o => o.far > 14 && o.x0 > B.x0 && o.x1 < B.x1 && o.y0 > B.y0 && o.y1 < B.y1 && size(o) > size(B) * .3 && gap(o.c, B.c) > 14).sort((a, b) => b.score - a.score)[0]; if (inn) best = inn; }
-  if (!best || best.far < 9) return null; const bg = groups(best.out.filter(p => gap(p, best.c) > best.far * .6), 4).C, v = new Float32Array(w * h), e = Math.round(.3 * Math.max(best.x1 - best.x0, best.y1 - best.y0));
+  if (!best || best.far < 9) return null; const bg = groups(best.out.filter(p => gap(p, best.c) > best.far * .6), 4).C, v = new Float32Array(w * h), e = Math.round((quick ? .9 : .3) * Math.max(best.x1 - best.x0, best.y1 - best.y0)); // 掃描時照片小，剪得細的會先看成一半，旁邊多看一點
   for (let y = Math.max(0, best.y0 - e); y < Math.min(h, best.y1 + e); y++) for (let x = Math.max(0, best.x0 - e); x < Math.min(w, best.x1 + e); x++) { const i = y * w + x, p = lab(d[4 * i], d[4 * i + 1], d[4 * i + 2]), a = gap(p, best.c); let b = 1e9; for (const c of bg) b = Math.min(b, gap(p, c)); v[i] = b / (a + b + 1e-6); } return { v, c: best.c, far: best.far };
 }
 /* 不是紅的：先從照片四邊估出底色（亮度會漸層，所以用一個斜面去配），再看每一點和底色差多少 */
@@ -50,19 +50,45 @@ function unlike(d, w, h) {
   let M = [0, 1, 2].map(c => fit(c, P)); const at = (c, i) => M[c][0] + M[c][1] * ((i % w) / w - .5) + M[c][2] * ((i / w | 0) / h - .5), off = P.map(i => Math.abs(d[4 * i] - at(0, i)) + Math.abs(d[4 * i + 1] - at(1, i)) + Math.abs(d[4 * i + 2] - at(2, i))), cut = off.slice().sort((a, b) => a - b)[Math.floor(off.length * .8)] + 1; M = [0, 1, 2].map(c => fit(c, P.filter((_, k) => off[k] <= cut)));
   const v = new Float32Array(w * h); for (let i = 0; i < v.length; i++) { const R0 = at(0, i), G0 = at(1, i), B0 = at(2, i), Y0 = .3 * R0 + .59 * G0 + .11 * B0, r = d[4 * i], g = d[4 * i + 1], b = d[4 * i + 2], Y = .3 * r + .59 * g + .11 * b, k = Y / Math.max(Y0, 1), dr = r - Y - (R0 - Y0) * k, db = b - Y - (B0 - Y0) * k; v[i] = Math.min(1, Math.hypot(.6 * (Y - Y0), 1.6 * dr, 1.6 * db) / 150); } return v;
 }
-/* 掃描用：只找在哪裡。回傳 { mask, l, t, r, b, count } 或 { why } */
+/* 像不像一片剪紙（掃描時自動拍之前先問）。2026-12-24 他對著桌子，鍵盤後面那個黑黑的縫被當成黑紙，才加的。
+   摺過再剪的紙，轉半圈、轉四分之一圈、轉六分之一圈，或對著一條線翻面，外形都疊得起來；桌上的縫、東西的影子不會。
+   手機拿斜了會壓扁，先照整片的胖瘦拉正再比。m 是找到的那一塊，box 是它的範圍 */
+function looks(d, m, w, { l, t, r, b }) {
+  const e0 = 4, W = r - l + 1 + 2 * e0, H = b - t + 1 + 2 * e0, near = (A, on) => { const o = A.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (A[i] !== on && (A[i - 1] === on || A[i + 1] === on || A[i - W] === on || A[i + W] === on)) o[i] = on; } return o; };
+  let S = new Uint8Array(W * H); for (let y = t; y <= b; y++) for (let x = l; x <= r; x++) if (m[y * w + x]) S[(y - t + e0) * W + x - l + e0] = 1; const paper = S.reduce((q, v) => q + v, 0); S = near(near(S, 1), 1); // 一剪刀剪進來的細縫先合起來
+  { const Q = [0]; S[0] = 2; while (Q.length) { const i = Q.pop(), x = i % W, y = i / W | 0; for (const [X, Y] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) { const j = Y * W + X; if (X >= 0 && Y >= 0 && X < W && Y < H && !S[j]) { S[j] = 2; Q.push(j); } } } S = S.map(v => v === 2 ? 0 : 1); S = near(near(S, 0), 0); } // 從外面淹進來，淹不到的就是紙，和紙上的洞
+  let n = 0, mx = 0, my = 0, a = 0, c = 0, e = 0; for (let i = 0; i < S.length; i++) if (S[i]) { const x = i % W, y = i / W | 0; n++; mx += x; my += y; a += x * x; c += y * y; e += x * y; } mx /= n; my /= n; a = a / n - mx * mx; c = c / n - my * my; e = e / n - mx * my;
+  const g = Math.hypot((a - c) / 2, e), lo = (a + c) / 2 - g, hi = (a + c) / 2 + g, ratio = Math.sqrt(hi / Math.max(lo, 1e-6)); if (!(lo > .5)) return { ratio: 99, sym: 0, solid: 0, edge: 0, tone: 99, hole: 0 };
+  const sd = Math.sqrt(a * c - e * e), T = Math.sqrt(a + c + 2 * sd), M = [(a + sd) / T, e / T, e / T, (c + sd) / T], D = M[0] * M[3] - M[1] * M[2], I = [M[3] / D, -M[1] / D, -M[2] / D, M[0] / D], mul = (p, q) => [p[0] * q[0] + p[1] * q[2], p[0] * q[1] + p[1] * q[3], p[2] * q[0] + p[3] * q[2], p[2] * q[1] + p[3] * q[3]];
+  const step = Math.max(1, Math.round(Math.sqrt(n / 700))), P = []; for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (S[y * W + x]) P.push([x - mx, y - my]);
+  const fold = k => { const K = mul(mul(M, k), I); let s = 0; for (const [x, y] of P) { const X = Math.round(K[0] * x + K[1] * y + mx), Y = Math.round(K[2] * x + K[3] * y + my); if (X >= 0 && Y >= 0 && X < W && Y < H && S[Y * W + X]) s++; } s /= P.length; return s / (2 - s); }, spin = z => fold([Math.cos(z), -Math.sin(z), Math.sin(z), Math.cos(z)]);
+  const half = spin(Math.PI), four = spin(Math.PI / 2), three = spin(Math.PI * 2 / 3), six = spin(Math.PI / 3); let flip = 0; for (let k = 0; k < 24; k++) { const z = k * Math.PI / 24; flip = Math.max(flip, fold([Math.cos(2 * z), Math.sin(2 * z), Math.sin(2 * z), -Math.cos(2 * z)])); }
+  const L = [], U = [], turn = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]), E = []; for (let x = 0; x < W; x++) { let u = -1, v = -1; for (let y = 0; y < H; y++) if (S[y * W + x]) { if (u < 0) u = y; v = y; } if (u >= 0) E.push([x, u], [x, v + 1], [x + 1, u], [x + 1, v + 1]); } E.sort((p, q) => p[0] - q[0] || p[1] - q[1]); for (const [A, B] of [[L, E], [U, E.slice().reverse()]]) for (const p of B) { while (A.length > 1 && turn(A[A.length - 2], A[A.length - 1], p) <= 0) A.pop(); A.push(p); }
+  const O = [...L, ...U]; let hull = 0; for (let i = 0; i < O.length; i++) { const p = O[i], q = O[(i + 1) % O.length]; hull += p[0] * q[1] - p[1] * q[0]; } hull = Math.abs(hull) / 2;
+  /* 邊緣：裡外的顏色差得夠不夠。紙的邊整圈都清楚；影子和縫常常有一邊是糊的 */
+  const px = (x, y) => { const i = 4 * ((Math.round(y) + t - e0) * w + Math.round(x) + l - e0); return lab(d[i] || 0, d[i + 1] || 0, d[i + 2] || 0); }, G = []; let nth = 0; for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { const i = y * W + x; if (!S[i] || S[i - 1] && S[i + 1] && S[i - W] && S[i + W] || nth++ % 3) continue; let gx = 0, gy = 0; for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) if (S[(y + j) * W + x + k]) { gx += k; gy += j; } const q = Math.hypot(gx, gy); if (q < 1) continue; G.push(gap(px(x + gx / q * 2.2, y + gy / q * 2.2), px(x - gx / q * 2.6, y - gy / q * 2.6))); }
+  G.sort((p, q) => p - q); const col = []; for (let y = t; y <= b; y += step) for (let x = l; x <= r; x += step) { const i = y * w + x; if (m[i] && m[i - 1] && m[i + 1] && m[i - w] && m[i + w]) col.push(lab(d[4 * i], d[4 * i + 1], d[4 * i + 2])); }
+  const mid = [0, 1, 2].map(k => col.map(q => q[k]).sort((p, q) => p - q)[col.length >> 1] || 0), tone = col.map(q => gap(q, mid)).sort((p, q) => p - q)[col.length * .8 | 0] || 99;
+  return { ratio, solid: n / hull, half, four, three, six, flip, sym: Math.max(half, four, three, six), edge: G[G.length * .25 | 0] || 0, tone, hole: 1 - paper / n };
+}
+/* 夠像才算找到。數字是拿 165 張有剪紙的畫面（他拍的紙貼到四種桌面上）和 217 張沒有剪紙的畫面試出來的：
+   以前 217 張有 72 張會亂拍，現在剩 5 張；真的剪紙一樣都找得到。改這裡要重跑 scan_set（README 有寫）。
+   整片轉一轉疊得起來，或是有洞、邊緣清楚、顏色一致（只看到一部分、翹起來的也算） */
+const paperish = f => f.ratio < 1.6 && f.sym > .76 && f.solid > .6 && f.edge > 10 && f.hole > .04 && f.tone < 14 || f.hole > .1 && f.edge > 18 && f.tone < 9.5 && f.ratio < 1.8 && f.solid > .55;
+/* 掃描用：只找在哪裡。回傳 { mask, l, t, r, b, count, sure } 或 { why }；sure 是夠不夠像剪紙 */
 export const spot = (d, w, h) => readPixels(d, w, h, true);
 export const readCanvas = c => { const w = c.width, h = c.height; return readPixels(c.getContext("2d").getImageData(0, 0, w, h).data, w, h); };
 export function readPixels(d, w, h, quick) {
   let v, th, m, big = null, how = ""; const G = { nx: w, ny: h, ppm: 1, W: w, H: h };
   /* 最大、而且沒有碰到照片邊邊的那一塊；全都碰到邊的話，edge 是 true */
-  let edge = false; const pick = () => { m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = v[i] > th ? 1 : 0; big = null; R.components(m.slice(), w, h, l => { if (l.length < w * h * .012 || (big && l.length <= big.length)) return false; for (const i of l) { const x = i % w, y = i / w | 0; if (x < 2 || y < 2 || x > w - 3 || y > h - 3) { edge = true; return false; } } big = l.slice(); return false; }); return !!big; };
+  let edge = false; const grow = m => { const o = m.slice(); for (let i = w; i < o.length - w; i++) if (!m[i] && (m[i - 1] || m[i + 1] || m[i - w] || m[i + w])) o[i] = 1; return o; }; // 掃描時照片小，一條細縫不算斷開
+  const pick = () => { m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = v[i] > th ? 1 : 0; big = null; R.components(quick ? grow(m) : m.slice(), w, h, l => { if (quick) l = l.filter(i => m[i]); if (l.length < w * h * .012 || (big && l.length <= big.length)) return false; for (const i of l) { const x = i % w, y = i / w | 0; if (x < 2 || y < 2 || x > w - 3 || y > h - 3) { edge = true; return false; } } big = l.slice(); return false; }); return !!big; };
   const red = () => { v = redness(d, w * h); th = split(v, .3); if (!pick()) return false; v = holes(d, w, big); th = .66; return pick(); }, plain = () => { const u = unlike(d, w, h); v = u; th = split(v, .15); return pick(); };
-  const seen = colour(d, w, h), reddish = seen && seen.c[1] > 34 && seen.c[2] > 5; // 紅、橘：用專門看紅色的那一套，陰影裡最準
+  const seen = colour(d, w, h, quick), reddish = seen && seen.c[1] > 34 && seen.c[2] > 5; // 紅、橘：用專門看紅色的那一套，陰影裡最準
   if (reddish && red()) how = "red"; else if (seen && (!quick || seen.far > 14) && (v = seen.v, th = .5, pick())) how = "colour"; else if (quick) return { why: edge ? "edge" : "none" }; else if (red()) how = "red"; else if (plain()) how = "plain"; else return { why: edge ? "edge" : "none" };
   m = new Uint8Array(w * h); let l = w, r = 0, t = h, b = 0; const main0 = big; const on = new Uint8Array(w * h); for (let i = 0; i < on.length; i++) on[i] = v[i] > th ? 1 : 0; for (const i of big) { m[i] = 1; const px = i % w, py = i / w | 0; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > b) b = py; }
   R.components(on, w, h, p => { if (p.length > main0.length * .025 && p.length < main0.length) { let inn = true; for (const i of p) { const x = i % w, y = i / w | 0; if (x < l || x > r || y < t || y > b) { inn = false; break; } } if (inn) for (const i of p) m[i] = 1; } return false; }); // 中間連得太細、斷開的那幾塊也留著，等一下接回去
-  const box = { l, t, r, b }; if (quick) return { mask: m, count: big.length, ...box };
+  const box = { l, t, r, b }; if (quick) { const f = looks(d, m, w, box); return { mask: m, count: big.length, ...box, f, sure: paperish(f) }; }
   const P = [], v2 = [0, 0, 0, 0, 0]; for (const i of big) { const px = i % w, y = i / w | 0; v2[0] += px; v2[1] += y; v2[2] += px * px; v2[3] += y * y; v2[4] += px * y; if (!m[i - 1] || !m[i + 1] || !m[i - w] || !m[i + w]) P.push([px + .5, y + .5]); }
   const k = big.length, mx = v2[0] / k, my = v2[1] / k, a = v2[2] / k - mx * mx, c = v2[3] / k - my * my, e = v2[4] / k - mx * my;
   /* 手機沒拿正，圓的會拍成扁的。摺兩次以上剪的紙，轉四分之一圈會一樣，所以可以把扁的拉回來；拉了真的更對稱才用。 */

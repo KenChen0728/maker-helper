@@ -1,23 +1,30 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.24.8";
-import { SAMPLES } from "./samples.js?v=2026.12.24.8";
-import { Bed } from "./bed.js?v=2026.12.24.8";
-import { LAYERS } from "./part.js?v=2026.12.24.8";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.24.8";
-import { toPath } from "./geo.js?v=2026.12.24.8";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.8";
-import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.8";
-import { asset } from "./deck.js?v=2026.12.24.8";
-import * as HEAD from "./head.js?v=2026.12.24.8";
-import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.8";
-import { pic } from "./store.js?v=2026.12.24.8";
+import { Paper, autoCut } from "./paper.js?v=2026.12.24.9";
+import { SAMPLES } from "./samples.js?v=2026.12.24.9";
+import { Bed } from "./bed.js?v=2026.12.24.9";
+import { LAYERS } from "./part.js?v=2026.12.24.9";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.24.9";
+import { toPath } from "./geo.js?v=2026.12.24.9";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.9";
+import { hopper, lift, foot, FEET, BOX } from "./hopper.js?v=2026.12.24.9";
+import { asset } from "./deck.js?v=2026.12.24.9";
+import * as HEAD from "./head.js?v=2026.12.24.9";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.9";
+import { pic } from "./store.js?v=2026.12.24.9";
 
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
 /* 打開以後的小圖：摺 k 次打一個洞 */
 const dots = k => svg("-50 -50 100 100", `<rect class="q" x="-45" y="-45" width="90" height="90"/><text class="q" y="17" text-anchor="middle" font-size="50">？</text><path class="a" fill-rule="evenodd" d="M-46-46h92v92h-92z${[[11, -34], [-11, -34], [11, 34], [-11, 34], [34, -11], [-34, -11], [34, 11], [-34, 11]].slice(0, 2 ** k).map(([x, y]) => `M${x - 4.5} ${y}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z`).join("")}"/>`);
+/* 從旁邊看疊好的 5 層、10 張紙，旁邊站一把尺。尺上一小格畫成 20，5 層和 10 張紙都剛好 20 高 */
+const edge = () => {
+  const Y = 214, bar = (x, w, h, n, f, d) => Array.from({ length: n }, (_, i) => `<rect x="${(x + (i * 7 % 5 - 2) * d).toFixed(1)}" y="${Y - (i + 1) * h}" width="${w}" height="${h - .5}" rx="${(h * .4).toFixed(1)}" fill="${f}"/>`).join("");
+  return svg("0 0 320 256", `<path d="M0 ${Y}H320V${Y + 9}H0Z" fill="#b8a791"/><path d="M0 ${Y}H320V${Y + 3}H0Z" fill="#cbb9a2"/><rect x="20" y="${Y - 20}" width="92" height="20" rx="1.6" fill="#8a251c"/>${bar(20, 92, 4, 5, "#c1392d", 0)}<rect x="132" y="${Y - 20}" width="92" height="20" fill="#bdb7a6"/>${bar(132, 92, 2, 10, "#fbf9f2", .5)}
+    <path d="M250 8H300V${Y}H250Z" fill="#c9a24e"/><path d="M250 8H297V${Y}H250Z" fill="#e8c878"/><path d="M250 ${Y - 20}H297V${Y}H250Z" fill="#c1392d"/><path d="${Array.from({ length: 11 }, (_, i) => `M250 ${Y - i * 20}h${i % 10 ? i % 5 ? 13 : 19 : 26}`).join("")}" stroke="#20282b" stroke-width="1.5" fill="none"/>${word(287, Y - 6, 17, "0", "#fbf9f2")}${word(287, 28, 17, "1")}<text x="242" y="15" text-anchor="end" font-size="17" font-family="Iansui W, serif" fill="#20282b">1 公分</text>
+    <path d="M14 ${Y - 20}H250" stroke="#20282b" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>${word(66, 243, 19, "5 層")}${word(178, 243, 19, "10 張紙")}${word(275, 243, 19, "尺")}`);
+};
 const RULES = [["flee", "碰到紅色", "往後逃"], ["go", "看到東西", "往前衝"], ["wait", "都沒有", "停下來"]];
 const RED = ["#c1392d", "#8a251c"], two = (d, [a, b] = RED) => `<path d="${d}" fill="${b}" fill-rule="evenodd" transform="translate(0 1)"/><path d="${d}" fill="${a}" fill-rule="evenodd"/>`, cord = d => `<path d="${d}" fill="none" stroke="#a8322a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>`, deg = p => (p.turn * 180 / Math.PI).toFixed(1);
 const word = (x, y, s, t, c = "#20282b") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-family="Iansui W, serif" fill="${c}">${t}</text>`;
@@ -62,10 +69,16 @@ export const VIS = {
       if (first || cols * rows > room.cols * room.rows) { room.build(cols, rows); P.forEach((p, i) => { if (p && key(p) === shown[i]) room.hang(i, p, { still: 1 }); }); }
       for (let i = 0; i < Math.max(P.length, shown.length); i++) if (key(P[i]) !== (shown[i] || "")) { P[i] ? room.hang(i, P[i]) : room.take(i); shown[i] = key(P[i]); }
     };
-    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.8")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
+    if (!c.small) c.room(canvas(box), 3, 1).then(async r => { if (!c.alive()) return; if (!r) { c.small = true; return paint(); } c.grid = (await import("./room.js?v=2026.12.24.9")).grid; room = r; r.lean = c.lean; r.setSun(-24, 50); paint(); }); paint(); return Object.assign(() => { }, { paint });
   },
-  /* 一層一層疊到 5 層：前兩層慢慢擠給大家看，再點一下就變快 */
-  stack(box, c) { const B = new Bed(canvas(box)); B.whole = true; B.set(cutPart("red", 7)); let on = false, hurry = false; return () => { if (on) { hurry = true; return; } on = true; hurry = false; let last = performance.now(); if (B.n >= LAYERS) { B.to(0); c.done(false); } const f = n => { if (!c.alive()) return; B.tick(Math.min(.05, (n - last) / 1000), B.n < 2 && !still.matches && !hurry); last = n; c.say(`第 ${Math.min(LAYERS, Math.floor(B.n) + 1)} 層`); if (B.n < LAYERS) requestAnimationFrame(f); else { on = false; c.done(true); } }; requestAnimationFrame(f); }; },
+  /* 一層一層疊。點一下開始疊，疊好先猜；再點一下，從旁邊看：5 層、10 張紙、尺上最小的一格，一樣高；再點從頭來。
+     孩子對毫米沒有感覺（2026-12-24 他說的），所以不寫單位，用紙和尺比 */
+  stack(box, c) {
+    box.innerHTML = `<canvas></canvas>${edge()}`; const B = new Bed(box.firstChild); B.whole = true; B.set(cutPart("red", 7)); let j = (c.n || 0) % 3, run = 0;
+    const tell = () => { box.classList.toggle("told", j === 2); c.done(j === 2); c.say(j === 2 ? c.small ? "跟尺上最小的一格一樣厚。再點圖，從頭疊一次" : "跟尺上最小的一格一樣。" : !j ? "" : B.n < LAYERS ? `第 ${Math.floor(B.n) + 1} 層` : c.small ? "疊好了。讓他們先猜，再點圖看答案" : "疊好了，先猜猜看。"); };
+    const go = () => { const me = ++run; let last = performance.now(); B.to(0); const f = n => { if (!c.alive() || me !== run) return; const k = Math.floor(B.n); B.tick(Math.min(.05, (n - last) / 1000) * (k ? 3 : 1), k < 2 && !still.matches); last = n; tell(); if (B.n < LAYERS) requestAnimationFrame(f); }; requestAnimationFrame(f); }; // 第一層慢慢擠，看得到線怎麼走；第二層快一點，後面很快
+    if (j) B.to(LAYERS); tell(); return n => { j = (n == null ? j + 1 : n) % 3; run++; if (j === 1) go(); else { B.to(j ? LAYERS : 0); tell(); } };
+  },
   /* 列印頭：先看外面，猜；點一下蓋子移開、零件一個一個分開；再點一下裝回去 */
   apart(box, c) {
     const H = HEAD, L = [["線從這裡進去", -196, 9], ["齒輪夾住，往下推", -152, 24], ["這裡吹風，保持涼", -98, 19], ["約 200 度，融化了", -32, 8], ["從小洞擠出來", -3, 4]], z = c.small ? 14.6 : 12.8;
@@ -137,4 +150,4 @@ function jump(box, c, L, marks) {
   const f = n => { if (!c.alive()) return; const dt = Math.min(.05, (n - last) / 1000); last = n; if (on) { const a = foot(t, L[0][0]); t += dt * 2.6; if (a) far += foot(t, L[0][0], a[1])[0] - a[0]; draw(); } requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = !on; };
 }
 /* 老師手機上，點圖會怎樣 */
-export const HINT = { twin: "靠近看、揭曉", guess: "打開看答案", loop: "停住", stack: "開始疊", windows: "打開一扇窗", apart: "拆開、裝回去", become: "變成別的", faces: "打開", act: "出題、揭曉", sixty: "開始倒數", hop: "停住", feet: "停住" };
+export const HINT = { twin: "靠近看、揭曉", guess: "打開看答案", loop: "停住", stack: "開始疊、看答案", windows: "打開一扇窗", apart: "拆開、裝回去", become: "變成別的", faces: "打開", act: "出題、揭曉", sixty: "開始倒數", hop: "停住", feet: "停住" };

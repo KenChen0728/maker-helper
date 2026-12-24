@@ -7,7 +7,7 @@
      teacher  只有老師讀得到（日期、地點、心得、準備清單、備課筆記、改過的簡報）
      room     進了教室的人讀得到（現在上到第幾段、掛上去的剪紙、簡報裡自己放的照片）
    照片太大，另外放一疊，要看哪張才拿哪張（最下面那一段）。 */
-import { FIRE } from "./site.js?v=2026.12.24.8";
+import { FIRE } from "./site.js?v=2026.12.24.9";
 const KEY = FIRE ? "mh-fire" : "mh-db", OUT = "mh-out", mem = { teacher: {}, room: {} }, subs = new Set();
 let db = null, fire = null, me = false; // me＝這台登入了老師的帳號
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, peek = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
@@ -48,7 +48,7 @@ const take = v => { for (const c in v) { const mine = { ...stuck, ...air, ...wai
 /* ---------- 自己的網站：Firebase ---------- */
 function load() {
   if (fire) return fire; let t;
-  fire = import("./fire.js?v=2026.12.24.8").then(F => { F.line(x => { if ("skew" in x) return set(x); clearTimeout(t); if (x.on) set({ off: false }); else t = setTimeout(set, 4000, { off: true }); }); return F; }); fire.catch(() => { fire = null; }); return fire;
+  fire = import("./fire.js?v=2026.12.24.9").then(F => { F.line(x => { if ("skew" in x) return set(x); clearTimeout(t); if (x.on) set({ off: false }); else t = setTimeout(set, 4000, { off: true }); }); return F; }); fire.catch(() => { fire = null; }); return fire;
 }
 const listen = async F => { const ok = await F.listen(take); if (ok) { const old = peek(OUT); for (const path in old) if (!(path in wait) && !(path in air)) { const [c, id] = path.split("/"); put(c, id, old[path]); } for (const k in peek(OWE)) sendPic(k); } return ok; }; // 上次沒存完的，現在補
 export const warm = () => { if (FIRE) load().then(F => F.gate(), () => { }); }; // 登入頁先載好，按下去才不會被瀏覽器擋
@@ -93,7 +93,7 @@ export async function putPic(k, v) { shots.set(k, v); try { await (await album()
 export async function dropPic(k) { shots.delete(k); try { await (await album()).delete(at(k)); } catch { } if (FIRE && me) load().then(F => F.putPhoto(k, null)).catch(() => { }); }
 
 /* ---------- 備份：老師那一格整份存成檔案，也放得回來。簡報裡自己放的照片也在裡面 ---------- */
-const MINE = /^(todo|note|theme|date|over|prep|link|deck)-[\w-]+$/, used = o => Object.values((o && o.s) || {}).map(x => x && x.ph).filter(Boolean);
+const MINE = /^(todo|note|theme|date|over|prep|link|deck)-[\w-]+$/, used = o => Object.values((o && o.s) || {}).flatMap(x => x ? [x.ph, x.sp] : []).filter(Boolean);
 export const backup = async () => { const T = Object.fromEntries(Object.entries(mem.teacher).filter(([k]) => MINE.test(k))), P = {}; for (const k in T) if (k.startsWith("deck-")) for (const p of used(T[k])) { const v = await pic(p); if (v) P[p] = v; } return JSON.stringify({ app: "maker-helper", teacher: T, photos: P }, null, 1); };
 /* 回傳放回了幾筆；不是備份檔就是 -1 */
 export const restore = text => { let v; try { v = JSON.parse(text); } catch { return -1; } if (!v || v.app !== "maker-helper" || !v.teacher) return -1; const K = Object.entries(v.teacher).filter(([k, x]) => MINE.test(k) && x && typeof x === "object"); for (const [k, x] of K) put("teacher", k, x); for (const [k, x] of Object.entries(v.photos || {})) if (/^\w+$/.test(k) && /^data:image\/jpeg;base64,/.test(x)) putPic(k, x); return K.length; };

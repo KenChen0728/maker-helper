@@ -2,10 +2,10 @@
    寫好的在 plan.js；老師自己改過的（換照片、改字、加一張、拿掉、換順序）記在 deck-課的代號，蓋在上面。
    大螢幕沒有登入，讀不到老師那一格，所以開教室時抄一份到 room/deck，照片抄到 room/pic-…。
    縮圖是 slides.py 先拍好的（slides-paper.webp、slides-beast.webp），plan.js 或 vis.js 改過要重跑一次。 */
-import { PLAN } from "./plan.js?v=2026.12.24.8";
-import { get, put, pic } from "./store.js?v=2026.12.24.8";
-import { theme, kindOf } from "./courses.js?v=2026.12.24.8";
-import { now } from "./klass.js?v=2026.12.24.8";
+import { PLAN } from "./plan.js?v=2026.12.24.9";
+import { get, put, pic } from "./store.js?v=2026.12.24.9";
+import { theme, kindOf } from "./courses.js?v=2026.12.24.9";
+import { now } from "./klass.js?v=2026.12.24.9";
 
 const VER = (import.meta.url.split("?")[1] || ""), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 /* 大螢幕上的字：換行只換在標點後面，不要把「可以」「怎麼」切成兩半。一句比格子還長才會在中間斷 */
@@ -20,7 +20,7 @@ export function steps(id) {
   const P = planOf(id), B = P ? P.steps : [], D = raw(id), S = D.s || {}; let t = 0;
   return keys(B, D).filter(k => !(S[k] || {}).off).map(k => {
     const b = B.find(x => x.id === k), m = S[k] || {}, show = b ? [...b.show] : ["", "", "own"]; if (m.h != null) show[0] = m.h; if (m.p != null) show[1] = m.p; if (m.ph) show[2] = "own";
-    const s = { ...(b || { d: "" }), k, t, m: b ? b.m : +m.m || 0, h: b ? b.h : m.h || "自己加的", show, ph: m.ph || "", th: m.th || "", my: m.d || "", mine: !b, nth: B.indexOf(b) }; t += s.m; return s;
+    const s = { ...(b || { d: "" }), k, t, m: b ? b.m : +m.m || 0, h: b ? b.h : m.h || "自己加的", show, ph: m.ph || "", th: m.th || "", sp: m.sp || "", my: m.d || "", mine: !b, nth: B.indexOf(b) }; t += s.m; return s;
   });
 }
 /* 拿掉的，可以放回來 */
@@ -32,7 +32,7 @@ export function change(id, f) {
   const k = now(), ok = put("teacher", "deck-" + id, D); if (k && k.id === id) lend(id); return ok;
 }
 /* 開教室：把改過的簡報和照片抄給大螢幕 */
-export function lend(id) { const D = get("teacher", "deck-" + id); if (!D) return; put("room", "deck", { ...D, id }); for (const m of Object.values(D.s || {})) if (m.ph && !m.off && !get("room", "pic-" + m.ph)) pic(m.ph).then(v => { const k = now(); if (v && k && k.id === id) put("room", "pic-" + m.ph, v); }); }
+export function lend(id) { const D = get("teacher", "deck-" + id); if (!D) return; put("room", "deck", { ...D, id }); for (const m of Object.values(D.s || {})) for (const p of m.off ? [] : [m.ph, m.sp]) if (p && !get("room", "pic-" + p)) pic(p).then(v => { const k = now(); if (v && k && k.id === id) put("room", "pic-" + p, v); }); }
 
 /* 只給老師看的三行：問大的什麼、問小的什麼、帶孩子要注意什麼 */
 export const asks = s => { const L = [["big", "大的"], ["small", "小的"], ["care", "注意"]].filter(([k]) => s[k]).map(([k, w]) => `<p class="${k}"><b>${w}</b>${s[k]}</p>`).join(""); return L && `<div class="pair">${L}</div>`; };

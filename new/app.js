@@ -1,16 +1,16 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.24.8";
-import { start, watch, state as store } from "./store.js?v=2026.12.24.8";
-import { theme, themes, coming } from "./courses.js?v=2026.12.24.8";
-import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.24.8";
-import { Edit } from "./edit.js?v=2026.12.24.8";
-import { stage } from "./art.js?v=2026.12.24.8";
-import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.24.8";
-import { Show, Desk } from "./show.js?v=2026.12.24.8";
-import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.24.8";
-import { Chase } from "./beast.js?v=2026.12.24.8";
-import * as K from "./klass.js?v=2026.12.24.8";
-import { leave } from "./leave.js?v=2026.12.24.8";
+import { FIRE, VERSION } from "./site.js?v=2026.12.24.9";
+import { start, watch, state as store } from "./store.js?v=2026.12.24.9";
+import { theme, themes, coming } from "./courses.js?v=2026.12.24.9";
+import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.24.9";
+import { Edit } from "./edit.js?v=2026.12.24.9";
+import { stage } from "./art.js?v=2026.12.24.9";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.24.9";
+import { Show, Desk } from "./show.js?v=2026.12.24.9";
+import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.24.9";
+import { Chase } from "./beast.js?v=2026.12.24.9";
+import * as K from "./klass.js?v=2026.12.24.9";
+import { leave } from "./leave.js?v=2026.12.24.9";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake"];

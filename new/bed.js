@@ -1,9 +1,9 @@
 /* 印：噴頭走到哪，線就擠到哪。先描邊，再來回填滿，下一層換個方向，一層一層疊起來。
-   站在機器前面往下看的樣子：板子是平的，列印頭正面對著你，掛在一根橫桿上（照 ARCO 畫，蓋子拿掉，看得到線往下走）。
+   站在機器前面往下看的樣子：板子是平的，列印頭正面對著你，掛在一根橫桿上（照 ARCO 畫，蓋著殼；裡面長什麼樣子，簡報前一張拆開看過了）。
    真的線只有 0.4 公釐寬，這裡畫成 1.7 公釐，才看得到是怎麼擠的；列印頭畫成真的四成大，才不會把窗花擋住。 */
-import { toPath } from "./geo.js?v=2026.12.24.8";
-import { THICK, LAYERS } from "./part.js?v=2026.12.24.8";
-import { OPEN, HOT, TIP, RINGS } from "./head.js?v=2026.12.24.8";
+import { toPath } from "./geo.js?v=2026.12.24.9";
+import { THICK, LAYERS } from "./part.js?v=2026.12.24.9";
+import { COVER, FAN, TIP, RINGS } from "./head.js?v=2026.12.24.9";
 
 const FLAT = .58, TALL = .81, HEAD = .4, HALF = 37, // FLAT＝往前後多扁，TALL＝往上多高
   Q = Math.PI / 4, ROAD = 1.7, GAP = 1.95, still = matchMedia("(prefers-reduced-motion:reduce)");
@@ -20,14 +20,15 @@ function route(loops, g) {
 }
 
 export class Bed {
-  constructor(canvas) { this.cv = canvas; this.x = canvas.getContext("2d"); this.n = 0; this.zoom = 0; this.part = null; new ResizeObserver(() => this.draw()).observe(canvas); }
-  set(part, ink = "red") { this.part = part; this.tint = TINT[ink]; this.path = new Path2D(toPath(part.loops)); this.ways = [route(part.loops, -Q), route(part.loops, Q)]; { const P = part.loops.flat(), r = i => Math.max(...P.map(p => p[i])) - Math.min(...P.map(p => p[i])); this.wide = r(0); this.deep = r(1) * FLAT; } this.n = 0; this.zoom = 0; this.draw(); }
+  constructor(canvas) { this.cv = canvas; this.x = canvas.getContext("2d"); this.n = 0; this.zoom = 0; this.park = 1; this.part = null; new ResizeObserver(() => this.draw()).observe(canvas); }
+  set(part, ink = "red") { this.part = part; this.tint = TINT[ink]; this.path = new Path2D(toPath(part.loops)); this.ways = [route(part.loops, -Q), route(part.loops, Q)]; { const P = part.loops.flat(), r = i => Math.max(...P.map(p => p[i])) - Math.min(...P.map(p => p[i])); this.wide = r(0); this.deep = r(1) * FLAT; } this.n = 0; this.zoom = 0; this.park = 1; this.draw(); }
   /* n 可以有小數：5.4 = 第 6 層走到四成 */
-  to(n) { this.n = Math.max(0, Math.min(LAYERS, n)); if (this.n >= LAYERS) this.zoom = 0; this.draw(); }
+  to(n) { this.n = Math.max(0, Math.min(LAYERS, n)); this.park = this.n ? 0 : 1; if (this.n >= LAYERS) this.zoom = 0; this.draw(); }
   get rim() { return this.n % 1 < this.ways[Math.floor(this.n) % 2].rim; } // 還在描邊
   /* 過了 dt 秒。慢：一秒擠 80 公釐左右，眼睛跟得上；快：一秒一層多 */
   tick(dt, slow) {
     dt = Math.max(0, dt); // 第一格的時間有時候會是負的
+    if (this.park > 0) { this.park = Math.max(0, this.park - dt * 2.2); return this.draw(); } // 還沒開始時停在板子中間，整顆看得到；先移到起點才開始擠
     const way = this.ways[Math.floor(this.n) % 2], next = Math.floor(this.n + 1e-6) + 1, n = this.n + dt * (slow ? 80 / way.len : 1.4); this.n = Math.min(LAYERS, slow ? Math.min(next, n) : n);
     const want = slow && !still.matches && this.n < LAYERS ? 1 : 0; this.zoom += (want - this.zoom) * Math.min(1, dt * (want ? 1.2 : 2.5)); if (this.n >= LAYERS) this.rest(); this.draw();
   }
@@ -48,22 +49,22 @@ export class Bed {
     /* 擠出來的線：底下一條深的，上面一條亮的，看起來是圓圓的一條 */
     const roads = (i, rim, fill, c) => { const lines = (lift, col, wd) => { x.save(); iso(lift); x.clip(this.path, "evenodd"); x.strokeStyle = col; x.lineWidth = wd * 2; x.stroke(rim); x.lineWidth = wd; x.stroke(fill); x.restore(); }; lines(i * up, T.side, ROAD); lines(i * up + up * .62, c, ROAD - .1); x.save(); iso(i * up + up * .75); x.clip(this.path, "evenodd"); x.strokeStyle = T.line; x.lineWidth = .3; x.stroke(fill); x.restore(); };
     for (let i = 0; i < full; i++) { x.save(); iso(i * up); x.fillStyle = T.side; x.fill(this.path, "evenodd"); x.restore(); if (i < full - 1) { x.save(); iso(i * up + up * .62); x.fillStyle = T.top; x.fill(this.path, "evenodd"); x.restore(); } else roads(i, this.ways[i % 2].all[0], this.ways[i % 2].all[1], T.top); }
-    if (this.n >= LAYERS) return; const p = this.head();
+    if (this.n >= LAYERS) return; const p = this.head(), q = this.park * this.park * (3 - 2 * this.park); p[0] *= 1 - q; p[1] += (12 - p[1]) * q;
     if (busy) {
       const { R, edge } = this.ways[full % 2], rim = new Path2D(), fill = new Path2D(), hot = new Path2D(); let left = 9;
       for (let i = 0; i <= p[2]; i++) { const o = R[i].o; if (!o[4]) continue; const q = i < edge ? rim : fill; q.moveTo(o[0], o[1]); if (i === p[2]) q.lineTo(p[0], p[1]); else q.lineTo(o[2], o[3]); } roads(full, rim, fill, T.now);
       if (p[3]) { let e = [p[0], p[1]]; for (let i = p[2]; i >= 0 && left > 0 && R[i].o[4]; i--) { const o = R[i].o, l = Math.hypot(e[0] - o[0], e[1] - o[1]), t = Math.min(1, left / (l || 1)); hot.moveTo(e[0], e[1]); hot.lineTo(e[0] + (o[0] - e[0]) * t, e[1] + (o[1] - e[1]) * t); left -= l; e = [o[0], o[1]]; } x.save(); iso(full * up + up * .7); x.clip(this.path, "evenodd"); x.strokeStyle = T.hot; x.globalAlpha = .75; x.lineWidth = p[2] < edge ? 2.6 : 1.1; x.stroke(hot); x.restore(); } // 剛擠出來的還是熱的
     }
-    head(x, d, cx + p[0] * s, cy - (full + (busy && !p[3] ? 1.6 : .8)) * up + p[1] * s * FLAT, s * HEAD, w, T, p[2] + this.n * 40);
+    head(x, d, cx + p[0] * s, cy - (full + (busy && !p[3] ? 1.6 : .8)) * up + p[1] * s * FLAT, s * HEAD, w, still.matches ? 0 : performance.now() / 130);
   }
 }
 function rr(x, l, t, w, h, r) { x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
-/* 列印頭：後面一根橫桿，上面一條白管子把線送進來。k 是線走到哪，線上的記號跟著往下 */
+/* 列印頭：後面一根橫桿，上面一條白管子把線送進來。k 是風扇轉到哪 */
 const cache = {}, P2 = d => cache[d] = cache[d] || new Path2D(d);
-function head(x, d, X, Y, s, w, T, k) {
+function head(x, d, X, Y, s, w, k) {
   const v = s * TALL; x.setTransform(d, 0, 0, d, 0, 0);
   for (const [a, b, c] of [[-74, -50, "#1f2629"], [-74, -71, "#3a454a"], [-66, -63, "#6d4637"], [-60, -57, "#6d4637"]]) { x.fillStyle = c; x.fillRect(0, Y + a * v, w, (b - a) * v); }
   const top = Y - 110 * v, bend = (X - w / 2) * .5; x.lineCap = "round"; for (const [c, q] of [["#c3cccd", 6.4], ["#eef1ef", 4.2]]) { x.strokeStyle = c; x.lineWidth = q * s; x.beginPath(); x.moveTo(X, top); x.bezierCurveTo(X, top - 46 * v, w / 2 + bend * .4, top - 40 * v, w / 2 + bend * .2, -40); x.stroke(); }
   x.setTransform(d * s, 0, 0, d * v, d * X, d * Y); const all = L => { for (const [p, f, c, q] of L) { if (f) { x.fillStyle = f; x.fill(P2(p), "evenodd"); } if (c) { x.strokeStyle = c; x.lineWidth = q; x.stroke(P2(p)); } } };
-  all(OPEN); x.lineCap = "butt"; x.strokeStyle = T.now === "#ffffff" ? "#f4f6f5" : T.now; x.lineWidth = 3.4; x.beginPath(); x.moveTo(0, -112); x.lineTo(0, -25); x.stroke(); x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 3.4; x.setLineDash([1.4, 9]); x.lineDashOffset = -k * 1.6; x.stroke(); x.setLineDash([]); x.lineCap = "round"; all(RINGS); all(HOT); all(TIP);
+  all(RINGS); all(TIP); all(COVER); x.translate(0, -62); x.rotate(k); all(FAN);
 }

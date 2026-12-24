@@ -1,14 +1,14 @@
-/* 掃描剪紙：像 iPhone 掃描文件那樣。對著剪紙，找到了就描出邊；拿穩一下才拍；
+/* 掃描剪紙：像 iPhone 掃描文件那樣。對著剪紙，夠像剪紙才描出邊（photo.js 的 paperish；桌上的縫、鍵盤不會亂拍）；拿穩一下才拍；
    拍下來先定格，再把剪紙從照片裡拉出來、拉平，變成預覽。
    相機打不開（沒答應、沒有相機、在 Claude 裡）就改用一般的拍照。 */
-import { readCanvas, spot } from "./photo.js?v=2026.12.24.8";
-import { flatten } from "./flat.js?v=2026.12.24.8";
-import { N, PPM } from "./paper.js?v=2026.12.24.8";
-import { Ring } from "./ring.js?v=2026.12.24.8";
+import { readCanvas, spot } from "./photo.js?v=2026.12.24.9";
+import { flatten } from "./flat.js?v=2026.12.24.9";
+import { N, PPM } from "./paper.js?v=2026.12.24.9";
+import { Ring } from "./ring.js?v=2026.12.24.9";
 
 const $ = id => document.getElementById(id), HOLD = 900, nap = ms => new Promise(r => setTimeout(r, ms)), still = matchMedia("(prefers-reduced-motion:reduce)");
 const small = document.createElement("canvas"), sx = small.getContext("2d", { willReadFrequently: true });
-const HINT = { none: "把剪紙放進畫面", edge: "拿遠一點，四邊都要看到", far: "靠近一點", hold: "找到了，拿穩", work: "正在拉平", next: "換下一片", lost: "找不到紙。墊一張顏色不一樣的紙，或按「直接拍」。" };
+const HINT = { none: "把剪紙放在畫面中間", edge: "拿遠一點，四邊都要看到", far: "靠近一點", mid: "放到畫面中間", hold: "找到了，拿穩", work: "正在拉平", next: "換下一片", lost: "找不到紙。墊一張顏色不一樣的紙，或按「直接拍」。" };
 
 export const Scan = {
   /* o：{ file 一般拍照用的格子, use(r) 讀到了要做什麼, keep 預覽時按鈕寫什麼（沒寫就直接交出去）} */
@@ -25,15 +25,22 @@ export const Scan = {
   fit() { const v = $("scV"), c = $("scC"), W = c.clientWidth, H = c.clientHeight, D = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * D) || c.height !== Math.round(H * D)) { c.width = Math.round(W * D); c.height = Math.round(H * D); } const k = Math.max(W / v.videoWidth, H / v.videoHeight), x = c.getContext("2d"); x.setTransform(D, 0, 0, D, 0, 0); return { x, W, H, k, ox: (W - v.videoWidth * k) / 2, oy: (H - v.videoHeight * k) / 2 }; },
   /* 螢幕上看得到的那一塊，畫成一張長邊 size 的圖 */
   grab(c, size) { const v = $("scV"), f = this.fit(), w = f.W / f.k, h = f.H / f.k, z = Math.min(1, size / Math.max(w, h)); c.width = Math.round(w * z); c.height = Math.round(h * z); c.getContext("2d").drawImage(v, -f.ox / f.k, -f.oy / f.k, w, h, 0, 0, c.width, c.height); return c; },
+  /* 從相機裡切出那一塊，四邊多留三成的桌面。back 把切出來的位置換回整張照片的位置 */
+  crop([l, t, r, b], shot) {
+    const v = $("scV"), f = this.fit(), w = f.W / f.k, h = f.H / f.k, X = -f.ox / f.k, Y = -f.oy / f.k, m = .3 * Math.max((r - l) * w, (b - t) * h), x0 = Math.max(0, X + l * w - m), y0 = Math.max(0, Y + t * h - m), x1 = Math.min(v.videoWidth, X + r * w + m), y1 = Math.min(v.videoHeight, Y + b * h + m), z = Math.min(1, 1100 / Math.max(x1 - x0, y1 - y0)), k = shot.width / w, c = document.createElement("canvas");
+    c.width = Math.round((x1 - x0) * z); c.height = Math.round((y1 - y0) * z); c.getContext("2d").drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height); const px = q => (x0 + q / z - X) * k, py = q => (y0 + q / z - Y) * k; return { c, back: o => ({ l: px(o.l), r: px(o.r), t: py(o.t), b: py(o.b) }) };
+  },
+  /* 自己按「直接拍」的：拍到的那一塊像不像剪紙 */
+  like(shot) { const z = 300 / Math.max(shot.width, shot.height), c = document.createElement("canvas"); c.width = Math.round(shot.width * z); c.height = Math.round(shot.height * z); const x = c.getContext("2d"); x.drawImage(shot, 0, 0, c.width, c.height); return !!spot(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height).sure; },
   async look(run) {
-    let last = null, since = 0, lost = performance.now();
+    let last = null, since = 0, lost = performance.now(), rim = lost, sure = -1e9;
     while (run === this.run && $("scan").className === "live") {
       const v = $("scV"); if (!v.videoWidth || document.hidden) { await nap(200); continue; }
       const t0 = performance.now(); this.grab(small, 300); const w = small.width, h = small.height, s = spot(sx.getImageData(0, 0, w, h).data, w, h), now = performance.now(), f = this.fit(); f.x.clearRect(0, 0, f.W, f.H);
-      if (!s.mask) { last = null; this.gone = true; if (s.why === "edge") { this.say(HINT.edge); lost = now; } else this.say(now - lost > 6000 ? HINT.lost : this.more ? HINT.next : HINT.none); }
+      if (s.sure) sure = now; if (!s.mask || now - sure > 450) { last = null; this.gone = true; if (s.why !== "edge") rim = now; const cut = now - rim > 800; if (cut) lost = now; this.say(cut ? HINT.edge : now - lost > 6000 ? HINT.lost : this.more ? HINT.next : HINT.none); } // 連續碰到邊才說拿遠一點，字才不會一直跳
       else {
         lost = now; const S = Math.max(s.r - s.l, s.b - s.t), p = [(s.l + s.r) / 2, (s.t + s.b) / 2, S, s.count ** .5], move = last ? Math.max(...p.map((q, i) => Math.abs(q - last[i]))) / S : 1; if (move > .035) since = now; last = last && move <= .035 ? last.map((q, i) => q * .8 + p[i] * .2) : p;
-        if (this.gone === "same" && this.old && Math.max(...p.map((q, i) => Math.abs(q - this.old[i]))) > S * .4) this.gone = true; const near = S > Math.min(w, h) * .3, go = near && this.gone !== "same" ? Math.min(1, (now - since) / HOLD) : 0; this.trace(f, s, w, h, go); this.say(this.gone === "same" ? HINT.next : near ? HINT.hold : HINT.far); if (go >= 1) { this.old = p; return this.snap(run); }
+        if (this.gone === "same" && this.old && Math.max(...p.map((q, i) => Math.abs(q - this.old[i]))) > S * .4) this.gone = true; const near = S > Math.min(w, h) * .36, mid = Math.abs(p[0] / w - .5) < .34 && Math.abs(p[1] / h - .5) < .34, go = near && mid && this.gone !== "same" ? Math.min(1, (now - since) / HOLD) : 0; this.trace(f, s, w, h, go); this.say(this.gone === "same" ? HINT.next : !near ? HINT.far : mid ? HINT.hold : HINT.mid); if (go >= 1) { this.old = p; return this.snap(run, [s.l / w, s.t / h, s.r / w, s.b / h]); }
       }
       await nap(Math.max(30, 130 - (performance.now() - t0)));
     }
@@ -42,12 +49,13 @@ export const Scan = {
   trace(f, s, w, h, go) {
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), I = x.createImageData(w, h), m = s.mask; for (let i = 0; i < m.length; i++) if (m[i]) { const e = !m[i - 1] || !m[i + 1] || !m[i - w] || !m[i + w] || !m[i - w - 1] || !m[i + w + 1]; I.data[4 * i] = 240; I.data[4 * i + 1] = 182; I.data[4 * i + 2] = 77; I.data[4 * i + 3] = e ? 255 : 30 + go * 150; } x.putImageData(I, 0, 0); f.x.drawImage(c, 0, 0, f.W, f.H);
   },
-  async snap(run) {
-    const el = $("scan"), shot = $("scF"); this.grab(shot, 1100); $("scV").pause(); el.className = "freeze"; this.say(HINT.work); await nap(still.matches ? 30 : 180); if (run !== this.run) return;
-    let r; try { r = readCanvas(shot); } catch { r = { why: "none" }; } if (!r.F) return this.again(r.why === "edge" ? HINT.edge : HINT.lost);
-    const box = r.box, raw = r.F; const z = flatten(raw); r = { ...z, how: r.how }; if (run !== this.run) return; await this.fly(shot, box, raw, r.F); if (run !== this.run) return; this.r = r;
+  /* at：剛剛描出來的那一塊（佔畫面幾成）。只讀那一塊和旁邊一點點，描到什麼就拍到什麼，也比整個畫面清楚。自己按「直接拍」的沒有 at，看整個畫面 */
+  async snap(run, at) {
+    const el = $("scan"), shot = $("scF"); this.grab(shot, 1100); const cut = at && this.crop(at, shot); $("scV").pause(); el.className = "freeze"; this.say(HINT.work); await nap(still.matches ? 30 : 180); if (run !== this.run) return;
+    let r = {}; if (cut) try { r = readCanvas(cut.c); if (r.F) r.box = cut.back(r.box); } catch { r = {}; } if (!r.F) try { r = readCanvas(shot); } catch { r = { why: "none" }; } if (!r.F) return this.again(r.why === "edge" ? HINT.edge : HINT.lost);
+    const box = r.box, raw = r.F, odd = !at && !this.like(shot); const z = flatten(raw); r = { ...z, how: r.how }; if (run !== this.run) return; await this.fly(shot, box, raw, r.F); if (run !== this.run) return; this.r = r;
     if (!this.o.keep) { const o = this.o; this.close(); return o.use(r); }
-    const bad = r.n === 1; el.className = "done"; this.ring(r); this.say(bad ? "看起來歪歪的。壓平一點，從正上方再掃一次。" : "點圓點，可以換掛環的位置。"); $("scA").textContent = bad ? "還是用這一片" : "再掃一次"; $("scB").textContent = bad ? "再掃一次" : this.o.keep; $("scB").focus({ preventScroll: true });
+    const bad = r.bad = r.n === 1 || odd && !r.n; el.className = "done"; this.ring(r); this.say(bad ? odd ? "這個不像剪紙。放到畫面中間，再掃一次。" : "看起來歪歪的。壓平一點，從正上方再掃一次。" : "點圓點，可以換掛環的位置。"); $("scA").textContent = bad ? "還是用這一片" : "再掃一次"; $("scB").textContent = bad ? "再掃一次" : this.o.keep; $("scB").focus({ preventScroll: true });
   },
   /* 剪紙從照片裡拉出來：先蓋在原本的位置，再移到中間，一邊變平 */
   async fly(shot, box, raw, flat) {
@@ -63,7 +71,7 @@ export const Scan = {
   bind() {
     this.ok = 1; $("scX").addEventListener("click", () => this.close()); $("scG").addEventListener("click", () => { if ($("scan").className === "nocam") { const f = this.o.file; this.close(); return f.click(); } if ($("scan").className === "live" && $("scV").videoWidth) { this.run++; this.snap(this.run); } });
     const keep = () => { const r = this.r; this.o.use(r); this.more = true; this.gone = "same"; this.again(); }, redo = () => { this.gone = true; this.again(); };
-    $("scB").addEventListener("click", () => this.r.n === 1 ? redo() : keep()); $("scA").addEventListener("click", () => this.r.n === 1 ? keep() : redo());
+    $("scB").addEventListener("click", () => this.r.bad ? redo() : keep()); $("scA").addEventListener("click", () => this.r.bad ? keep() : redo());
     addEventListener("hashchange", () => this.close()); $("scan").addEventListener("keydown", e => { if (e.key === "Escape") this.close(); }); addEventListener("pagehide", () => this.close());
     document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("scan").hidden && $("scan").className === "live") $("scV").play().catch(() => { }); });
   }
