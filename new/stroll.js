@@ -2,12 +2,13 @@
    同一台機器人，換腳、換腳尖、換屁股、換快慢，照力學算給孩子看（gait.js）。
    在滑的地方留下紅色刮痕，抓住的地方留下綠色腳印。一次只換一格，才知道是哪一格有用。
    挑好了按「照這樣換」，去 body.js 看怎麼拆、怎麼裝；裝好了，連著的主機可以真的走 5 圈，跟電腦算的比。
-   孩子那一頁（Stroll）和大螢幕的簡報（vis.js 的 feet）用同一條跑道（Track）。 */
-import { Walker, LEGS, AXLE, TAIL } from "./gait.js?v=2026.12.24.15";
-import { ROD, cannot, same } from "./robot.js?v=2026.12.24.15";
-import { laps } from "./spike.js?v=2026.12.24.15";
-import { Line } from "./link.js?v=2026.12.24.15";
-import { Kit } from "./body.js?v=2026.12.24.15";
+   孩子那一頁（Stroll）和大螢幕的簡報（vis.js 的 feet）用同一條跑道（Track）。
+   這是兩隻腳划的那一台（paddle）；四隻腳的在 pace.js。 */
+import { Walker, LEGS, AXLE, TAIL } from "./gait.js?v=2026.12.25.1";
+import { ROD, same } from "./robot.js?v=2026.12.25.1";
+import { laps } from "./spike.js?v=2026.12.25.1";
+import { Line } from "./link.js?v=2026.12.25.1";
+import { Bot, Kit } from "./bots.js?v=2026.12.25.1";
 
 const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; }, f = n => n.toFixed(1), still = matchMedia("(prefers-reduced-motion:reduce)");
 const YEL = "#e6b63d", BONE = "#efeadc", AZU = "#5fb0cb", DIM = "#41899f", INK = "#1b2329", RED = "#e0614c", OK = "#8fbf9a";
@@ -99,7 +100,7 @@ const swap = `<svg class="sw" viewBox="0 0 16 16" aria-hidden="true"><path d="M3
 const TRY = "走走看", REAL = "真的走 5 圈", SWAP = "照這樣換";
 export const Stroll = {
   enter() {
-    if (!this.t) this.init(); this.on = true; Line.on = (e, x) => this.hear(e, x); Line.ready(); this.t.fit(); const N = Kit.s.now; this.real = false;
+    if (!this.t) this.init(); this.on = true; Line.kind = Bot.now; Line.on = (e, x) => this.hear(e, x); Line.ready(); this.t.fit(); const N = Kit.s.now; this.real = false;
     if (Kit.s.swapped) { Kit.put({ swapped: false }); this.S = { ...this.S, legs: N.legs, shoe: N.shoe, tail: N.tail }; this.t.set(this.S); this.show(); this.say("換好了", Line.linked ? "先讓電腦算一次，再讓真的走 5 圈，比比看。" : "先讓電腦走一次，再去連主機，讓真的走。"); $("wkG").textContent = TRY; } this.foot();
   },
   leave() { this.on = false; Line.on = () => { }; this.stop(); if (Line.hub && Line.hub.running) Line.stop(); },
@@ -116,8 +117,8 @@ export const Stroll = {
   get want() { const { legs, shoe, tail } = this.S; return { legs, shoe, tail, eye: Kit.s.now.eye }; },
   foot() { const b = $("wkR"), same1 = same(this.want, Kit.s.now), run = Line.hub && Line.hub.running; b.textContent = Line.busy ? "正在傳" : !same1 ? SWAP : run ? "停住" : Line.linked ? REAL : "連上主機"; b.disabled = !!Line.busy; b.classList.toggle("ready", !same1 || Line.linked); },
   other() {
-    const t = $("wkR").textContent; if (t === SWAP) { const to = this.want, no = cannot(to); if (no) return this.say("這樣裝不起來", no); Kit.put({ to, j: 0, from: "" }); return void (location.hash = "beastswap"); }
-    if (t === "停住") { this.real = false; this.say("停住了", "放回起跑線，再走一次。"); return Line.stop(); } if (!Line.linked) return void (location.hash = "beastlink"); this.stop(); if (Line.legs < 2) return this.say("找不到馬達", "兩條馬達線都要插到底。"); this.real = true; this.say("看真的那一台", "從起跑線開始，走完 5 圈會自己停。"); Line.run((p, turn) => laps({ speed: PACE[this.S.speed], turn }, p)).then(ok => { if (!ok && Line.linked) this.say("沒有傳成功", "再按一次。"); });
+    const t = $("wkR").textContent; if (t === SWAP) { Kit.put({ to: this.want, j: 0, from: "" }); return Bot.to("swap"); }
+    if (t === "停住") { this.real = false; this.say("停住了", "放回起跑線，再走一次。"); return Line.stop(); } if (!Line.linked) return Bot.to("link"); this.stop(); if (Line.legs < 2) return this.say("找不到馬達", "兩條馬達線都要插到底。"); this.real = true; this.say("看真的那一台", "從起跑線開始，走完 5 圈會自己停。"); Line.run((p, turn) => laps({ speed: PACE[this.S.speed], turn }, p)).then(ok => { if (!ok && Line.linked) this.say("沒有傳成功", "再按一次。"); });
   },
   hear(e) { if (!this.on) return; if (e === "parts") return; if (e === "gone") { this.real = false; this.say("斷線了", Line.fail); } if (Line.broke && (e === "stop" || e === "state")) { this.real = false; this.say("牠停住了", "看馬達的線有沒有插緊，再按一次。"); } else if (e === "stop" && this.real) { this.real = false; this.say("走完了，量量看", `電腦算的是 ${Track.far(this.S)} 公分，你們量到幾公分？`); } this.foot(); },
   turn(k) {

@@ -1,25 +1,30 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）；會不會走是照力學算的（gait.js）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.24.15";
-import { SAMPLES } from "./samples.js?v=2026.12.24.15";
-import { Bed } from "./bed.js?v=2026.12.24.15";
-import { LAYERS } from "./part.js?v=2026.12.24.15";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.24.15";
-import { toPath } from "./geo.js?v=2026.12.24.15";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.24.15";
-import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.24.15";
-import { steps as build, START as BODY, solids, angle, count, ROD } from "./robot.js?v=2026.12.24.15";
-import { bag, still as frame } from "./body.js?v=2026.12.24.15";
-import { brick } from "./link.js?v=2026.12.24.15";
-import { beam } from "./bench.js?v=2026.12.24.15";
-import { asset } from "./deck.js?v=2026.12.24.15";
-import * as HEAD from "./head.js?v=2026.12.24.15";
-import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.24.15";
-import { pic } from "./store.js?v=2026.12.24.15";
-import { Street } from "./street.js?v=2026.12.24.15";
-import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.24.15";
+import { Paper, autoCut } from "./paper.js?v=2026.12.25.1";
+import { SAMPLES } from "./samples.js?v=2026.12.25.1";
+import { Bed } from "./bed.js?v=2026.12.25.1";
+import { LAYERS } from "./part.js?v=2026.12.25.1";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.25.1";
+import { toPath } from "./geo.js?v=2026.12.25.1";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.25.1";
+import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.25.1";
+import { Lane, far, trot, knee } from "./pace.js?v=2026.12.25.1";
+import { WAYS, whole, START as WALK } from "./four.js?v=2026.12.25.1";
+import { ROD } from "./robot.js?v=2026.12.25.1";
+import { BOTS } from "./bots.js?v=2026.12.25.1";
+import { bag, still as frame } from "./body.js?v=2026.12.25.1";
+import { brick } from "./link.js?v=2026.12.25.1";
+import { beam, portrait } from "./bench.js?v=2026.12.25.1";
+import { asset } from "./deck.js?v=2026.12.25.1";
+import * as HEAD from "./head.js?v=2026.12.25.1";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.25.1";
+import { pic } from "./store.js?v=2026.12.25.1";
+import { Street } from "./street.js?v=2026.12.25.1";
+import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.25.1";
 
+/* 這一張畫的是哪一台年獸 */
+const which = step => BOTS[step && step.bot] || BOTS.beast;
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
 /* 打開以後的小圖：摺 k 次打一個洞 */
@@ -125,28 +130,43 @@ export const VIS = {
     const F = [[maskPath(), "#3d7b7d", "#54999a"], ["M0 -12L3 -9.4L7 -17L9.4 -8L15 -9L11.6 -3L15.4 1L10.8 3.4L12 9.6L7 8L4.6 13L2 9.4L0 11ZM0 5.2L1.4 6.9L2.8 5.2L4.2 6.9L5.6 5.2L6.4 7.8L0 8.4Z", "#b9812b", "#dba03e"], [hair + "M0 5H4.8V7.4H0Z", "#8a4b62", "#a9647b"]];
     box.innerHTML = svg("-20 -20 124 38", `<defs><clipPath id="${id}"><path d="M0 -30H40V30H0Z"/></clipPath></defs>` + F.map(([d, a, b], i) => `<g transform="translate(${i * 42} 0)"><g clip-path="url(#${id})"><path d="${d}${eyes}" fill="${a}" fill-rule="evenodd"/></g><g class="flap"><g transform="scale(-1 1)" clip-path="url(#${id})"><path d="${d}${eyes}" fill="${b}" fill-rule="evenodd"/></g></g><path d="M0 -14V12" stroke="#0f1a20" stroke-width=".22" stroke-dasharray="1 .8"/></g>`).join("")); let k = c.n || 0; const set = n => { k = n; box.classList.toggle("open", k % 2 === 1); }; set(k); return n => set(n ?? k + 1);
   },
-  /* 認識零件：只用到 8 種。先找齊，再學怎麼數孔，再學插銷怎麼插才算好 */
-  parts(box, c) {
-    const T = [[false, "一個人唸，一個人找。找齊了舉手。"], ["孔要從頭開始數", "第 1 孔、第 2 孔、第 3 孔……大家一起數。"], ["插銷要插到底", "剛好露出一半，就對了。"]], txt = (x, y, t, z = 1, c = "#20282b") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-family="Iansui W, serif" fill="${c}">${t}</text>`;
-    const holes = () => svg("-1.6 -2.4 12.4 9.6", beam(ROD.Z.h, "#1b2329", [0, 9]) + ROD.Z.h.map(([x, y], i) => txt(i < 7 ? x : x + 1.15, i < 7 ? -1 : -y + .36, i + 1, i === 1 || i === 3 ? 1.25 : .95)).join("") + [1, 3].map(i => `<circle cx="${i}" cy="0" r=".62" fill="none" stroke="#e8a92f" stroke-width=".2"/>`).join("") + txt(4.6, 6.4, "第 2 孔和第 4 孔", 1.15));
-    const pin = (x, y, ok) => `<g transform="translate(${x} 0)"><rect x="-2.600" y="0" width="5.200" height="3" rx=".200" fill="#e6b63d"/><rect x="-.340" y="0" width=".680" height="1.080" fill="#8a6717"/><rect x="-.290" y="${y}" width=".580" height="2" rx=".120" fill="#20292f"/><rect x="-.420" y="${y + .940}" width=".840" height=".120" rx=".040" fill="#5d6c75"/>${txt(0, 4.300, ok ? "插到底了" : "還沒插到底", .95)}<path d="${ok ? "M-.550 -2.350L-.150 -1.900L.650 -2.950" : "M-.480 -3L.480 -2.040M.480 -3L-.480 -2.040"}" fill="none" stroke="${ok ? "#2f8059" : "#c1392d"}" stroke-width=".240" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-    let k; const set = n => { k = n % 3; box.dataset.k = k; box.innerHTML = k ? k > 1 ? svg("-3.6 -3.6 13.200 8.600", pin(0, -1.420, false) + pin(6, -1, true)) : holes() : bag(count(BODY).map(q => [q.k, q.c]), 11); c.done(T[k][0]); c.say(T[k][1]); }; set(c.n || 0); return n => set(n ?? k + 1);
+  /* 動物怎麼走路：四個腳印，斜對角的兩隻一起動；再看樂高的年獸走，最後看腳尖畫的圈 */
+  gait(box, c) {
+    const paw = `<path d="M0 -1.6C2.600 -1.6 4.600 .600 4.600 3C4.600 5.200 2.800 5.400 1.500 5C.500 4.700 -.500 4.700 -1.500 5C-2.800 5.400 -4.600 5.200 -4.600 3C-4.600 .600 -2.600 -1.6 0 -1.6Z"/><ellipse cx="-5" cy="-2.300" rx="1.350" ry="1.900" transform="rotate(-24 -5 -2.300)"/><ellipse cx="-1.900" cy="-5" rx="1.450" ry="2.100" transform="rotate(-8 -1.900 -5)"/><ellipse cx="1.900" cy="-5" rx="1.450" ry="2.100" transform="rotate(8 1.900 -5)"/><ellipse cx="5" cy="-2.300" rx="1.350" ry="1.900" transform="rotate(24 5 -2.300)"/>`, P = [["a", 0, -1, "左前"], ["b", 0, 1, "右前"], ["b", -1, -1, "左後"], ["a", -1, 1, "右後"]];
+    const prints = `<div class="paws">${svg("-62 -34 124 68", `<path d="M-58 0H52" stroke="#4a5d67" stroke-width=".7" stroke-dasharray="3 3"/><path d="M50 -3.500L58 0L50 3.500Z" fill="#4a5d67"/>` + P.map(([k, x, y, t]) => `<g class="paw ${k}" transform="translate(${18 + x * 44} ${y * 15})"><g><g transform="rotate(90) scale(1.450)">${paw}</g></g><text x="0" y="${y * 15 + (y > 0 ? 1 : 3)}" text-anchor="middle" font-size="6.600" font-family="Iansui W, serif">${t}</text></g>`).join("")) }</div>`;
+    let j = c.n || 0, lane = null; const T = [false, "斜對角的兩隻，一起動", "年獸也是這樣走", "腳尖畫出扁扁的圈"], S = ["趴下來爬爬看，哪兩隻一起動？", "左前和右後一起，右前和左後一起。", "兩隻腳踩著，兩隻腳抬起來，才不會倒。", "綠色踩著往後推，紅色抬起來往前跨。"];
+    const set = () => { const k = j % 4; if (k < 2) { if (lane) { lane.stop(); lane = null; } if (!box.querySelector(".paws")) box.innerHTML = prints; box.firstChild.classList.toggle("go", k === 1); } else { if (!lane) { box.innerHTML = `<div class="full"></div>`; lane = new Lane(box.firstChild); lane.b.tick = () => { if (!c.alive()) lane.b.stop(); }; lane.b.set(whole(WALK)); } lane.b.svg.classList.toggle("bare", k === 2); lane.b.speed = k === 2 ? .8 : .45; lane.b.play(); } c.done(T[k]); c.say(S[k]); };
+    set(); return n => { j = n ?? j + 1; set(); };
+  },
+  /* 認識零件：這一台用到的每一種。先找齊，再學怎麼數孔，再學插銷怎麼插才算好 */
+  parts(box, c, step) {
+    const B = which(step), four = B.id === "beast", L = B.count(B.START), T = [[false, "一個人唸，一個人找。找齊了舉手。"], four ? ["從腳尖開始數孔", "第 1 孔、第 2 孔、第 3 孔……第 6 孔是膝蓋。"] : ["孔要從頭開始數", "第 1 孔、第 2 孔、第 3 孔……大家一起數。"], ["插銷要插到底", four ? "黑色露出一半，藍色露出兩格，就對了。" : "剛好露出一半，就對了。"]], txt = (x, y, t, z = 1, c = "#20282b") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-family="Iansui W, serif" fill="${c}">${t}</text>`, ring = (x, y) => `<circle cx="${x}" cy="${y}" r=".62" fill="none" stroke="#e8a92f" stroke-width=".2"/>`;
+    const holes = () => four ? svg("-1.8 -2.7 12.800 8.6", beam(ROD.Z.h, "#1b2329", [0, 9]) + ROD.Z.h.map(([x, y], i) => i < 7 ? txt(x, -1, i + 1, i === 5 ? 1.25 : .95) : "").join("") + ring(5, 0) + ring(8, 3) + txt(0, 2.100, "腳尖", 1.2) + txt(4.900, 2.100, "膝蓋", 1.2) + txt(4.100, 4.300, "插藍色插銷", 1.1) + `<path d="M8.100 3.600L7.300 3.300" stroke="#e8a92f" stroke-width=".14"/>`) : svg("-1.6 -2.4 12.4 9.6", beam(ROD.Z.h, "#1b2329", [0, 9]) + ROD.Z.h.map(([x, y], i) => txt(i < 7 ? x : x + 1.15, i < 7 ? -1 : -y + .36, i + 1, i === 1 || i === 3 ? 1.25 : .95)).join("") + ring(1, 0) + ring(3, 0) + txt(4.6, 6.4, "第 2 孔和第 4 孔", 1.15));
+    const pin = (x, y, ok, blue) => { const c = blue ? "#3f86c9" : "#20292f", h = blue ? 3 : 2; return `<g transform="translate(${x} 0)"><rect x="-1.700" y="0" width="3.400" height="3" rx=".200" fill="#e6b63d"/><rect x="-.340" y="0" width=".680" height="1.080" fill="#8a6717"/><rect x="-.290" y="${y}" width=".580" height="${h}" rx=".120" fill="${c}"/>${Array.from({ length: h - 1 }, (_, i) => `<rect x="-.420" y="${y + i + .940}" width=".840" height=".120" rx=".040" fill="${blue ? "#9cc3e6" : "#5d6c75"}"/>`).join("")}${txt(0, 4.300, ok ? blue ? "藍色露出兩格" : "黑色露出一半" : "還沒插到底", .78)}<path d="${ok ? "M-.550 -3.250L-.150 -2.800L.650 -3.850" : "M-.480 -3.900L.480 -2.940M.480 -3.900L-.480 -2.940"}" fill="none" stroke="${ok ? "#2f8059" : "#c1392d"}" stroke-width=".240" stroke-linecap="round" stroke-linejoin="round"/></g>`; };
+    let k; const set = n => { k = n % 3; box.dataset.k = k; box.classList.toggle("many", L.length > 8); box.innerHTML = k ? k > 1 ? svg(four ? "-2.700 -4.500 15.400 9.300" : "-2.600 -4.500 10 9.300", pin(0, -1.420, false) + pin(5, -1, true) + (four ? pin(10, -2, true, true) : "")) : holes() : bag(L.map(q => [q.k, q.c]), 11); c.done(T[k][0]); c.say(T[k][1]); }; set(c.n || 0); return n => set(n ?? k + 1);
   },
   /* 蓋身體：跟孩子電腦上是同一份步驟。大螢幕用立體的，零件一個一個飛進來；手機、還沒載到、畫不出來，就用拍好的 */
-  onebyone(box, c) {
-    const L = build(), N = L.length; let k = (c.n || 0) % N, b = null; const pic = () => { box.innerHTML = frame(k); }, tell = () => { const x = L[k]; c.done(k ? `${k}. ${x.h}` : x.h); c.say(c.small ? k ? `第 ${k} 步：${x.h}` : x.h : x.p); if (c.bag) c.bag(k && x.take ? bag(x.take, 13) : ""); };
-    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.24.15").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; b.load(solids(BODY), { angle: angle(BODY) }); b.step(L, k, true); }).catch(() => { });
+  onebyone(box, c, step) {
+    const B = which(step), L = B.steps(), N = L.length; let k = (c.n || 0) % N, b = null; const pic = () => { box.innerHTML = frame(k, B); }, tell = () => { const x = L[k]; c.done(k ? `${k}. ${x.h}` : x.h); c.say(c.small ? k ? `第 ${k} 步：${x.h}` : x.h : x.b || x.p); if (c.bag) c.bag(k && x.take ? bag(x.take, 13) : ""); };
+    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.25.1").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; B.mount(b, B.view(B.START)); b.step(L, k, true); }).catch(() => { });
     return n => { const was = k; k = (n ?? k + 1) % N; tell(); b ? b.step(L, k, k !== was + 1) : pic(); };
   },
-  /* 連主機：四步，一步一步按。最後一張看腳往哪邊踩 */
-  hubon(box, c) {
-    const S = [["大按鈕按一下", "開機，燈會亮"], ["藍牙鍵按一下", "在右上角，燈會閃"], ["電腦按「連接主機」", "選你們盒子上的號碼，再按配對"], ["放在地上，走三秒", "腳從前面踩下去，就對了"]], row = (y, t, on) => `<rect x="8" y="${y}" width="98" height="21" rx="4" fill="${on ? "#d5e2f2" : "#fbf9f2"}"/>${word(57, y + 15, 13, t)}`, pick = `<svg viewBox="0 0 114 152" aria-hidden="true"><rect x="2" y="6" width="110" height="140" rx="8" fill="#fbf9f2"/>${word(57, 28, 13, "選主機")}<path d="M8 36H106" stroke="#cfc9b8"/>${row(42, "1 號")}${row(66, "2 號")}${row(90, "3 號", true)}<rect x="60" y="118" width="46" height="21" rx="5" fill="#3a72b5"/>${word(83, 133, 12.5, "配對", "#fff")}</svg>`;
-    let k; const set = n => { k = n % 4; box.innerHTML = `<div class="plugs"><div class="pp">${k > 2 ? treading() : k > 1 ? pick : brick(true, k + 1)}</div><ol>${S.map(([a, b], i) => `<li class="${i === k ? "on" : i < k ? "did" : ""}"><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join("")}</ol></div>`; c.say(c.small ? `${S[k][0]}，${S[k][1]}` : ""); }; set(c.n || 0); return n => set(n ?? k + 1);
+  /* 連主機：一步一步按。四隻腳的多一步：先把腳站直。最後一張看牠往哪邊走 */
+  hubon(box, c, step) {
+    const B = which(step), S = [["大按鈕按一下", "開機，燈會亮"], ["藍牙鍵按一下", "在右上角，燈會閃"], ["電腦按「連接主機」", "選你們盒子上的號碼，再按配對"], ...(B.aim ? [["四隻腳站直", "兩根藍色插銷都在最上面"], ["放在地上，走走看", "鼻子那一頭走在前面，就對了"]] : [["放在地上，走三秒", "腳從前面踩下去，就對了"]])], N = S.length, row = (y, t, on) => `<rect x="8" y="${y}" width="98" height="21" rx="4" fill="${on ? "#d5e2f2" : "#fbf9f2"}"/>${word(57, y + 15, 13, t)}`, pick = `<svg viewBox="0 0 114 152" aria-hidden="true"><rect x="2" y="6" width="110" height="140" rx="8" fill="#fbf9f2"/>${word(57, 28, 13, "選主機")}<path d="M8 36H106" stroke="#cfc9b8"/>${row(42, "1 號")}${row(66, "2 號")}${row(90, "3 號", true)}<rect x="60" y="118" width="46" height="21" rx="5" fill="#3a72b5"/>${word(83, 133, 12.5, "配對", "#fff")}</svg>`;
+    let k, m = null; const set = n => { k = n % N; if (m) { m.stop(); m = null; } const last = k === N - 1; box.innerHTML = `<div class="plugs${B.aim ? " five" : ""}"><div class="pp${B.aim && k > 2 ? " big" : ""}">${last ? B.aim ? `<div class="full"></div>` : treading() : k === 3 ? frame(0, B) : k > 1 ? pick : brick(true, k + 1)}</div><ol>${S.map(([a, b], i) => `<li class="${i === k ? "on" : i < k ? "did" : ""}"><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join("")}</ol></div>`; if (last && B.aim) { m = trot(box.querySelector(".full")); m.tick = () => { if (!c.alive()) m.stop(); }; } c.say(c.small ? `${S[k][0]}，${S[k][1]}` : ""); }; set(c.n || 0); return n => set(n ?? k + 1);
   },
   /* 換一個地方再走一次：挑、換、量，一格一格亮 */
-  change(box, c) {
-    const ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#e8a92f" stroke-width="4"/>`, ruler = Array.from({ length: 13 }, (_, i) => `M${-20 + i * 15} 12V${i % 5 ? 18 : 23}`).join(""), P = [["挑一個地方", "腳、腳尖、屁股，只換一個", svg("-34 -112 196 150", robot({ ...FIRST, shoe: "soft" }) + ring(100, -20, 25) + ring(131, 10, 15) + ring(-4, 0, 20))], ["照著換", "電腦會教怎麼拆、怎麼裝", frame(8)], ["走 5 圈，量量看", "真的走了幾公分？", svg("-34 -112 196 150", robot({ ...FIRST, shoe: "soft" }) + `<path d="M-34 12H162V38H-34Z" fill="#e8c878"/><path d="${ruler}" stroke="#20282b" stroke-width="2"/>`)]];
+  change(box, c, step) {
+    const B = which(step), four = B.aim, ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#e8a92f" stroke-width="4"/>`, ruler = Array.from({ length: 13 }, (_, i) => `M${-20 + i * 15} 12V${i % 5 ? 18 : 23}`).join("");
+    const P = four ? [["挑一種插法", "只換膝蓋的插銷", `<div class="knees">${WAYS.slice(0, 3).map(w => `<span>${knee(w)}<small>${w.n}</small></span>`).join("")}</div>`], ["照著換", "電腦會教，四隻腳都要換", frame(9, B)], ["走 5 圈，量量看", "真的走了幾公分？", svg("-15 -14.6 30 17.600", portrait(whole(WALK), .18) + `<path d="M-15 0H15V3H-15Z" fill="#e8c878"/><path d="${Array.from({ length: 25 }, (_, i) => `M${-15 + i * 1.25} 0V${i % 5 ? .9 : 1.6}`).join("")}" stroke="#20282b" stroke-width=".16"/>`)]] : [["挑一個地方", "腳、腳尖、屁股，只換一個", svg("-34 -112 196 150", robot({ ...FIRST, shoe: "soft" }) + ring(100, -20, 25) + ring(131, 10, 15) + ring(-4, 0, 20))], ["照著換", "電腦會教怎麼拆、怎麼裝", frame(8, B)], ["走 5 圈，量量看", "真的走了幾公分？", svg("-34 -112 196 150", robot({ ...FIRST, shoe: "soft" }) + `<path d="M-34 12H162V38H-34Z" fill="#e8c878"/><path d="${ruler}" stroke="#20282b" stroke-width="2"/>`)]];
     box.innerHTML = `<ol class="trio">${P.map(([a, b, p], i) => `<li><div>${p}</div><b>${i + 1}. ${a}</b><span>${b}</span></li>`).join("")}</ol>`; const L = [...box.querySelectorAll("li")]; let k; const set = n => { k = n % 3; L.forEach((e, i) => e.className = i === k ? "on" : i < k ? "did" : ""); c.say(c.small ? P[k][1] : ""); }; set(c.n || 0); return n => set(n ?? k + 1);
+  },
+  /* 只換一孔，會怎樣：點一下出題，再點一下讓牠走，左上角記下每一種走多遠（跟孩子那一頁同一條跑道） */
+  onepin(box, c) {
+    const A = ["腳尖的圈，扁扁長長的", "差不多遠", "抬得高，走得近", "腳抬不起來，原地踏步"], Q = WAYS.map((w, i) => ({ S: { way: w.id, eye: "no" }, q: i ? w.n + "呢？" : "", a: A[i], n: w.n })), lane = new Lane(box); let j = c.n || 0; const list = n => lane.list(Q.slice(0, n).map(q => [q.n, far(q.S)]));
+    const set = play => { const s = j % 8, e = s >> 1, x = Q[e], told = () => { list(e + 1); c.done(x.a); c.say(`${c.small ? x.a + "，" : ""}${far(x.S) > 1 ? `轉 5 圈，走了 ${far(x.S)} 公分。` : "轉了 5 圈，還在原地。"}`); }; if (s % 2 === 0) { lane.set(x.S, e ? Q[0].S : null); list(e); c.done(x.q || false); c.say(e ? c.small ? `${x.q}先讓大家猜` : "先猜，會走多遠？" : c.small ? "先讓大家猜，走幾公分" : ""); } else if (play) { lane.set(x.S, e ? Q[0].S : null); list(e); c.done(x.q || false); c.say("綠色是踩著往後推，紅色是抬起來往前跨。"); lane.go(told, c.alive); } else { lane.set(x.S, e ? Q[0].S : null); lane.b.draw(); told(); } };
+    set(); return n => { const was = j; j = n ?? j + 1; set(j === was + 1); };
   },
   /* 有轉，為什麼不會走：一次換一個地方。點一下出題，再點一下讓牠走，左上角記下每一次走多遠 */
   feet(box, c) {
@@ -173,12 +193,14 @@ export const VIS = {
 };
 /* 上課只按一顆：圖還有東西就先放圖，放完才換下一張。這裡寫每張圖按一下會發生什麼，按鈕就寫這幾個字（講桌、大螢幕共用）。
    放完再點圖，會從頭來一次，所以圖自己數的時候是「幾下＋1」一輪。
-   沒寫在這裡的：一直在動的（LOOPS），和不會動的 */
+   沒寫在這裡的：一直在動的（LOOPS），和不會動的。兩台年獸步數不一樣的，兩隻腳的寫在「paddle.圖名」 */
 const turns = (n, a, b) => Array.from({ length: n }, (_, i) => i % 2 ? b : a);
 export const BEATS = {
   street: ["看整條街"], windows: ["打開第一扇窗", "打開第二扇窗"], twin: ["看答案"], guess: ["打開看", "換摺兩次", "打開看", "換摺三次", "打開看"], apart: ["拆開看", "裝回去"], stack: ["開始疊", "看答案"],
   become: [...CARDS.map(C => `變成${C.name}`), "全部一起看"], faces: ["打開"], act: turns(10, "出一題", "看答案"), sixty: ["開始倒數"], feet: turns(9, "讓牠走", "下一題"),
-  parts: ["怎麼數孔", "插銷怎麼插"], onebyone: build().slice(1).map((_, i) => `第 ${i + 1} 步`), hubon: ["按藍牙鍵", "連接主機", "走三秒"], change: ["照著換", "走 5 圈"],
+  gait: ["看答案", "看年獸走", "看腳尖"], onepin: turns(7, "讓牠走", "下一題"), parts: ["怎麼數孔", "插銷怎麼插"], change: ["照著換", "走 5 圈"],
+  onebyone: BOTS.beast.steps().slice(1).map((_, i) => `第 ${i + 1} 步`), hubon: ["按藍牙鍵", "連接主機", "腳站直", "走走看"], "paddle.onebyone": BOTS.paddle.steps().slice(1).map((_, i) => `第 ${i + 1} 步`), "paddle.hubon": ["按藍牙鍵", "連接主機", "走三秒"],
   pedal: ["裝前腳", "裝後腳", "裝另一邊"], onehole: turns(5, "看答案", "下一題"), names: ["看膝蓋", "看支點", "看長軌", "看腳"], five: ["走 5 圈"]
 };
+export const beatsOf = s => BEATS[(s.bot || "") + "." + s.show[2]] || BEATS[s.show[2]] || [];
 export const LOOPS = /^(loop|racks)$/;

@@ -5,8 +5,8 @@
      big/5678     大螢幕的號碼：現在上到哪（now）、掛上去的剪紙（cut0、cut1…）、改過的簡報（deck）和裡面的照片（pic-…）
      photo/…      簡報裡自己放的照片，只有老師；不跟著聽，要看才拿
    誰能讀、誰能寫，寫在 Firebase 的規則裡（tools/sync/database.rules.json），這個檔只是照著走。 */
-import * as B from "./firebase.js?v=2026.12.24.15";
-import { FIRE } from "./site.js?v=2026.12.24.15";
+import * as B from "./firebase.js?v=2026.12.25.1";
+import { FIRE } from "./site.js?v=2026.12.25.1";
 
 const app = B.initializeApp(FIRE), db = B.getDatabase(app), at = p => B.ref(db, "class" + (p ? "/" + p : ""));
 let auth = null, offs = []; const hush = () => { for (const f of offs) f(); offs = []; };

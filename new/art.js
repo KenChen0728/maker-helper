@@ -1,17 +1,17 @@
 /* 每一堂課的圖：作品最後會在哪裡，就畫那個地方。窗花在窗上、雪花在樹上、萬花筒從圓筒的洞看、年獸在晚上的村子外。
    首頁的三種機器畫的是機器正在做東西（machines.js），不是某一堂課的作品。
    都用剪紙的畫法：一片一片疊，邊緣一條暗邊，不用漸層。 */
-import { autoCut, Paper } from "./paper.js?v=2026.12.24.15";
-import { SAMPLES, SNOW } from "./samples.js?v=2026.12.24.15";
-import { toPart } from "./part.js?v=2026.12.24.15";
-import { CUTS } from "./cuts.js?v=2026.12.24.15";
-import { toPath } from "./geo.js?v=2026.12.24.15";
-import { face, curve, maskPath } from "./nian.js?v=2026.12.24.15";
-import { tree, tiers, flake, field } from "./tree.js?v=2026.12.24.15";
-import { printer, laser, robot, shade } from "./machines.js?v=2026.12.24.15";
-import { rider, seat } from "./rider.js?v=2026.12.24.15";
-import { portrait } from "./bench.js?v=2026.12.24.15";
-import { START, test } from "./linkage.js?v=2026.12.24.15";
+import { autoCut, Paper } from "./paper.js?v=2026.12.25.1";
+import { SAMPLES, SNOW } from "./samples.js?v=2026.12.25.1";
+import { toPart } from "./part.js?v=2026.12.25.1";
+import { CUTS } from "./cuts.js?v=2026.12.25.1";
+import { toPath } from "./geo.js?v=2026.12.25.1";
+import { face, curve, maskPath } from "./nian.js?v=2026.12.25.1";
+import { tree, tiers, flake, field } from "./tree.js?v=2026.12.25.1";
+import { printer, laser, robot, shade } from "./machines.js?v=2026.12.25.1";
+import { rider, seat } from "./rider.js?v=2026.12.25.1";
+import { portrait } from "./bench.js?v=2026.12.25.1";
+import { START, test } from "./linkage.js?v=2026.12.25.1";
 
 /* cuts.js 有先算好的就直接用，沒有才當場算 */
 const ready = c => ({ loops: c.l.map(s => { const n = s.split(" "), p = []; for (let j = 0; j < n.length; j += 2) p.push([n[j] / 100, n[j + 1] / 100]); return p; }), turn: 0, hang: c.h, area: c.a });

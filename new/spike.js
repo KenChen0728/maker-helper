@@ -17,7 +17,7 @@ export function unpack(frame) {
 const T = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 export const crc = (data, seed = 0) => { let c = ~seed >>> 0; const f = b => c = (T[(c ^ b) & 255] ^ (c >>> 8)) >>> 0; for (const b of data) f(b); for (let i = data.length; i % 4; i++) f(0); return ~c >>> 0; }; // 補 0 到 4 的倍數再算
 const u16 = v => [v & 255, v >> 8 & 255], u32 = v => [v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255];
-const SIZE = { 0: 2, 1: 21, 2: 26, 10: 12, 11: 4, 13: 4, 14: 11 }; // 主機回報的每一種零件，各佔幾個位元組
+const SIZE = { 0: 2, 1: 21, 2: 26, 10: 12, 11: 4, 13: 4, 14: 11 }; // 主機回報的每一種零件，各佔幾個位元組。馬達（10）：種類、插座、型號、現在幾度（2）、力氣（2）、速度、一共轉幾度（4）
 /* 把一包回報切成一樣一樣的零件。hue 是顏色感測器（12）佔幾個：文件寫 9，真的主機是 10。
    切錯的話，排在它後面的零件會全部不見，所以兩種都切切看，剛好切完、認出比較多零件的才對 */
 const slice = (m, hue) => { const out = [], used = new Set(), end = Math.min(m.length, 3 + m[1] + m[2] * 256); let i = 3, n; for (; i < end; i += n) { const k = m[i], id = k > 9 ? "p" + m[i + 1] : k; n = k === 12 ? hue : SIZE[k]; if (!n || i + n > end || k > 9 && m[i + 1] > 5 || used.has(id)) return [out, -1]; used.add(id); out.push([k, i]); } return [out, out.filter(x => x[0] > 9).length]; };
@@ -55,8 +55,8 @@ export class Hub {
     if (id === 0x21) { let e = 1; while (e < m.length && m[e]) e++; const all = (this.half + new TextDecoder().decode(m.slice(1, e))).split("\n"); this.half = all.pop(); for (const t of all) if (t.trim()) this.on("say", t.trim()); } // 一行字可能分兩次來，等到換行才算一句
     if (id === 0x20) { this.running = !m[1]; this.half = ""; this.on(m[1] ? "stop" : "start"); }
     if (id === 0x3c) { // 一包裡面有好幾樣零件；哪一樣一秒半沒再出現，才算拔掉
-      const v = new DataView(m.buffer, m.byteOffset), now = Date.now(); for (const [k, i] of cut(m)) { if (k === 0) this.battery = m[i + 1]; if (k === 10 || k === 12 || k === 13) this.seen[m[i + 1]] = { k, t: now, v: k === 12 ? v.getInt8(i + 2) : k === 13 ? v.getInt16(i + 2, true) : 0 }; }
-      const p = { legs: [], eye: null, nose: null }; for (const at in this.seen) { const { k, t, v } = this.seen[at]; if (now - t > 1500) { delete this.seen[at]; continue; } if (k === 10) p.legs.push(+at); if (k === 12) { p.nose = +at; p.color = v; } if (k === 13) { p.eye = +at; p.mm = v; } } p.legs = sides(p.legs); this.parts = p; this.on("parts", p);
+      const v = new DataView(m.buffer, m.byteOffset), now = Date.now(); for (const [k, i] of cut(m)) { if (k === 0) this.battery = m[i + 1]; if (k === 10 || k === 12 || k === 13) this.seen[m[i + 1]] = { k, t: now, v: k === 12 ? v.getInt8(i + 2) : k === 13 ? v.getInt16(i + 2, true) : v.getInt16(i + 3, true) }; }
+      const p = { legs: [], deg: {}, eye: null, nose: null }; for (const at in this.seen) { const { k, t, v } = this.seen[at]; if (now - t > 1500) { delete this.seen[at]; continue; } if (k === 10) { p.legs.push(+at); p.deg[at] = v; } if (k === 12) { p.nose = +at; p.color = v; } if (k === 13) { p.eye = +at; p.mm = v; } } p.legs = sides(p.legs); this.parts = p; this.on("parts", p);
     }
   }
   async write(msg) { const f = pack(msg), n = this.packet || f.length; for (let i = 0; i < f.length; i += n) await this.line.write(f.slice(i, i + n)); }

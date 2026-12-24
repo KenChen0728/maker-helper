@@ -1,6 +1,6 @@
 /* 「會走的機器」簡報用的圖。機器人都是 bench.js 畫的，走多遠是 linkage.js 算的，跟學生自己玩的那一頁一樣。 */
-import { START, test, shift } from "./linkage.js?v=2026.12.24.15";
-import { Bench } from "./bench.js?v=2026.12.24.15";
+import { START, test, shift } from "./linkage.js?v=2026.12.25.1";
+import { Bench } from "./bench.js?v=2026.12.25.1";
 
 const cm = v => (Math.round(v) / 10).toFixed(1), far = START[2], alive = (b, c) => { b.tick = () => { if (!c.alive()) b.stop(); }; return b; };
 /* 馬達只會轉圈：先只有圓盤和曲柄，再裝前腳、後腳、另一邊。點一下多裝一樣 */

@@ -9,7 +9,7 @@ export const BEAM = {
   Z: { h: [...line(7), [8, -2], [8, -3], [8, -4]], c: "#1b2329", n: "黑色雙彎棍", q: 5, x: [0, 9] }
 };
 export const TURN = 72, TIP = .5; // 一圈算幾格、棍子頭的半徑。腳尖包不包橡膠，MuJoCo 試過幾乎沒差，所以不放進來
-const COM = [-1.98, 1.63]; // 主機、兩顆馬達、長軌合起來的重心（馬達軸裝在主機中心前面 2 格）
+const COM = [-1.98, 1.63]; let com = COM; // 主機、兩顆馬達、長軌合起來的重心（馬達軸裝在主機中心前面 2 格）。前面多裝了頭的，設計裡自己寫 com
 /* 疊在第幾層：離主機中心幾格。曲柄 1 是直接插在馬達上，曲柄 2 要先裝一根 5 孔棍，所以整組往外一層 */
 export const layer = d => d.r === 1 ? { fl: 5, rl: 6, fr: 6, rr: 5, rail: 4 } : { fl: 6, rl: 7, fr: 5, rr: 6, rail: 4, arm: 5 };
 /* 曲柄轉到 t（弧度）時，長棍每個孔在哪、膝蓋在哪。轉不過去就回傳 null */
@@ -34,7 +34,7 @@ export function trace(d) {
 }
 /* ---------- 走一圈 ---------- */
 export function walk(d, T = trace(d), dir = -1) {
-  if (!T.F) return null; const L = layer(d), N = TURN, half = N / 2, at = i => ((i % N) + N) % N, feet = i => [[...T.F[at(i)].F, L.fl], [...T.R[at(i)].F, L.rl], [...T.F[at(i + half)].F, -L.fl], [...T.R[at(i + half)].F, -L.rl]].map(p => [p[0], p[2], p[1] - TIP]);
+  if (!T.F) return null; com = d.com || COM; const L = layer(d), N = TURN, half = N / 2, at = i => ((i % N) + N) % N, feet = i => [[...T.F[at(i)].F, L.fl], [...T.R[at(i)].F, L.rl], [...T.F[at(i + half)].F, -L.fl], [...T.R[at(i + half)].F, -L.rl]].map(p => [p[0], p[2], p[1] - TIP]);
   const out = []; let X = 0, Yaw = 0, Yl = 0, prev = null, v = [0, 0, 0], falls = 0, up = 0, clear = 9; for (let n = 0; n <= 2 * N; n++) { const P = feet(dir * n), s = stand(P); if (!s) { falls++; out.push(null); prev = null; continue; }
     if (prev) { // 站著的腳在桌上儘量不滑：找身體怎麼移動，三隻腳滑的總量最小
       const K = s.on.map((i, k) => ({ a: turnBy(prev.s, prev.P[i]), b: turnBy(s, P[i]), w: s.load[k] })); for (let it = 0; it < 8; it++) { let a11 = 1e-9, a12 = 0, a13 = 0, a22 = 1e-9, a23 = 0, a33 = 1e-6, b1 = 0, b2 = 0, b3 = 0; for (const { a, b, w } of K) { const dx = b[0] - a[0], dy = b[1] - a[1], sx = dx + v[0] - v[2] * b[1], sy = dy + v[1] + v[2] * b[0], g = Math.max(w, .02) / Math.max(.002, Math.hypot(sx, sy)); a11 += g; a22 += g; a13 -= g * b[1]; a23 += g * b[0]; a33 += g * (b[0] * b[0] + b[1] * b[1]); b1 -= g * dx; b2 -= g * dy; b3 -= g * (-dx * b[1] + dy * b[0]); } v = solve3(a11, a12, a13, a22, a23, a33, b1, b2, b3); }
@@ -48,7 +48,7 @@ function stand(P) {
   let best = null; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) for (let k = j + 1; k < P.length; k++) {
     const a = P[i], b = P[j], c = P[k], D = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(D) < .5) continue; // z = z0 + A x + B y
     const A = ((b[2] - a[2]) * (c[1] - a[1]) - (c[2] - a[2]) * (b[1] - a[1])) / D, B = ((c[2] - a[2]) * (b[0] - a[0]) - (b[2] - a[2]) * (c[0] - a[0])) / D, z0 = a[2] - A * a[0] - B * a[1]; let worst = 0; for (const q of P) worst = Math.min(worst, q[2] - z0 - A * q[0] - B * q[1]); if (worst < -.002) continue;
-    const nn = 1 / (1 + A * A + B * B), t = (COM[1] - z0 - A * COM[0]) * nn, gx = COM[0] + A * t, gy = B * t; // 重心垂直落到平面上的點
+    const nn = 1 / (1 + A * A + B * B), t = (com[1] - z0 - A * com[0]) * nn, gx = com[0] + A * t, gy = B * t; // 重心垂直落到平面上的點
     const w1 = ((b[0] - gx) * (c[1] - gy) - (b[1] - gy) * (c[0] - gx)) / D, w2 = ((c[0] - gx) * (a[1] - gy) - (c[1] - gy) * (a[0] - gx)) / D, w3 = 1 - w1 - w2, m = Math.min(w1, w2, w3); if (m < -.001) continue; if (!best || m > best.m) best = { m, on: [i, j, k], load: [w1, w2, w3], A, B, z0, gx, gy }; }
   if (!best) return null; const { A, B, z0, gx, gy } = best, H = hull(P); let edge = 9; for (let i = 0; i < H.length; i++) { const a = H[i], b = H[(i + 1) % H.length]; edge = Math.min(edge, ((b[0] - a[0]) * (gy - a[1]) - (b[1] - a[1]) * (gx - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1])); } // 重心離腳圍成的框邊還有多遠
   const pitch = -Math.atan(A), roll = Math.atan(B); // 桌面在身體看來斜了多少，身體就反過來斜多少

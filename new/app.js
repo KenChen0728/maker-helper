@@ -1,31 +1,34 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.24.15";
-import { start, watch, state as store } from "./store.js?v=2026.12.24.15";
-import { theme, themes, coming } from "./courses.js?v=2026.12.24.15";
-import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.24.15";
-import { Edit } from "./edit.js?v=2026.12.24.15";
-import { stage } from "./art.js?v=2026.12.24.15";
-import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.24.15";
-import { Show, Desk } from "./show.js?v=2026.12.24.15";
-import { Make, wide, snap as shoot } from "./make.js?v=2026.12.24.15";
-import { Chase } from "./beast.js?v=2026.12.24.15";
-import { Stroll } from "./stroll.js?v=2026.12.24.15";
-import { Body, Kit } from "./body.js?v=2026.12.24.15";
-import { Lab } from "./walker.js?v=2026.12.24.15";
-import * as K from "./klass.js?v=2026.12.24.15";
-import { leave } from "./leave.js?v=2026.12.24.15";
+import { FIRE, VERSION } from "./site.js?v=2026.12.25.1";
+import { start, watch, state as store } from "./store.js?v=2026.12.25.1";
+import { theme, themes, coming } from "./courses.js?v=2026.12.25.1";
+import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.25.1";
+import { Edit } from "./edit.js?v=2026.12.25.1";
+import { stage } from "./art.js?v=2026.12.25.1";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.25.1";
+import { Show, Desk } from "./show.js?v=2026.12.25.1";
+import { Make, wide, snap as shoot } from "./make.js?v=2026.12.25.1";
+import { Chase } from "./beast.js?v=2026.12.25.1";
+import { Stroll } from "./stroll.js?v=2026.12.25.1";
+import { Pace } from "./pace.js?v=2026.12.25.1";
+import { Body } from "./body.js?v=2026.12.25.1";
+import { Bot, Kit } from "./bots.js?v=2026.12.25.1";
+import { Lab } from "./walker.js?v=2026.12.25.1";
+import * as K from "./klass.js?v=2026.12.25.1";
+import { leave } from "./leave.js?v=2026.12.25.1";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
-const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake", "beastbuild", "beastwalk", "walker"], PLAY = /cover|papermake|beast|walker/; // PLAY：孩子看的那幾頁
+const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake", "beastbuild", "beastwalk", "pacewalk", "walker"], PLAY = /cover|papermake|beast|pacewalk|walker/; // PLAY：孩子看的那幾頁
 /* 網址 # 後面的名字 → [畫面, 誰能看, 怎麼畫]。誰能看：all 誰都行、me 老師、in 進了教室的人、big 大螢幕 */
-const KIDS = { paper: "nian", snow: "snow", beast: "beast" }; // 有封面的；會走的機器（walker）沒有封面，直接就是那一頁
+const KIDS = { paper: "nian", snow: "snow", beast: "beast", paddle: "paddle" }; // 有封面的；會走的機器（walker）沒有封面，直接就是那一頁
 function route(h) {
   const m = h.match(/^(show|plan|deck|k|c)(\w+)$/), id = m && m[2];
   if (h === "login") return ["door", "all", () => door(true, word)];
   if (/^j\d{4}$/.test(h)) return ["door", "all", () => { door(false); knock(h.slice(1)); }];
   if (h === "home") return ["home", "me", home]; if (h === "new") return ["new", "me", make]; if (h === "desk") return ["desk", "me", () => Desk.enter(), () => Desk.leave()];
   if (h === "screen") return ["show", "big", () => Show.enter(K.now().id, "screen", PLAY.test(prior)), () => Show.leave()];
-  if (KIDS[h]) return ["cover", "in", () => cover(h)]; if (h === "papermake" || h === "snowmake") return ["papermake", "in", () => Make.enter(h.slice(0, -4))]; const run = { beastfear: "fear", beastlink: "link", beastmake: "code" }[h]; if (run) return ["beastmake", "in", () => { $("chB").href = "#beast"; Chase.enter(run); }, () => Chase.leave()]; if (h === "beastbuild" || h === "beastswap") return ["beastbuild", "in", () => Body.enter(h.slice(5)), () => Body.leave()]; if (h === "beastwalk") return ["beastwalk", "in", () => Stroll.enter(), () => Stroll.leave()];
+  if (KIDS[h]) return ["cover", "in", () => cover(h)]; if (h === "papermake" || h === "snowmake") return ["papermake", "in", () => Make.enter(h.slice(0, -4))]; /* 兩台年獸，同一套頁面：beast 四隻腳，paddle 兩隻腳划 */
+  const b = h.match(/^(beast|paddle)(fear|link|make|build|swap|walk)$/); if (b) { const [, id, p] = b, run = { fear: "fear", link: "link", make: "code" }[p], page = P => () => { Bot.use(id); P(); }; if (run) return ["beastmake", "in", page(() => { $("chB").href = "#" + id; Chase.enter(run); }), () => Chase.leave()]; if (p !== "walk") return ["beastbuild", "in", page(() => Body.enter(p)), () => Body.leave()]; const W = id === "beast" ? Pace : Stroll; return [id === "beast" ? "pacewalk" : "beastwalk", "in", page(() => W.enter()), () => W.leave()]; }
   if (h === "walker") return ["walker", "in", () => { const b = $("wmB"), kid = !signed.ok; b.dataset.out = kid ? "‹ 離開" : "‹ 會走的機器"; b.href = kid ? "#door" : "#cmachine"; b.onclick = e => { if (kid && b.textContent === b.dataset.out) leave(e); }; Lab.enter(); }, () => Lab.leave()];
   if (m && m[1] === "k") return ["kind", "me", () => kind(id)];
   if (m && theme(id)) { if (m[1] === "c") return ["folder", "me", n => folder(id, n)]; if (m[1] === "deck") return ["edit", "me", () => Edit.enter(id), () => Edit.leave()]; if (m[1] === "show" && steps(id).length) return ["show", "me", () => Show.enter(id, "home", PLAY.test(prior)), () => Show.leave()]; if (m[1] === "plan" && planOf(id)) return ["plan", "me", () => plan(id)]; }
@@ -71,15 +74,16 @@ function net() { const p = $("net"), bad = store.off || store.lost, say = view =
 const COVER = {
   paper: ["不會破的窗花", "剪一片紙窗花，拍下來，印成拉不破的。", "cut"],
   snow: ["六個角的雪花", "雪花為什麼都是六個角？摺三等份，剪一刀出現 12 個。", "snow"],
-  beast: ["趕年獸", "先蓋一隻，讓牠走，再改牠的腦袋。", "beast"]
+  beast: ["趕年獸", "先蓋一隻會走路的，再改牠的腦袋。", "beast"],
+  paddle: ["趕年獸", "先蓋一隻，讓牠走，再改牠的腦袋。", "beast"]
 };
 /* 樂高那一堂照順序四步。做完的打勾，接下來要做的那一步最亮 */
-const FOUR = [["beastbuild", "組裝", "一步一步照著裝"], ["beastlink", "連上主機", "讓牠走走看"], ["beastwalk", "換腳試試看", "怎麼換，才走得遠"], ["beastmake", "改程式", "改顏色、改速度"]];
-const four = () => { const s = Kit.s, at = !s.made ? 0 : !s.went ? 1 : 2, done = [s.made, s.went, JSON.stringify(s.now) !== JSON.stringify({ legs: "bent", shoe: "hard", tail: "ball", eye: "no" }), false]; return FOUR.map(([h, t, p], i) => `<li><a href="#${h}" class="${i === (done[2] ? 3 : at) ? "next" : ""}${done[i] ? " did" : ""}"><i>${done[i] ? `<svg viewBox="0 0 16 16" aria-label="做好了"><path d="M3 8.5l3.4 3.4L13 4.700" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>` : i + 1}</i><b>${t}</b><span>${!i && s.i && !s.made ? `上次做到第 ${s.i} 步` : p}</span></a></li>`).join(""); };
+const FOUR = B => [["build", "組裝", "一步一步照著裝"], ["link", "連上主機", "讓牠走走看"], ["walk", B.walk, B.aim ? "只差一孔，差很多" : "怎麼換，才走得遠"], ["make", "改程式", "改顏色、改速度"]];
+const four = id => { const B = Bot.use(id), s = Kit.s, at = !s.made ? 0 : !s.went ? 1 : 2, done = [s.made, s.went, !B.same(s.now, B.START), false]; return FOUR(B).map(([h, t, p], i) => `<li><a href="#${id + h}" class="${i === (done[2] ? 3 : at) ? "next" : ""}${done[i] ? " did" : ""}"><i>${done[i] ? `<svg viewBox="0 0 16 16" aria-label="做好了"><path d="M3 8.5l3.4 3.4L13 4.700" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>` : i + 1}</i><b>${t}</b><span>${!i && s.i && !s.made ? `上次做到第 ${s.i} 步` : p}</span></a></li>`).join(""); };
 function cover(id) {
-  const [h, p, pic] = COVER[id], el = $("cover"), kidOnly = !signed.ok, one = $("co1"), two = $("co2"), snap = () => shoot(id); el.className = "v cover " + (id === "beast" ? "dusk" : id === "snow" ? "cold" : "day"); $("coS").innerHTML = stage(pic, pic === "beast" ? "" : "swing"); $("coH").textContent = h; $("coP").textContent = p; $("shotSay").textContent = "";
+  const [h, p, pic] = COVER[id], el = $("cover"), kidOnly = !signed.ok, one = $("co1"), two = $("co2"), snap = () => shoot(id), lego = pic === "beast"; el.className = "v cover " + (lego ? "dusk" : id === "snow" ? "cold" : "day"); $("coS").innerHTML = stage(pic, pic === "beast" ? "" : "swing"); $("coH").textContent = h; $("coP").textContent = p; $("shotSay").textContent = "";
   $("coB").textContent = kidOnly ? "‹ 離開" : "‹ " + theme(KIDS[id]).name; $("coB").href = kidOnly ? "#door" : "#c" + KIDS[id]; $("coB").onclick = kidOnly ? leave : null;
-  const steps4 = $("co4"); steps4.hidden = id !== "beast"; one.parentElement.hidden = id === "beast"; if (id === "beast") { steps4.innerHTML = four(); return; } const go = () => location.hash = id + "make"; two.hidden = false;
+  const steps4 = $("co4"); steps4.hidden = !lego; one.parentElement.hidden = lego; if (lego) { steps4.innerHTML = four(id); return; } const go = () => location.hash = id + "make"; two.hidden = false;
   if (mouse.matches) { one.textContent = "先在螢幕上試剪"; one.onclick = go; two.textContent = "剪好了，放照片進來"; two.onclick = snap; } else { one.textContent = "拍我剪好的紙"; one.onclick = snap; two.textContent = "先在螢幕上試剪"; two.onclick = go; }
 }
 $("shot").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) Make.photo(f, view === "papermake" ? Make.id : $("shot").dataset.for || "paper"); });
@@ -110,7 +114,7 @@ function keepTyped() {
 /* 這台記的先拿來畫，連上資料庫再更新；拿號碼進來的，這台什麼都沒記就等連上 */
 /* 網站換新版：開著沒動的頁面自己換；孩子做到一半、老師在講桌或打字，就先不動，換頁的時候再換 */
 const mineV = (String(VERSION || "").match(/[\d.]+$/) || [""])[0]; let fresh = "", asked = 0;
-const idle = () => !/papermake|beastmake|beastbuild|beastwalk|walker|desk|new/.test(view) && $("scan").hidden && !$("leave") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.value);
+const idle = () => !/papermake|beastmake|beastbuild|beastwalk|pacewalk|walker|desk|new/.test(view) && $("scan").hidden && !$("leave") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.value);
 const renew = () => { if (!fresh || !idle()) return; try { if (sessionStorage.getItem("mh-tried") === fresh) return; sessionStorage.setItem("mh-tried", fresh); } catch { return; } location.reload(); };
 async function look() { if (!mineV || document.hidden || Date.now() - asked < 60000) return; asked = Date.now(); try { const v = (await (await fetch("version.json", { cache: "no-store" })).json()).version; if (v && v !== mineV) { fresh = v; renew(); } } catch { } }
 if (mineV) { setInterval(look, 300000); document.addEventListener("visibilitychange", look); addEventListener("focus", look); addEventListener("hashchange", () => setTimeout(renew, 900)); setTimeout(look, 4000); }

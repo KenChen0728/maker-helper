@@ -1,17 +1,18 @@
 /* 年獸的身體：每個零件在哪裡、插在第幾孔、一步一步怎麼裝、要換的時候怎麼拆。
    照老師 2026-12-24 組的那一台。滾球座和感測器裝在第幾孔，是拿他的照片反推相機再比對出來的；孔位照官方零件的尺寸。
    單位是孔距（8 公釐）：馬達中心是原點，x 往前、y 往上、z 往牠的右邊。
-   每一根插銷有沒有插到洞、零件會不會互撞，用 kid/check.mjs 檢查。這裡不用 three.js，立體的畫在 brick.js。 */
-import { beam, line } from "./bench.js?v=2026.12.24.15";
+   每一根插銷有沒有插到洞、零件會不會互撞，用 kid/check.mjs 檢查。這裡不用 three.js，立體的畫在 brick.js。
+   這是兩隻腳划的那一台（課的代號 paddle）；四隻腳走路的在 four.js。零件的名字和小圖兩台共用，都在這裡。 */
+import { beam, line } from "./bench.js?v=2026.12.25.1";
 
-const AZ = "#5fb0cb", INK = "#1b2329", MAG = "#a8456b", GREY = "#aeb7ba";
+const AZ = "#5fb0cb", INK = "#1b2329", MAG = "#a8456b", GREY = "#aeb7ba", YEL = "#e6b63d";
 /* 零件：叫什麼、一箱幾個（BrickLink 45678 的清單） */
 export const KIT = {
-  hub: ["主機", 1], motor: ["中的馬達", 2], nose: ["顏色感測器", 1], eye: ["距離感測器", 1], ball: ["滾球座", 1], Z: ["黑色雙彎棍", 5], 9: ["黑色 9 孔棍", 5], 7: ["藍色 7 孔棍", 7], 5: ["桃紅 5 孔棍", 5], L: ["藍色 L 形棍", 5],
+  hub: ["主機", 1], motor: ["中的馬達", 2], nose: ["顏色感測器", 1], eye: ["距離感測器", 1], frame: ["桃紅色方框", 2], frame5: ["黑色方框", 2], ball: ["滾球座", 1], 15: ["黑色 15 孔棍", 6], Z: ["黑色雙彎棍", 5], J: ["黃色彎棍", 4], 9: ["黑色 9 孔棍", 5], 7: ["藍色 7 孔棍", 7], 5: ["桃紅 5 孔棍", 5], 3: ["黃色 3 孔棍", 8], L: ["藍色 L 形棍", 5],
   grey: ["灰色接頭", 12], b2: ["黑色短插銷", 92], b3: ["藍色長插銷", 14], tan: ["米色插銷", 30], big: ["大輪子", 4], small: ["小輪子", 3], band: ["黃色橡皮筋", 4]
 };
 /* 棍子：每一孔在哪、什麼顏色、哪幾孔是十字的 */
-export const ROD = { Z: { h: [...line(7), [8, -2], [8, -3], [8, -4]], c: INK, x: [0, 9] }, 9: { h: line(9), c: INK }, 7: { h: line(7), c: AZ }, 5: { h: line(5), c: MAG }, L: { h: [[0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0]], c: AZ } };
+export const ROD = { Z: { h: [...line(7), [8, -2], [8, -3], [8, -4]], c: INK, x: [0, 9] }, 15: { h: line(15), c: INK }, 3: { h: line(3), c: YEL }, J: { h: [...line(7), [6.6, .8], [7.2, 1.6]], c: YEL, x: [0, 8] }, 9: { h: line(9), c: INK }, 7: { h: line(7), c: AZ }, 5: { h: line(5), c: MAG }, L: { h: [[0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0]], c: AZ } };
 
 /* ---------- 所有的零件 ----------
    k 種類，c 哪一根棍子或插銷，at 在哪裡，dir 洞朝哪個方向（x、y、z），on＝跟著圓盤轉，out＝拆開看的時候往哪裡移 */
@@ -23,10 +24,11 @@ export function solids(S = START, wire = true) {
   both((s, n) => {
     put("motor" + n, { k: "motor", s, at: [0, 0, 0], out: [0, -.6, 0] }); [[1, 1], [1, 3], [-7, 3]].forEach(([x, z], i) => pin("mp" + i + n, "b2", "y", [x, 1.5, z * s], [0, 1.4, 0]));
   });
-  /* 前面：桃紅棍子 → 灰色接頭 → 鼻子 */
-  both((s, n) => pin("fp" + n, "b2", "x", [1.5, 4, 2 * s], [1.3, UP, 0])); put("front", { k: "rod", c: "5", at: [2, 4, 2], dir: "x", out: [2.6, UP, 0] }); put("fgrey", { k: "grey", at: [3, 4, 0], dir: "x", out: [4.6, UP, 0] }); put("nose", { k: "nose", at: [3.5, 4, 0], out: [6.8, UP, 0] });
-  /* 加裝的眼睛（距離感測器）：夾在兩根立起來的 7 孔棍中間，坐在主機前面的上方。腳在更外面一層，碰不到 */
-  if (S.eye === "yes") { both((s, n) => { for (const y of [3, 4]) pin("ep" + y + n, "b2", "z", [0, y, 3.5 * s], [0, UP, 1.6 * s]); put("eb" + n, { k: "rod", c: "7", at: [0, 3, 4 * s], dir: "z", up: true, out: [0, UP, 4 * s] }); for (const y of [6, 8]) pin("es" + y + n, "b2", "z", [0, y, 3.5 * s], [0, UP + 1.6, 1.9 * s]); }); put("eye", { k: "eye", at: [0, 7, 0], out: [0, UP + 1.6, 0] }); }
+  /* 前面：桃紅棍子 → 灰色接頭 → 鼻子。加裝眼睛（距離感測器）的時候，先在主機前面立一個黑色方框，鼻子往前一格，眼睛掛在方框最上面。
+     整組都在主機的寬度裡面，腳和輪子在更外面，怎麼轉都碰不到（2026-12-24 他說的：裝不下就延伸出去） */
+  const E = S.eye === "yes", F = E ? 1 : 0;
+  both((s, n) => pin("fp" + n, E ? "b3" : "b2", "x", [1.5 + F / 2, 4, 2 * s], [1.3, UP, 0])); put("front", { k: "rod", c: "5", at: [2 + F, 4, 2], dir: "x", out: [2.6 + F, UP, 0] }); put("fgrey", { k: "grey", at: [3 + F, 4, 0], dir: "x", out: [4.6 + F, UP, 0] }); put("nose", { k: "nose", at: [3.5 + F, 4, 0], out: [6.8 + F, UP, 0] });
+  if (E) { both((s, n) => pin("fq" + n, "b2", "x", [1.5, 2, 2 * s], [1.3, UP, 0])); put("stand", { k: "frame5", at: [2, 5, 0], out: [2, UP, 0] }); both((s, n) => { pin("ep" + n, "b2", "x", [2.5, 8, 2 * s], [2.8, UP + 1, 0]); pin("es" + n, "b2", "x", [3.5, 8, 3 * s], [4.6, UP + 1, 0]); }); put("eb", { k: "rod", c: "7", at: [3, 8, 3], dir: "x", out: [3.6, UP + 1, 0] }); put("eye", { k: "eye", at: [4, 8, 0], out: [6.2, UP + 1, 0] }); }
   /* 屁股 */
   if (S.tail === "ball") { both((s, n) => pin("bp" + n, "b2", "x", [-9.5, 2, 2 * s], [-1.5, UP, 0])); put("ball", { k: "ball", at: [-10, 1, 0], out: [-3.2, UP, 0] }); }
   else both((s, n) => { for (const y of [2, 3]) pin("lp" + y + n, "b2", "z", [-8, y, 3.5 * s], [0, UP, 1.6 * s]); put("ell" + n, { k: "rod", c: "L", at: [-8, -1, 4 * s], dir: "z", back: true, out: [0, UP, 3.4 * s] }); pin("ax" + n, "tan", "z", [-10, -1, 4.5 * s], [0, UP, 4.8 * s], { flip: s < 0 }); put("small" + n, { k: "small", at: [-10, -1, 5 * s], out: [0, UP, 6.6 * s] }); });
@@ -34,7 +36,7 @@ export function solids(S = START, wire = true) {
   both((s, n) => {
     const o = { on: n, s }, D = -.6;
     if (S.legs === "bent" || S.legs === "short") { put("grey" + n, { k: "grey", at: [0, 0, 5 * s], dir: "z", out: [0, D, 2.4 * s], ...o }); put("leg" + n, { k: "rod", c: S.legs === "bent" ? "Z" : "7", at: [-2, 0, 6 * s], dir: "z", out: [0, D, 5 * s], ...o }); }
-    if (S.legs === "cross") { for (const x of [1, -1]) { pin("ca" + (x > 0 ? 0 : 1) + n, "b2", "z", [x, 0, 4.5 * s], [0, D, 1.5 * s], o); pin("cb" + (x > 0 ? 0 : 1) + n, "b3", "z", [0, x, 5 * s], [0, D, 1.5 * s], o); } put("leg" + n, { k: "rod", c: "9", at: [-4, 0, 5 * s], dir: "z", out: [0, D, 4 * s], ...o }); put("leg2" + n, { k: "rod", c: "9", at: [0, -4, 6 * s], dir: "z", up: true, out: [0, D, 6 * s], ...o }); }
+    if (S.legs === "cross") { for (const x of [1, -1]) { pin("ca" + (x > 0 ? 0 : 1) + n, "b2", "z", [x, 0, 4.5 * s], [0, D, 1.5 * s], o); pin("cb" + (x > 0 ? 0 : 1) + n, "b3", "z", [0, x, 5 * s], [0, D, 1.5 * s], { ...o, gap: true }); } put("leg" + n, { k: "rod", c: "9", at: [-4, 0, 5 * s], dir: "z", out: [0, D, 4 * s], ...o }); put("leg2" + n, { k: "rod", c: "9", at: [0, -4, 6 * s], dir: "z", up: true, out: [0, D, 6 * s], ...o }); }
     if (S.legs === "wheel") { pin("wa" + n, "b2", "z", [-1, 0, 4.5 * s], [0, D, 1.8 * s], o); pin("wb" + n, "tan", "z", [1, 0, 4.5 * s], [0, D, 1.8 * s], { ...o, flip: s < 0 }); put("big" + n, { k: "big", at: [1, 0, 5 * s], out: [0, D, 4.6 * s], ...o }); }
     if (S.shoe === "soft" && S.legs !== "wheel") tips(S.legs).forEach(([x, y, a], i) => put("band" + (i || "") + n, { k: "band", at: [x, y, (S.legs === "cross" && i > 1 ? 6 : S.legs === "cross" ? 5 : 6) * s], tilt: a, out: [x * .35, y * .35 + D, (S.legs === "cross" && i < 2 ? 4 : S.legs === "cross" ? 6 : 5) * s], ...o }));
   });
@@ -88,8 +90,9 @@ export function swap(from, k, to) {
     if (now.shoe === "soft" && to !== "wheel") L.push(bandStep(now, at, see));
   }
   if (k === "shoe") L.push(to === "soft" ? bandStep(now, at, see) : { h: "拆掉橡皮筋", p: "兩隻腳都拆，放回盒子。", off: [...had].filter(i => /^band/.test(i)), see });
-  if (k === "eye") to === "yes" ? L.push({ h: "先立起一根藍色棍子", p: "主機側面，最前面那一排直的洞，上面兩個插黑色短插銷。7 孔棍立起來，最下面兩孔壓上去。", add: ["ep3R", "ep4R", "ebR"], take: [["7", 1], ["b2", 2]], mark: [M([0, 3, 4.5], "第 1 孔"), M([0, 4, 4.5], "第 2 孔")], see: [-30, 12, .95], say: "先裝一邊就好，另一邊等一下才能把眼睛夾進去。" }, { h: "眼睛裝上去", p: "距離感測器左右兩側，各插 2 根黑色短插銷。圓圓的兩顆朝前面，壓進棍子的第 4 孔和第 6 孔。", add: ["es6R", "es8R", "es6L", "es8L", "eye"], take: [["eye", 1], ["b2", 4]], mark: [M([0, 6, 4.5], "第 4 孔"), M([0, 8, 4.5], "第 6 孔")], see: [-34, 14, 1], say: "這是牠的眼睛，會量前面多遠有東西。" }, { h: "另一邊夾起來", p: "另一邊一樣插 2 根短插銷，壓上另一根 7 孔棍，把眼睛夾在中間。線插進左邊空的洞。", add: ["ep3L", "ep4L", "ebL"], take: [["7", 1], ["b2", 2]], mark: [M([0, 4, -4.5], "一樣的地方")], see: [28, 16, 1], say: "兩邊夾緊，搖一搖不會掉就好。" })
-    : L.push({ h: "拿掉眼睛", p: "先拔一邊的棍子，眼睛就拿得下來，再拔另一邊。", off: RL(["ep3", "ep4", "eb", "es6", "es8"]).concat("eye"), see: [-30, 12, 1] });
+  if (k === "eye") { const nose = ["front", "fgrey", "nose"], eyes = ["eye", "eb", "esR", "esL", "epR", "epL"], fp = ["fpR", "fpL"];
+    if (to === "yes") L.push({ h: "鼻子整組先拔下來", p: "桃紅棍子、灰色接頭、鼻子連在一起拔。兩根黑色插銷也拔掉。", off: [...nose, ...fp], see: [-56, 13, .86], say: "整組一起拔，不用拆開，等一下還要裝回去。" }, { h: "前面立一個黑色方框", p: "主機前面最下面一排插黑色短插銷，最上面一排插藍色長插銷。方框直的壓上去，藍色的會穿出來一截。", add: ["fqR", "fqL", ...fp, "stand"], take: [["frame5", 1], ["b2", 2], ["b3", 2]], mark: [M([2.5, 4, 2], "藍色長插銷"), M([2.5, 2, -2], "黑色短插銷")], see: [-56, 13, .9], say: "眼睛要伸到最上面，腳和輪子才碰不到。先立一個架子。" }, { h: "鼻子裝回去", p: "剛剛那一組，桃紅棍子的頭尾兩孔，壓在藍色插銷上。", add: nose, mark: [M([3.5, 4, 2], "第 1 孔"), M([3.5, 4, -2], "第 5 孔")], see: [-56, 13, .9] }, { h: "眼睛掛在方框上面", p: "藍色 7 孔棍橫的，第 2 孔和第 6 孔壓在方框最上面那一排。距離感測器背後有兩個洞，壓在頭尾兩孔。線插進空的洞。", add: ["epR", "epL", "eb", "esR", "esL", "eye"], take: [["eye", 1], ["7", 1], ["b2", 4]], mark: [M([3.5, 8, 2], "第 2 孔"), M([4.5, 8, -3], "第 7 孔")], see: [-52, 14, .95], say: "這是牠的眼睛，會量前面多遠有東西。" });
+    else L.push({ h: "眼睛和方框拆下來", p: "先拔眼睛和藍色棍子，再拔鼻子那一組，最後拔方框和插銷。", off: [...eyes, ...nose, "stand", ...fp, "fqR", "fqL"], see: [-52, 14, .95] }, { h: "鼻子裝回主機上", p: "最上面一排，左右各插 1 根黑色短插銷，桃紅棍子的頭尾兩孔壓上去。", add: [...fp, ...nose], take: [["5", 1], ["grey", 1], ["nose", 1], ["b2", 2]], mark: [M([2.5, 4, 2], "第 1 孔"), M([2.5, 4, -2], "第 5 孔")], see: [-62, 15, .8] }); }
   if (k === "tail") to === "wheels" ? L.push({ h: "拔掉滾球", p: "滾球座和兩根短插銷一起拔下來。", off: ["ball", "bpR", "bpL"], see: [50, 11, .9] }, { h: "兩邊各裝一根 L 形棍", p: "主機側面最後面那一排直的洞，下面兩個插短插銷。L 形棍長的那一邊朝下壓上去，短的那一邊朝後面。", add: RL(["lp2", "lp3", "ell"]), take: [["L", 2], ["b2", 4]], mark: [M([-8, 3, 4.5], "第 1 孔"), M([-8, 2, 4.5], "第 2 孔")], see: [34, 10, .84] }, { h: "裝上小輪子", p: "米色插銷圓的那一頭，插進 L 形棍最後面的洞；十字那一頭插進小輪子。撥一下，要很好轉。", add: RL(["ax", "small"]), take: [["tan", 2], ["small", 2]], mark: [M([-10, -1, 5.6], "最後面的洞")], see: [34, 10, .84] })
     : L.push({ h: "拔掉小輪子和 L 形棍", p: "兩邊都拔，插銷一起拿下來。", off: RL(["small", "ax", "ell", "lp2", "lp3"]), see: [34, 10, .84] }, { h: "裝回滾球", p: "主機後面最下面一排，左右各插 1 根短插銷。滾球座最上面兩個洞壓上去，球在下面。", add: ["bpR", "bpL", "ball"], take: [["ball", 1], ["b2", 2]], mark: [M([-10.5, 2, 2], "最上面的洞")], see: [50, 11, .84] });
   /* 新舊兩組零件放在同一張圖裡。名字一樣、東西不一樣的（換了一根棍子），新的加一個星號 */
@@ -99,17 +102,16 @@ export function swap(from, k, to) {
 /* 從現在這一台換到想要的那一台，一次換一樣，回傳每一段怎麼換 */
 export const plan = (from, to) => { const L = []; let at = { ...START, ...from }; for (const k of KEY) { if (at[k] === to[k] || k === "shoe" && to.legs === "wheel") { at = { ...at, [k]: to[k] }; continue; } L.push({ k, from: at, to: to[k], ...swap(at, k, to[k]) }); at = { ...at, [k]: to[k] }; } return L; };
 /* 拆開看的時候，每一種零件標一個名字 */
-export const tags = S => { const seen = new Set(), a = angle(S), c = Math.cos(a), n = Math.sin(a); return solids(S, false).filter(o => { const k = o.k === "pin" || o.k === "rod" ? o.c : o.k; if (seen.has(k) || o.id.endsWith("L")) return false; seen.add(k); return true; }).map(o => { const k = o.k === "pin" || o.k === "rod" ? o.c : o.k; let [x, y, z] = k === "hub" ? [-4, 5.5, 0] : k === "motor" ? [-5, 0, 3.5] : k === "nose" ? [5, 5.4, 0] : k === "eye" ? [1.5, 8.4, 0] : o.k === "rod" && o.dir === "x" ? [2, 4.4, 1] : o.k === "rod" ? [o.at[0] + ROD[o.c].h[o.c === "Z" ? 5 : o.c === "L" ? 1 : 0][0], o.at[1] + ROD[o.c].h[o.c === "Z" ? 5 : o.c === "L" ? 1 : 0][1], o.at[2]] : o.at; if (o.on) [x, y] = [x * c - y * n, x * n + y * c]; return M([x + o.out[0], y + o.out[1], z + o.out[2]], KIT[k][0]); }); };
+export const tags = S => { const seen = new Set(), a = angle(S), c = Math.cos(a), n = Math.sin(a); return solids(S, false).filter(o => { const k = o.k === "pin" || o.k === "rod" ? o.c : o.k; if (seen.has(k) || o.id.endsWith("L")) return false; seen.add(k); return true; }).map(o => { const k = o.k === "pin" || o.k === "rod" ? o.c : o.k; let [x, y, z] = k === "hub" ? [-4, 5.5, 0] : k === "motor" ? [-5, 0, 3.5] : k === "nose" ? [5, 5.4, 0] : k === "eye" ? [5.5, 9.3, 0] : o.k === "rod" && o.dir === "x" ? [2, 4.4, 1] : o.k === "rod" ? [o.at[0] + ROD[o.c].h[o.c === "Z" ? 5 : o.c === "L" ? 1 : 0][0], o.at[1] + ROD[o.c].h[o.c === "Z" ? 5 : o.c === "L" ? 1 : 0][1], o.at[2]] : o.at; if (o.on) [x, y] = [x * c - y * n, x * n + y * c]; return M([x + o.out[0], y + o.out[1], z + o.out[2]], KIT[k][0]); }); };
 const bandStep = (S, at, see) => { const T = tips(S.legs), n = T.length * 2; return { h: "腳尖繞橡皮筋", p: `黃色橡皮筋在腳尖繞三四圈，繞緊才不會掉。${S.legs === "cross" ? "四個腳尖都要，兩邊一共 8 條。" : "兩隻腳都要。"}`, add: T.flatMap((_, i) => RL(["band" + (i || "")])), take: [["band", n]], mark: [at([T[0][0], T[0][1], 6.6], "繞在腳尖")], see }; };
-const ORDER = ["hub", "motor", "nose", "eye", "ball", "small", "big", "Z", "9", "7", "5", "L", "grey", "b2", "b3", "tan", "band"]; // 清單照這個順序，大的先
+export const ORDER = ["hub", "motor", "nose", "eye", "frame", "frame5", "ball", "small", "big", "15", "Z", "J", "9", "7", "5", "3", "L", "grey", "b2", "b3", "tan", "band"]; // 清單照這個順序，大的先
 /* 一箱的零件夠不夠：這種組法從頭到尾一共要幾個 */
 export function count(S) { const n = {}; for (const o of solids(S, false)) { const k = o.k === "pin" || o.k === "rod" ? o.c : o.k; n[k] = (n[k] || 0) + 1; } return ORDER.filter(k => n[k]).map(k => ({ k, c: n[k], n: KIT[k][0], q: KIT[k][1] })); }
 export const lack = S => count(S).filter(p => p.c > p.q);
-/* 這兩樣裝在一起會撞到（kid/check.mjs 算的）：大輪子歪一格，轉到上面會掃到立起來的棍子 */
-export const cannot = S => S.legs === "wheel" && S.eye === "yes" ? "大輪子轉到上面會卡到眼睛的棍子，這兩樣不能一起裝。" : "";
-
 /* ---------- 零件的小圖 ---------- */
 const hole = (x, y, r = .3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(0,0,0,.45)"/>`, cross = (x, y, c = "rgba(0,0,0,.5)") => `<path d="M${x - .3} ${y}h.6M${x} ${y - .3}v.6" stroke="${c}" stroke-width=".2"/>`;
+/* 方框，躺著看：外圈一格寬，中間是空的。洞在正面，一格隔一個 */
+const plate = (w, h, c) => { const x = -w / 2, y = -h / 2, H = []; for (let a = x + .5; a < w / 2; a += 2) for (const b of [y + .5, h / 2 - .5]) H.push([a, b]); if (h > 5) for (const b of [-1, 1]) for (const a of [x + .5, w / 2 - .5]) H.push([a, b]); return `<path d="M${x + .5} ${y}h${w - 1}a.5 .5 0 0 1 .5 .5v${h - 1}a.5 .5 0 0 1 -.5 .5h${1 - w}a.5 .5 0 0 1 -.5 -.5v${1 - h}a.5 .5 0 0 1 .5 -.5ZM${x + 1} ${y + 1}v${h - 2}h${w - 2}v${2 - h}Z" fill="${c}" fill-rule="evenodd"/>${H.map(([a, b]) => `<circle cx="${a}" cy="${b}" r=".300" fill="${c === INK ? "#5d6c75" : "rgba(0,0,0,.45)"}"/>`).join("")}`; };
 const PIC = {
   hub: [[-.2, -.2, 11.4, 7.4], `<rect width="11" height="7" rx=".7" fill="#e6b63d"/><rect x=".25" y=".25" width="10.5" height="6.5" rx=".6" fill="#f6f3ea"/>${[0, 1, 2, 3, 4].flatMap(i => [0, 1, 2, 3, 4].map(j => `<rect x="${3.6 + i * .8}" y="${1.55 + j * .8}" width=".62" height=".62" rx=".1" fill="#ddd9cc"/>`)).join("")}<circle cx="1.800" cy="3.500" r=".800" fill="#ddd9cc"/><circle cx="9.400" cy="1.500" r=".650" fill="#2c7fd0"/><circle cx="9.400" cy="1.500" r=".400" fill="#f6f3ea"/>`],
   motor: [[-7.7, -1.8, 9.500, 3.6], `<rect x="-7.500" y="-1.500" width="5" height="3" rx=".350" fill="${AZ}"/><path d="M-2.700 -1.500H1.200a.3 .3 0 0 1 .3 .3V1.200a.3 .3 0 0 1 -.3 .3H-2.700Z" fill="#f4f1e6" stroke="#c4bca8" stroke-width=".090"/><circle r="1.420" fill="#8fd0e2"/>${[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => hole(x, y)).join("")}${cross(0, 0)}`],
@@ -117,6 +119,8 @@ const PIC = {
   eye: [[-3.700, -1.700, 7.400, 3.400], `<rect x="-3.500" y="-1.450" width="7" height="2.900" rx=".600" fill="#fbf9f1" stroke="#c4bca8" stroke-width=".090"/>${[-1.900, 1.900].map(x => `<circle cx="${x}" r="1.050" fill="${INK}"/><circle cx="${x}" r=".760" fill="none" stroke="#fff" stroke-width=".200"/>`).join("")}`],
   ball: [[-2.800, -1.700, 5.600, 5.400], `<circle cy="2.400" r="1.150" fill="#fff" stroke="#b9c2c4" stroke-width=".090"/><path d="M-1.400 2.700A1.400 1.400 0 1 1 1.400 2.700Z" fill="${AZ}"/><rect x="-2.500" y="-.450" width="5" height=".900" fill="${AZ}"/><rect x="-2.470" y="-1.470" width=".940" height="2.940" rx=".470" fill="${AZ}"/><rect x="1.530" y="-1.470" width=".940" height="2.940" rx=".470" fill="${AZ}"/>${[-1, 0, 1].flatMap(y => [-2, 2].map(x => hole(x, y))).join("")}${hole(0, 0)}`],
   grey: [[-1.800, -1.700, 3.600, 3.400], `${[-1, 1].map(x => `<rect x="${x - .280}" y="-1.500" width=".560" height="3" rx=".120" fill="#8f999d"/><path d="M${x - .280} -1h.560M${x - .280} 1h.560" stroke="#6f7a7e" stroke-width=".090"/>`).join("")}<rect x="-1.480" y="-.480" width="2.960" height=".960" rx=".480" fill="${GREY}" stroke="#7d888c" stroke-width=".080"/>${hole(-1, 0, .280)}${hole(1, 0, .280)}`],
+  frame: [[-5.700, -3.700, 11.400, 7.400], plate(11, 7, MAG)],
+  frame5: [[-3.700, -2.700, 7.400, 5.400], plate(7, 5, INK)],
   big: [[-3.700, -3.700, 7.400, 7.400], `<circle r="3.500" fill="${AZ}"/><circle r="2.750" fill="${INK}"/><path d="M-2.300 -2.300A3.200 3.200 0 0 1 -.700 -2.500V-.700H-2.500A3.200 3.200 0 0 1 -2.300 -2.300Z" fill="#dfe6e6"/><path d="M2.300 -2.300A3.200 3.200 0 0 0 .700 -2.500V-.700H2.500A3.200 3.200 0 0 0 2.300 -2.300Z" fill="#dfe6e6"/><path d="M-2.300 2.300A3.200 3.200 0 0 0 -.700 2.500V.700H-2.500A3.200 3.200 0 0 0 -2.300 2.300Z" fill="#dfe6e6"/><path d="M2.300 2.300A3.200 3.200 0 0 1 .700 2.500V.700H2.500A3.200 3.200 0 0 1 2.300 2.300Z" fill="#dfe6e6"/>${[1, 2].flatMap(r => [[r, 0], [-r, 0], [0, r], [0, -r]]).map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".300" fill="#7b888d"/>`).join("")}${cross(0, 0, "#9fabaf")}`],
   small: [[-1.700, -1.700, 3.400, 3.400], `<circle r="1.480" fill="${INK}"/><circle r="1.020" fill="#f3f0e6"/>${cross(0, 0)}`],
   band: [[-2.200, -1.400, 4.400, 2.800], `<ellipse rx="1.900" ry="1.050" fill="none" stroke="#e8b92f" stroke-width=".380"/>`]
@@ -124,3 +128,7 @@ const PIC = {
 const PINS = { b2: [2.1, `<rect x=".1" y="-.3" width="1.900" height=".6" rx=".12" fill="#20292f"/><path d="M1.050 -.420v.840M.400 0h.500M1.250 0h.500" stroke="#5d6c75" stroke-width=".100"/>`], b3: [3.1, `<rect x=".1" y="-.3" width="2.900" height=".6" rx=".12" fill="#3f86c9"/><path d="M1.050 -.420v.840M1.250 0h1.500" stroke="#8fc0e6" stroke-width=".100"/>`], tan: [2.1, `<rect x=".1" y="-.3" width="1" height=".6" rx=".12" fill="#cdb98c"/><rect x="1.050" y="-.120" width=".950" height=".240" fill="#b39d6c"/><path d="M1.050 -.420v.840" stroke="#8d7a4e" stroke-width=".100"/>`] };
 /* z：一個孔距畫幾 px */
 export const picture = (k, z = 8) => { let b, s; if (PINS[k]) { b = [0, -.5, PINS[k][0], 1]; s = PINS[k][1]; z *= 1.700; } else if (ROD[k]) { const R = ROD[k], X = R.h.map(p => p[0]), Y = R.h.map(p => -p[1]); b = [Math.min(...X) - .6, Math.min(...Y) - .6, Math.max(...X) - Math.min(...X) + 1.200, Math.max(...Y) - Math.min(...Y) + 1.200]; s = beam(R.h, R.c, R.x || []); } else [b, s] = PIC[k]; return `<svg viewBox="${b.join(" ")}" style="width:${(b[2] * z).toFixed(0)}px" aria-hidden="true">${s}</svg>`; };
+/* 立體圖要畫哪一台（bots.js 用：兩台年獸叫法一樣） */
+export const view = S => ({ L: solids(S), turn: angle(S) });
+export const mount = (b, v) => b.load(v.L, { angle: v.turn });
+export const FILM = { file: "kit.webp", n: 11 }; // 拍好的照片：檔名、幾格（0 是整台）

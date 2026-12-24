@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.24.15";
-import { MINE } from "./mine.js?v=2026.12.24.15";
+import { all, get, put, time } from "./store.js?v=2026.12.25.1";
+import { MINE } from "./mine.js?v=2026.12.25.1";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -11,7 +11,7 @@ const COURSES = [
   { id: "paper", kind: "print", name: "剪紙變立體", say: "剪好的紙拍一張，印成拉不破的。" },
   { id: "tinker", kind: "print", name: "自己設計，自己印", say: "用 Tinkercad 畫，印成吊飾或教具。" },
   { id: "walk", kind: "laser", name: "會走下坡的玩具", say: "不用電池，放上斜坡自己走。" },
-  { id: "robot", kind: "lego", name: "會聞、會逃的怪獸", say: "裝上鼻子，讓牠自己決定要走還是要逃。" },
+  { id: "robot", kind: "lego", name: "會聞、會逃的怪獸", say: "裝上鼻子，讓牠自己決定要走還是要逃。四隻腳的會走路，兩隻腳的零件少、組得快。" },
   { id: "linkage", kind: "lego", name: "會走路的機器", say: "先挑一台會走的，換一個孔看哪裡不一樣，再照著組。" }
 ];
 const THEMES = [
@@ -21,8 +21,11 @@ const THEMES = [
   { id: "snow", course: "paper", name: "六個角的雪花", tag: "適合 12 月", idea: "雪花為什麼都是六個角？紙要先摺成三等份，剪一刀會出現 12 個。用白色線材印。", pic: "snow", kid: "snow" },
   { id: "kalei", course: "paper", name: "萬花筒", tag: "哪個月都能上", idea: "剪兩片，用不同顏色印，中間穿一根軸疊在一起。轉一下，圖案就變。十片兩兩疊，配得出 45 種。", pic: "kalei" },
   { id: "beast", course: "robot", name: "趕年獸", tag: "過年", build: ["beastbuild", "組裝說明"], hours: "2 小時", pic: "beast", kid: "beast", plan: "beast",
+    todo: [[9, "照「組裝說明」組一台四隻腳的，記下花幾分鐘、哪一步難懂"], [10, "連上主機，按「站直了」，看牠走不走得直"], [11, "換一孔，各走 5 圈，記下走多遠"], [1, "借一台要用的電腦（多半是 Chromebook），用 Chrome 連一次樂高"], [7, "每台主機先用 SPIKE App 更新到最新，要插 USB 線"], [2, "每一套樂高各連一次，看左右馬達和鼻子都打勾"], [3, "每一套都充飽電，主機改名編號"], [12, "每一套先把 11 種零件挑好裝一袋，短插銷 28 根另外數好；怕來不及就先裝好前五步"], [4, "紅、藍卡紙一組各 2 張，深色厚紙一人 1 張"], [5, "地上貼起跑線、每 10 公分一格的膠帶，和村子的線；線和電線先收乾淨"]],
+    files: [["組裝說明書", "kit-beast.pdf", "四張，沒有網路也能照著組", "see-kit4.webp"], ["流程表", "plan-beast.pdf", "網路不穩時用"]] },
+  { id: "paddle", course: "robot", name: "趕年獸，兩隻腳划", tag: "過年", build: ["paddlebuild", "組裝說明"], hours: "2 小時", pic: "beast", kid: "paddle", plan: "paddle",
     todo: [[0, "照「組裝說明」組一台，記下花幾分鐘、哪一步難懂"], [6, "腳尖繞橡皮筋、換一次腳，各走一次，記下走多遠"], [1, "借一台要用的電腦（多半是 Chromebook），用 Chrome 連一次樂高"], [7, "每台主機先用 SPIKE App 更新到最新，要插 USB 線"], [2, "每一套樂高各連一次，看左右馬達和鼻子都打勾"], [3, "每一套都充飽電，主機改名編號"], [8, "每一套先把 8 種零件挑好裝一袋，換腳的零件另外一袋"], [4, "紅、藍卡紙一組各 2 張，深色厚紙一人 1 張"], [5, "地上貼起跑線、每 10 公分一格的膠帶，和村子的線"]],
-    files: [["組裝說明書", "kit-beast.pdf", "四張，沒有網路也能照著組", "see-kit.webp"], ["流程表", "plan-beast.pdf", "網路不穩時用"]] },
+    files: [["組裝說明書", "kit-paddle.pdf", "四張，沒有網路也能照著組", "see-kit.webp"], ["流程表", "plan-paddle.pdf", "網路不穩時用"]] },
   { id: "machine", course: "linkage", name: "會走的機器", tag: "給大學生、國高中", hours: "100 分鐘", pic: "walker", kid: "walker", plan: "walker",
     todo: ["自己照網頁組一台「大步走」，記下花幾分鐘", "轉 5 圈量走幾公分，跟網頁算的比比看", "數一下零件夠幾組，一組要的在「照著組」第一頁", "主機更新、充飽電", "地上貼起跑線和每 10 公分一格的膠帶"],
     files: [["流程表", "plan-walker.pdf", "網路不穩時用"]] }

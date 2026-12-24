@@ -1,6 +1,6 @@
-/* 連主機的那條線。年獸（beast.js）、換腳（stroll.js）、會走的機器（walker.js）共用同一條：在一頁連上了，換到別頁不用再連一次。
+/* 連主機的那條線。年獸（beast.js）、換一孔（pace.js）、換腳（stroll.js）、會走的機器（walker.js）共用同一條：在一頁連上了，換到別頁不用再連一次。
    畫面各頁自己畫，這裡只管現在連到哪、找到哪些零件、傳程式。有變化就叫 Line.on（現在開著的那一頁）。 */
-import { Hub, can } from "./spike.js?v=2026.12.24.15";
+import { Hub, can } from "./spike.js?v=2026.12.25.1";
 
 export const WIRE = "改用 USB 線", AIR = "改用藍牙", LINK = "連接主機";
 const HEART = [".x.x.", "xxxxx", "xxxxx", ".xxx.", "..x.."];
@@ -12,7 +12,10 @@ export const brick = (air, lit = 0) => `<svg viewBox="0 0 104 152" aria-hidden="
 const STEPS = { air: [["按大按鈕，", "開機。"], ["按藍牙鍵，", "燈會閃。"], [`按「${LINK}」，`, "選你們盒子上的號碼。"]], wire: [["按大按鈕，", "開機。"], ["用 USB 線", "接到電腦。"], [`按「${LINK}」，`, "選清單裡的那一個。"]] };
 
 export const Line = {
-  hub: null, linked: false, busy: "", fail: "", how: "air", ok: { air: false, wire: false }, turn: 0, now: null, went: false, broke: false, on: () => { },
+  hub: null, linked: false, busy: "", fail: "", how: "air", ok: { air: false, wire: false }, now: null, went: false, broke: false, on: () => { },
+  /* 走反了，要用第幾種走法：每一台主機、每一種機器各記一個。kind 是現在開著的那一頁給的 { flip 記在哪, ways 有幾種 } */
+  kind: { flip: "mh-flip-", ways: 4 },
+  get turn() { const k = this.kind; try { return +localStorage.getItem(k.flip + this.hub.name) % k.ways || 0; } catch { return (this.kept || 0) % k.ways; } },
   /* 這台裝置能不能連；問過一次就記著 */
   ready() { return this.asked = this.asked || can().then(c => { this.ok = c; this.known = true; if (!c.air && c.wire) this.how = "wire"; this.on("state"); return c; }); },
   get any() { return this.ok.air || this.ok.wire; },
@@ -22,7 +25,7 @@ export const Line = {
   change() { this.how = this.how === "air" ? "wire" : "air"; this.fail = ""; this.on("state"); },
   link() {
     this.busy = "正在連"; this.fail = ""; this.went = this.broke = false; this.now = null; this.key = ""; const h = this.hub = new Hub((e, x) => this.hub === h && this.hear(e, x)); this.on("state");
-    return h.connect(this.how).then(() => { if (this.hub !== h) return h.close(); this.busy = ""; this.linked = true; try { this.turn = +localStorage.getItem("mh-flip-" + h.name) % 4 || 0; } catch { } this.on("linked"); }).catch(e => {
+    return h.connect(this.how).then(() => { if (this.hub !== h) return h.close(); this.busy = ""; this.linked = true; this.on("linked"); }).catch(e => {
       h.close(); if (this.hub !== h) return; this.hub = null; this.busy = "";
       this.fail = e.name === "NotFoundError" ? this.how === "air" ? "沒有選到。清單裡沒有你們的號碼，就看藍牙鍵的燈有沒有在閃。" : "沒有選到。清單是空的，就看 USB 線有沒有插好。" : e.name === "SecurityError" ? "這個網頁不能連樂高。請老師換一個網址開。" : e.message === "quiet" ? "主機沒有回答，可能要先更新。請老師看一下。" : "連不上。SPIKE App 開著要先關掉，主機關掉再開一次。"; this.on("state");
     });
@@ -36,6 +39,6 @@ export const Line = {
   async run(make) { const h = this.hub; if (!h || this.busy) return false; this.busy = "正在傳過去"; this.broke = false; this.on("state"); try { await h.send(make(h.parts, this.turn)); this.went = true; this.busy = ""; this.on("state"); return true; } catch { this.busy = ""; this.now = null; this.on("state"); return false; } },
   async stop() { if (this.hub) await this.hub.stop(); this.now = null; this.on("state"); },
   /* 倒著走：換下一種走法，這台主機記得，下次連上就對了 */
-  flip() { this.turn = (this.turn + 1) % 4; try { localStorage.setItem("mh-flip-" + this.hub.name, this.turn); } catch { } },
+  flip() { const k = this.kind, t = this.kept = (this.turn + 1) % k.ways; try { localStorage.setItem(k.flip + this.hub.name, t); } catch { } },
   off() { const h = this.hub; this.hub = null; if (h) h.close(); this.linked = false; this.now = null; this.on("state"); }
 };
