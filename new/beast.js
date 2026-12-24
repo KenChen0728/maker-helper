@@ -3,13 +3,13 @@
    link 連上主機（#beastlink）：照三步打開、連上，看零件找齊了沒；四隻腳的先把腳站直，讓電腦記住馬達現在幾度，左右才對得齊；再走走看，走反了就換過來
    code 改程式（#beastmake）：積木已經拼好，只能改數字和白色的格子。沒連主機，就用螢幕上的年獸試；連上了，按一下就傳進去，牠在想哪一塊，那一塊就亮
    主機的線在 link.js，換到「換一孔」那一頁也不用再連。 */
-import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.25.1";
-import { HUES, ACTS } from "./spike.js?v=2026.12.25.1";
-import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.25.1";
-import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.25.1";
-import { still } from "./body.js?v=2026.12.25.1";
-import { treading } from "./stroll.js?v=2026.12.25.1";
-import { trot } from "./pace.js?v=2026.12.25.1";
+import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.25.2";
+import { HUES, ACTS } from "./spike.js?v=2026.12.25.2";
+import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.25.2";
+import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.25.2";
+import { still } from "./body.js?v=2026.12.25.2";
+import { treading } from "./stroll.js?v=2026.12.25.2";
+import { trot } from "./pace.js?v=2026.12.25.2";
 
 const $ = id => document.getElementById(id);
 /* 只有鼻子的時候怎麼說；裝了眼睛，說法不一樣 */

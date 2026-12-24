@@ -1,6 +1,6 @@
 /* 連主機的那條線。年獸（beast.js）、換一孔（pace.js）、換腳（stroll.js）、會走的機器（walker.js）共用同一條：在一頁連上了，換到別頁不用再連一次。
    畫面各頁自己畫，這裡只管現在連到哪、找到哪些零件、傳程式。有變化就叫 Line.on（現在開著的那一頁）。 */
-import { Hub, can } from "./spike.js?v=2026.12.25.1";
+import { Hub, can } from "./spike.js?v=2026.12.25.2";
 
 export const WIRE = "改用 USB 線", AIR = "改用藍牙", LINK = "連接主機";
 const HEART = [".x.x.", "xxxxx", "xxxxx", ".xxx.", "..x.."];
@@ -12,7 +12,7 @@ export const brick = (air, lit = 0) => `<svg viewBox="0 0 104 152" aria-hidden="
 const STEPS = { air: [["按大按鈕，", "開機。"], ["按藍牙鍵，", "燈會閃。"], [`按「${LINK}」，`, "選你們盒子上的號碼。"]], wire: [["按大按鈕，", "開機。"], ["用 USB 線", "接到電腦。"], [`按「${LINK}」，`, "選清單裡的那一個。"]] };
 
 export const Line = {
-  hub: null, linked: false, busy: "", fail: "", how: "air", ok: { air: false, wire: false }, now: null, went: false, broke: false, on: () => { },
+  hub: null, linked: false, busy: "", fail: "", how: "air", ok: { air: false, wire: false }, now: null, went: false, broke: false, log: [], on: () => { },
   /* 走反了，要用第幾種走法：每一台主機、每一種機器各記一個。kind 是現在開著的那一頁給的 { flip 記在哪, ways 有幾種 } */
   kind: { flip: "mh-flip-", ways: 4 },
   get turn() { const k = this.kind; try { return +localStorage.getItem(k.flip + this.hub.name) % k.ways || 0; } catch { return (this.kept || 0) % k.ways; } },
@@ -32,11 +32,11 @@ export const Line = {
   },
   hear(e, x) {
     if (e === "gone") { this.hub = null; this.linked = false; this.busy = ""; this.now = null; this.fail = "斷線了。主機可能沒電，或離太遠。"; return this.on("gone"); }
-    if (e === "say") { if (/^Traceback|^\w*(Error|Exception)\b/.test(x)) { this.broke = true; this.now = null; return this.on("state"); } this.now = x; return this.on("say", x); } if (e === "start") return; if (e === "stop") { this.now = null; return this.on("stop"); }
+    if (e === "say") { this.log.push(x); if (this.log.length > 60) this.log.shift(); if (/^Traceback|^\w*(Error|Exception)\b/.test(x)) { this.broke = true; this.now = null; return this.on("state"); } this.now = x; return this.on("say", x); } if (e === "start") return; if (e === "stop") { this.now = null; return this.on("stop"); }
     if (e === "parts") { const key = [x.legs, x.eye, x.nose, x.color].join(); this.on("parts", key !== this.key); this.key = key; }
   },
   /* 把程式傳進去跑。make 拿到零件和走法，回傳程式。broke：主機說程式出錯停住了（多半是馬達的線鬆了） */
-  async run(make) { const h = this.hub; if (!h || this.busy) return false; this.busy = "正在傳過去"; this.broke = false; this.on("state"); try { await h.send(make(h.parts, this.turn)); this.went = true; this.busy = ""; this.on("state"); return true; } catch { this.busy = ""; this.now = null; this.on("state"); return false; } },
+  async run(make) { const h = this.hub; if (!h || this.busy) return false; this.busy = "正在傳過去"; this.broke = false; this.log = []; this.on("state"); try { await h.send(make(h.parts, this.turn)); this.went = true; this.busy = ""; this.on("state"); return true; } catch { this.busy = ""; this.now = null; this.on("state"); return false; } },
   async stop() { if (this.hub) await this.hub.stop(); this.now = null; this.on("state"); },
   /* 倒著走：換下一種走法，這台主機記得，下次連上就對了 */
   flip() { const k = this.kind, t = this.kept = (this.turn + 1) % k.ways; try { localStorage.setItem(k.flip + this.hub.name, t); } catch { } },

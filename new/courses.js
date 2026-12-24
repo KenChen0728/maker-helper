@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.25.1";
-import { MINE } from "./mine.js?v=2026.12.25.1";
+import { all, get, put, time } from "./store.js?v=2026.12.25.2";
+import { MINE } from "./mine.js?v=2026.12.25.2";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -102,5 +102,5 @@ export const addLink = (t, text) => { const m = String(text).match(/https?:\/\/[
 /* 心得：n＝來了幾個人，min＝機器印了幾分鐘，good＝這次上得怎樣，next＝下次要改什麼。下次再排這堂課，next 會放在最上面 */
 export const note = (t, x) => get("teacher", `note-${t.id}-${x.d}`), write = (t, x, v) => put("teacher", `note-${t.id}-${x.d}`, v), advice = t => { for (const x of been(t)) { const n = note(t, x); if (n && n.next) return [n.next, x]; } return null; };
 export const addTheme = t => put("teacher", "theme-" + t.id, t), addDate = (t, x) => put("teacher", `date-${t.id}-${x.d}`, x);
-/* 搜尋：主題、做法、節日、地點、對象、心得都找 */
-export const match = (t, q) => { const c = course(t.course), hay = [t.name, t.tag, t.idea, t.note, jot(t), ...things(t).filter(o => o.mine).map(o => o.x), c.name, c.say, kindOf(t).name, ...dates(t).flatMap(x => { const n = note(t, x) || {}; return [x.place, x.who, days(x, true), n.good, n.next, n.n && n.n + " 人"]; })].join(" ").toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w)); };
+/* 搜尋：主題、做法、節日、地點、對象、心得都找；要印的東西（賀卡範本、描線板、說明書）叫什麼也找得到，才不用記它放在哪一堂 */
+export const match = (t, q) => { const c = course(t.course), hay = [t.name, t.tag, t.idea, t.note, jot(t), ...(t.files || []).flatMap(f => [f[0], typeof f[2] === "string" ? f[2] : ""]), ...things(t).filter(o => o.mine).map(o => o.x), c.name, c.say, kindOf(t).name, ...dates(t).flatMap(x => { const n = note(t, x) || {}; return [x.place, x.who, days(x, true), n.good, n.next, n.n && n.n + " 人"]; })].join(" ").toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w)); };

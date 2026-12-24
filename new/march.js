@@ -5,7 +5,7 @@
    調到底 1.5 秒還在變歪，就自己換另一邊調（fix）。
    藍色插銷在最上面的時候，馬達是幾度，由孩子對一次（parts.top，一個插座記一個數字）；之後每次開始，左邊自己轉到差半圈的地方。
    four/play.py 把這裡產生的程式接到 MuJoCo 的四腳年獸上真的跑過。 */
-import { HUES } from "./spike.js?v=2026.12.25.1";
+import { HUES } from "./spike.js?v=2026.12.25.2";
 
 const P = i => "port." + "ABCDEF"[i];
 /* 碰到怕的顏色以後做什麼：叫什麼、呼叫哪一個、說明 */

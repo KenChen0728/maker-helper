@@ -42,7 +42,7 @@ export const can = async () => { let air = false; try { air = !!navigator.blueto
 /* ---------- 主機 ---------- */
 const SLOT = 19; // 存在最後一格，不蓋掉主機裡原本的程式
 export class Hub {
-  constructor(on) { this.on = on; this.wait = {}; this.buf = []; this.parts = {}; this.seen = {}; this.half = ""; }
+  constructor(on) { this.on = on; this.wait = {}; this.buf = []; this.parts = {}; this.seen = {}; this.half = ""; this.dec = new TextDecoder(); } // dec：一個中文字可能被切成兩包送來，要接起來再讀
   async connect(how) {
     const gone = () => { if (this.dead) return; this.dead = true; for (const k in this.wait) this.wait[k][1](new Error("gone")); this.on("gone"); }; this.line = await (how === "wire" ? overWire : overAir)(d => this.feed(d), gone); this.name = this.line.name;
     const v = new DataView((await this.ask([0], 1, 5000)).buffer); this.packet = v.getUint16(9, true); this.chunk = v.getUint16(13, true); this.version = [v.getUint8(5), v.getUint8(6), v.getUint16(7, true)].join(".");
@@ -52,8 +52,8 @@ export class Hub {
   feed(d) { for (const b of d) { if (b === 1) { this.held = this.buf; this.buf = []; continue; } this.buf.push(b); if (b === 2) { const f = this.buf; this.buf = this.held || []; this.held = null; try { this.hear(unpack(f)); } catch { } } } }
   hear(m) {
     const id = m[0]; if (this.wait[id]) { const [ok] = this.wait[id]; delete this.wait[id]; return ok(m); }
-    if (id === 0x21) { let e = 1; while (e < m.length && m[e]) e++; const all = (this.half + new TextDecoder().decode(m.slice(1, e))).split("\n"); this.half = all.pop(); for (const t of all) if (t.trim()) this.on("say", t.trim()); } // 一行字可能分兩次來，等到換行才算一句
-    if (id === 0x20) { this.running = !m[1]; this.half = ""; this.on(m[1] ? "stop" : "start"); }
+    if (id === 0x21) { let e = 1; while (e < m.length && m[e]) e++; const all = (this.half + this.dec.decode(new Uint8Array(m.slice(1, e)), { stream: true })).split("\n"); this.half = all.pop(); for (const t of all) if (t.trim()) this.on("say", t.trim()); } // 一行字可能分兩次來，等到換行才算一句
+    if (id === 0x20) { this.running = !m[1]; this.half = ""; this.dec = new TextDecoder(); this.on(m[1] ? "stop" : "start"); }
     if (id === 0x3c) { // 一包裡面有好幾樣零件；哪一樣一秒半沒再出現，才算拔掉
       const v = new DataView(m.buffer, m.byteOffset), now = Date.now(); for (const [k, i] of cut(m)) { if (k === 0) this.battery = m[i + 1]; if (k === 10 || k === 12 || k === 13) this.seen[m[i + 1]] = { k, t: now, v: k === 12 ? v.getInt8(i + 2) : k === 13 ? v.getInt16(i + 2, true) : v.getInt16(i + 3, true) }; }
       const p = { legs: [], deg: {}, eye: null, nose: null }; for (const at in this.seen) { const { k, t, v } = this.seen[at]; if (now - t > 1500) { delete this.seen[at]; continue; } if (k === 10) { p.legs.push(+at); p.deg[at] = v; } if (k === 12) { p.nose = +at; p.color = v; } if (k === 13) { p.eye = +at; p.mm = v; } } p.legs = sides(p.legs); this.parts = p; this.on("parts", p);

@@ -1,10 +1,10 @@
 /* 立體圖：走路機（set、walk；四隻腳的年獸也是，頭上的零件放在 more），和兩隻腳划的年獸（load、explode）。照著組的每一步、拆開看、立體的走走看。
    零件是自己畫的簡單樣子，尺寸和孔位照真的（孔距 8 公釐）。單位是孔距：x 往前、y 往上、z 往機器人的右邊。
    three.js 很大，只有看立體圖的時候才載這個檔。 */
-import * as THREE from "./three.module.min.js?v=2026.12.25.1";
-import { BEAM, TURN, TIP, pose, layer, plugs } from "./linkage.js?v=2026.12.25.1";
-import { solids, apart } from "./kit.js?v=2026.12.25.1";
-import { ROD } from "./robot.js?v=2026.12.25.1";
+import * as THREE from "./three.module.min.js?v=2026.12.25.2";
+import { BEAM, TURN, TIP, pose, layer, plugs } from "./linkage.js?v=2026.12.25.2";
+import { solids, apart } from "./kit.js?v=2026.12.25.2";
+import { ROD } from "./robot.js?v=2026.12.25.2";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), still = matchMedia("(prefers-reduced-motion:reduce)"), mix = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
 const INKY = "#20292f", crossHole = () => made("crossHole", () => { const s = new THREE.Shape(), a = .32, b = .12; [[b, a], [b, b], [a, b], [a, -b], [b, -b], [b, -a], [-b, -a], [-b, -b], [-a, -b], [-a, b], [-b, b], [-b, a]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return new THREE.ShapeGeometry(s); });
@@ -129,6 +129,8 @@ export class Brick {
   /* 年獸：看這一步要裝的地方 */
   aim(S) { const L = [...S.add, ...(S.off || [])].filter(k => this.S[k] && this.S[k].userData.k !== "wire"), [cx, cy] = this.four ? [-.6, 3.1] : [-3.4, 2.2]; if (S.all || S.go || !L.length || S.add.includes("hub")) return V(S.add.includes("hub") ? cx - 1.4 * !!this.four : cx, S.all || S.go || this.four && !S.add.includes("hub") ? cy : 1.6, 0); const b = new THREE.Box3(); for (const k of L) b.expandByObject(this.S[k]); const c = b.getCenter(V(0, 0, 0)); return V(mix(cx, c.x, .62), mix(this.four ? .6 : 1.8, c.y, .62), mix(0, c.z, .3)); }
   again() { if (this.mode === "step" && this.L) this.step(this.L, this.i, false); }
+  /* 從正上面看：哪一根在裡面那一層、哪一根在外面，一看就知道 */
+  top() { this.goal = { az: Math.round((this.goal ? this.goal.az : this.az) / 180) * 180, el: 85, zoom: this.goal ? this.goal.zoom : this.zoom, at: (this.goal ? this.goal.at : this.at).clone() }; this.run(); }
   /* 站在桌上：身體放平，腳尖剛好碰到桌面 */
   level() { const o = this.o; this.bot.rotation.set(0, 0, 0); this.bot.position.set(0, 0, 0); this.ground.position.y = this.R ? this.R.low : (o.T.deep || -8) - TIP; this.low = this.ground.position.y; }
   run() { if (this.job) return; const tick = n => { this.job = 0; const t = (n - this.t0) / 1000; let busy = false; for (const f of this.fly || []) { let e = ease((t - f.t) / .7); if (e < 1) busy = true; if (f.off) e = 1 - PULL * e; const u = f.g.userData, far = approach(u); const gap = this.L[this.i].lay === "motor" && u.k === "motor" ? -2.6 : 0; f.g.position.set(f.at.x + far[0] * (1 - e), f.at.y + far[1] * (1 - e) + gap, f.at.z + far[2] * (1 - e)); if (!f.off) f.g.visible = t > f.t - .05; } this.quiet = busy;
@@ -146,6 +148,6 @@ export class Brick {
   /* 標孔：字放在兩邊，拉一條線到那一孔 */
   label() {
     if (!this.marks.length || this.quiet) { if (this.notes.childElementCount) this.notes.replaceChildren(); return; } const w = this.w, h = this.h, z = Math.max(16, Math.min(24, h * .042)), L = this.marks.map(m => { const p = V(...m.at).applyMatrix4(this.bot.matrixWorld).project(this.cam); return { t: m.t, x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h }; }), side = [[], []]; for (const m of L) side[m.x < w / 2 ? 0 : 1].push(m); let s = "";
-    side.forEach((A, k) => { A.sort((a, b) => a.y - b.y); let last = z * .9; for (const m of A) { const len = [...m.t].reduce((n, c) => n + (c > "\u2e80" ? 1 : .56), 0) * z, y = Math.max(last, Math.min(h - z * 1.2 * A.length, m.y - z * 1.6)), x = k ? Math.min(w - len - 10, Math.max(m.x + z * 1.4, w * .62)) : Math.max(10, Math.min(m.x - z * 1.4 - len, w * .3)), ex = k ? x : x + len; last = y + z * 1.9; s += `<path d="M${ex} ${y - z * .34}L${m.x.toFixed(1)} ${m.y.toFixed(1)}" fill="none" stroke="#20282b" stroke-width="1.6"/><circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${(z * .62).toFixed(1)}" fill="none" stroke="#20282b" stroke-width="${(z * .3).toFixed(1)}"/><circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${(z * .62).toFixed(1)}" fill="none" stroke="#f0b64d" stroke-width="${(z * .2).toFixed(1)}"/><rect x="${x - z * .4}" y="${y - z * 1.14}" width="${len + z * .8}" height="${z * 1.6}" rx="${z * .3}" fill="#f7f4eb"/><text x="${x}" y="${y}" font-size="${z}" font-family="Iansui W, Iansui X, serif" fill="#20282b">${m.t}</text>`; } }); this.notes.innerHTML = s;
+    side.forEach((A, k) => { A.sort((a, b) => a.y - b.y); let last = z * .9; for (const m of A) { const len = [...m.t].reduce((n, c) => n + (c > "\u2e80" ? 1 : .56), 0) * z, x = k ? Math.min(w - len - 10, Math.max(m.x + z * 1.4, w * .62)) : Math.max(10, Math.min(m.x - z * 1.4 - len, w * .3)), corner = k ? x + len + z * .4 > w - 122 : x - z * .4 < 122, y = Math.max(last, corner ? 60 + z * 1.14 : 0, Math.min(h - z * 1.2 * A.length, m.y - z * 1.6)), ex = k ? x : x + len; /* 左上、右上角有按鈕（拆開看、從上面看），字不要躲到按鈕後面 */ last = y + z * 1.9; s += `<path d="M${ex} ${y - z * .34}L${m.x.toFixed(1)} ${m.y.toFixed(1)}" fill="none" stroke="#20282b" stroke-width="1.6"/><circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${(z * .62).toFixed(1)}" fill="none" stroke="#20282b" stroke-width="${(z * .3).toFixed(1)}"/><circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${(z * .62).toFixed(1)}" fill="none" stroke="#f0b64d" stroke-width="${(z * .2).toFixed(1)}"/><rect x="${x - z * .4}" y="${y - z * 1.14}" width="${len + z * .8}" height="${z * 1.6}" rx="${z * .3}" fill="#f7f4eb"/><text x="${x}" y="${y}" font-size="${z}" font-family="Iansui W, Iansui X, serif" fill="#20282b">${m.t}</text>`; } }); this.notes.innerHTML = s;
   }
 }

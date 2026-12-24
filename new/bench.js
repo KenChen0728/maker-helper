@@ -1,7 +1,7 @@
 /* 從旁邊看的走路機：機器人在工作台上走，看得到腳尖畫的圈、身體走的路線、踩在哪裡。
    單位是孔距，x 往前（畫面右邊）、y 往上。畫的都是 linkage.js 算出來的，沒有另外編。
    挑一台、改改看、大螢幕的簡報都用這一支。 */
-import { BEAM, TURN, pose, rodOf, layer, bolts } from "./linkage.js?v=2026.12.25.1";
+import { BEAM, TURN, pose, rodOf, layer, bolts } from "./linkage.js?v=2026.12.25.2";
 
 const NS = "http://www.w3.org/2000/svg", el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; }, f = n => (Math.round(n * 1000) / 1000).toString(), still = matchMedia("(prefers-reduced-motion:reduce)");
 export const HOLE = { "#1b2329": "#6a7880", "#5fb0cb": "#2d7893", "#a8456b": "#642440", "#e6b63d": "#94701c" }, GREEN = "#2f8059", RED = "#c1392d", BLUE = "#2b6c8c", GREY = "#93a1a6";

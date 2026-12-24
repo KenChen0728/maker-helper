@@ -1,9 +1,9 @@
 /* 組裝年獸的身體。一步一步照著裝（…build）；換零件（…swap）：從手上這一台，換成「換一孔走走看」（或「換腳試試看」）那一頁挑的那一台，先拆什麼、再裝什麼。
    現在是哪一台看 bots.js：零件、孔位、步驟在 four.js（四隻腳，four/check.mjs 檢查過）和 robot.js（兩隻腳，kid/check.mjs 檢查過）。
    立體圖是 brick.js；電腦畫不出立體圖，就改用拍好的（kit4.webp、kit.webp，kid/shots.py 拍的）。 */
-import { KIT, picture } from "./robot.js?v=2026.12.25.1";
-import { Bot, Kit } from "./bots.js?v=2026.12.25.1";
-import { asset } from "./deck.js?v=2026.12.25.1";
+import { KIT, picture } from "./robot.js?v=2026.12.25.2";
+import { Bot, Kit } from "./bots.js?v=2026.12.25.2";
+import { asset } from "./deck.js?v=2026.12.25.2";
 
 const $ = id => document.getElementById(id);
 /* 一步要拿的零件：圖、名字、幾個 */
@@ -22,20 +22,23 @@ export const Body = {
   leave() { this.on = false; if (this.b) this.b.stop(); },
   get i() { return this.mode === "swap" ? Kit.s.j : Kit.s.i; }, set i(v) { Kit.put(this.mode === "swap" ? { j: v } : { i: v }); },
   bind() {
-    this.ok = true; $("bdH").addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) this[b.dataset.do](); }); $("bdA").addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) this.to(+b.dataset.step); }); $("bdX").addEventListener("click", () => this.apart());
+    this.ok = true; $("bdH").addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) this[b.dataset.do](); }); $("bdA").addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) this.to(+b.dataset.step); }); $("bdX").addEventListener("click", () => this.apart()); $("bdT").addEventListener("click", () => this.above());
     addEventListener("keydown", e => { if (!this.on || $("beastbuild").hidden) return; if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); if (this.i < this.pages.length - 1) this.next(); } if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); this.prev(); } });
   },
   /* 立體圖第一次才載。載不到或這台畫不出來，就用拍好的圖 */
   async solid() {
-    if (!this.b && !this.flat) { $("bdL").classList.add("wait3"); try { const { Brick } = await import("./brick.js?v=2026.12.25.1"); this.b = this.b || new Brick($("bd3D")); } catch { this.flat = true; } $("bdL").classList.remove("wait3"); }
-    if (!this.on) return; if (this.b) { this.b.fit(); this.show(true); } else { $("bdL").classList.add("flatpic"); this.photo(); } $("bdX").hidden = !this.b;
+    if (!this.b && !this.flat) { $("bdL").classList.add("wait3"); try { const { Brick } = await import("./brick.js?v=2026.12.25.2"); this.b = this.b || new Brick($("bd3D")); } catch { this.flat = true; } $("bdL").classList.remove("wait3"); }
+    if (!this.on) return; if (this.b) { this.b.fit(); this.show(true); } else { $("bdL").classList.add("flatpic"); this.photo(); } $("bdX").hidden = !this.b; this.level();
   },
   photo() { $("bd3D").innerHTML = this.mode === "swap" ? `<p class="noview">這台電腦畫不出立體圖，照旁邊的字換也可以。</p>` : still(this.i); },
   show(quick) { const x = this.pages[this.i], b = this.b; if (!b) return this.photo(); if (this.shown !== x.L) { this.B.mount(b, x.v); this.shown = x.L; quick = true; } b.step(x.L, x.k, quick); },
   /* 拆開看：每個零件叫什麼、從哪一邊裝上去 */
-  apart() { if (!this.b) return; this.open = !this.open; const S = this.end; if (this.open) { this.B.mount(this.b, this.B.view(S)); this.shown = null; this.b.explode(true, this.B.tags(S)); } else this.show(true); this.page(true); },
-  back() { this.apart(); }, again() { if (this.b) this.b.again(); },
-  to(i) { if (i < 0 || i >= this.pages.length) return; this.open = false; this.i = i; this.page(); this.show(); if (matchMedia("(max-width:899px)").matches) scrollTo(0, 0); },
+  apart() { if (!this.b) return; this.open = !this.open; const S = this.end; if (this.open) { this.B.mount(this.b, this.B.view(S)); this.shown = null; this.b.explode(true, this.B.tags(S)); } else this.show(true); this.page(true); this.level(); },
+  back() { this.apart(); }, again() { if (this.b) this.b.again(); this.level(); },
+  /* 從上面看：分不出哪一層的時候用。再按一次就回到斜斜的 */
+  above() { if (!this.b || this.open) return; this.up = !this.up; this.up ? this.b.top() : this.b.again(); this.level(this.up); },
+  level(up = false) { this.up = up; const t = $("bdT"), x = this.pages[this.i] || {}; t.textContent = up ? "斜斜的看" : "從上面看"; t.setAttribute("aria-pressed", up); t.hidden = !this.b || this.open || !!x.all || !!x.go; },
+  to(i) { if (i < 0 || i >= this.pages.length) return; this.open = false; this.i = i; this.page(); this.show(); this.level(); if (matchMedia("(max-width:899px)").matches) scrollTo(0, 0); },
   next() { const n = this.pages.length; if (this.open) return this.apart(); if (this.i < n - 1) return this.to(this.i + 1); this.done(); }, prev() { if (this.open) return this.apart(); this.to(this.i - 1); },
   /* 做完了，往下一件事走 */
   done() { if (this.mode === "swap") { const from = Kit.s.from; Kit.put({ now: { ...Kit.s.to }, to: null, j: 0, from: "", swapped: true }); from ? location.hash = from : Bot.to("walk"); } else { Kit.put({ made: true }); Bot.to("link"); } },
