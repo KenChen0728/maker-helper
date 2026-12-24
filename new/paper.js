@@ -1,7 +1,7 @@
 /* 摺紙剪窗花。
    F 是整張圓紙攤開的樣子（1 = 還有紙）。摺 k 次就是把每一格對到摺好的那一塊上，
    剪一刀會同時穿過每一層，所以攤開來一定左右對稱。 */
-import { R, nest, area } from "./geo.js?v=2026.12.24.6";
+import { R, nest, area } from "./geo.js?v=2026.12.24.7";
 
 export const N = 560, C = N / 2, RAD = 270, PPM = RAD / 30; // 成品半徑 30 mm，一公釐 9 格
 const G1 = { nx: N, ny: N, ppm: 1, W: N, H: N };
@@ -16,6 +16,13 @@ export const INKS = { red: { top: [193, 57, 45], turn: [140, 36, 28], dark: "#7d
 const rgb = c => `rgb(${c.map(Math.round).join()})`;
 
 const fold = (sc, k, x, y) => { for (let i = 0; i < k; i++) { const n = sc.n[i], d = x * n[0] + y * n[1]; if (d < 0) { x -= 2 * d * n[0]; y -= 2 * d * n[1]; } } return [x, y]; };
+/* 摺 k 次以後，摺好的那一塊攤平會出現在哪幾個地方：從最後一摺往回打開，每一摺多一倍 */
+const TURNS = {};
+function turnsOf(id, k) {
+  const key = id + k; if (TURNS[key]) return TURNS[key]; let M = [[1, 0, 0, 1]];
+  for (let i = k - 1; i >= 0; i--) { const [a, b] = FOLDS[id].n[i], p = 1 - 2 * a * a, q = -2 * a * b, r = 1 - 2 * b * b; M = M.concat(M.map(m => [p * m[0] + q * m[2], p * m[1] + q * m[3], q * m[0] + r * m[2], q * m[1] + r * m[3]])); }
+  const seen = new Set(); return TURNS[key] = M.filter(m => { const t = m.map(v => Math.round(v * 50)).join(); return !seen.has(t) && seen.add(t); });
+}
 const MAP = {};
 function mapOf(id, k) {
   const key = id + k; if (MAP[key]) return MAP[key];
@@ -47,7 +54,7 @@ export class Paper {
     this.sheet = sheet || this.sheet || "round"; const f = SHEETS[this.sheet][1], F = new Uint8Array(N * N); for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) if (f(gx + .5 - C, gy + .5 - C)) F[gy * N + gx] = 1;
     this.load(F); if (!quiet) this.draw();
   }
-  load(F) { this.F = F; this.k = this.top = this.cuts = 0; this.old = []; this.ext = []; this.refresh(); }
+  load(F) { this.F = F; this.k = this.top = this.cuts = 0; this.old = []; this.ext = []; this.vc = {}; this.refresh(); }
   /* 這張紙摺 k 次以後、轉 rot 角度，佔多大的範圍（沒剪之前量一次，剪的時候才不會一直跳） */
   box(k, rot) {
     const id = this.way + k + ":" + rot.toFixed(2); if (this.ext[id]) return this.ext[id]; const f = SHEETS[this.sheet][1], c = Math.cos(rot), s = Math.sin(rot), b = [1e9, 1e9, -1e9, -1e9];
@@ -56,7 +63,13 @@ export class Paper {
   get sc() { return FOLDS[this.way]; }
   get layers() { return this.sc.layers[this.k]; }
   get max() { return this.sc.n.length; }
-  refresh() { this.full = trace(this.F); this.U = this.folded(this.k); this.shape = this.k ? trace(this.U) : this.full; }
+  refresh() { this.full = trace(this.F); this.U = this.folded(this.k); this.shape = this.k ? trace(this.U) : this.full; this.under = this.k ? this.below() : null; }
+  /* 剪過又多摺一次：最上面那一層的洞，看到的是下面那一層的紙 */
+  below() {
+    const n = this.sc.n[this.k - 1], o = new Uint8Array(N * N); let any = 0;
+    for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) { const i = gy * N + gx; if (!this.U[i]) continue; const x = gx + .5 - C, y = gy + .5 - C, d = 2 * (x * n[0] + y * n[1]), u = Math.floor(x - d * n[0] + C), v = Math.floor(y - d * n[1] + C); if (u >= 0 && v >= 0 && u < N && v < N && !this.F[v * N + u]) { o[i] = 1; any++; } }
+    return any > 400 ? trace(o) : null;
+  }
   folded(k) { const F = this.F, m = mapOf(this.way, k), U = new Uint8Array(N * N); for (let i = 0; i < F.length; i++) if (F[i]) U[m[i]] = 1; return U; }
   pieces() { return R.pieces(this.F, N, N, 60).length; }
   /* 數洞：太小、印不出來的不算 */
@@ -96,6 +109,11 @@ export class Paper {
   size() { return [this.cv.clientWidth, this.cv.clientHeight]; } // 不受搖晃的旋轉影響
   view(k, w, h) { // 摺好的紙放在哪裡、放多大
     if (this.hang) { const top = h * .13, s = Math.min(w * .43, (h - top) * .47) / RAD; return { s, rot: 0, cx: w / 2, cy: top + RAD * s * 1.03 }; } // 掛在窗上
+    const I = k && this.inset ? this.inset(w, h) : null, key = [this.way, this.sheet, k, w, h, I ? I[0] : 0].join(); if (this.vc[key]) return this.vc[key]; let v = this.fit(k, w, h);
+    if (I && this.hits(k, v, w - I[0], h - I[1])) { const a = this.fit(k, w - I[0], h), b = this.fit(k, w, h - I[1]); v = a.s > b.s ? a : b; } return this.vc[key] = v; // 右下角放「打開會像這樣」，壓到就讓開
+  }
+  hits(k, v, X, Y) { const f = SHEETS[this.sheet][1], c = Math.cos(v.rot) * v.s, s = Math.sin(v.rot) * v.s; for (let y = -C; y <= C; y += 9) for (let x = -C; x <= C; x += 9) { const q = fold(this.sc, k, x, y); if (Math.abs(q[0] - x) < .01 && Math.abs(q[1] - y) < .01 && f(x, y) && v.cx + x * c - y * s > X && v.cy + x * s + y * c > Y) return true; } return false; }
+  fit(k, w, h) {
     const r0 = this.sc.rot[k] * Math.PI / 180; let best = null; for (const rot of this.sc.wide * (k === this.max ? 1 : 9) <= 45 ? [r0, r0 + Math.PI / 2] : [r0]) { const b = this.box(k, rot), s = Math.min(w * .9 / (b[2] - b[0]), h * .88 / (b[3] - b[1])); if (!best || s > best.s * 1.18) best = { s, rot, cx: w / 2 - s * (b[0] + b[2]) / 2, cy: h / 2 - s * (b[1] + b[3]) / 2 }; } return best; // 墊子又寬又扁時橫著放，紙才夠大
   }
   now(w, h) { const a = this.anim; if (!a) return this.view(this.k, w, h); const p = this.view(a.a, w, h), q = this.view(a.b, w, h); return { s: mix(p.s, q.s, a.e), rot: mix(p.rot, q.rot, a.e), cx: mix(p.cx, q.cx, a.e), cy: mix(p.cy, q.cy, a.e) }; }
@@ -120,6 +138,7 @@ export class Paper {
       x.save(); base(-lift); x.transform(1 + m * nx * nx, m * nx * ny, m * nx * ny, 1 + m * ny * ny, 0, 0); only(lo); clip(half(sc.n[hi - 1], -1, .6));
       paint(form, rgb(I.turn.map((c, i) => mix(c, I.top[i], k)))); this.grain(x, form); x.restore();
     }
+    if (!a && this.under) { x.save(); base(); x.clip(this.under, "evenodd"); paint(this.under, rgb(I.top.map((c, i) => mix(c, I.turn[i], .5)))); x.strokeStyle = I.dark; x.lineWidth = 7 / v.s; x.stroke(this.under); x.restore(); }
     if (!a && !this.k && this.top) { // 打開以後看得到摺痕
       x.save(); base(); x.clip(form, "evenodd"); x.lineWidth = 1.1 / v.s;
       for (const [c, o] of [[I.fold, 0], ["rgba(255,235,230,.4)", 1.2 / v.s]]) { x.strokeStyle = c; x.beginPath(); for (const g of sc.crease[this.top] || []) { const t = g * Math.PI / 180, X = Math.sin(t) * L, Y = -Math.cos(t) * L; x.moveTo(X + o, Y + o); x.lineTo(-X + o, -Y + o); } x.stroke(); }
@@ -130,6 +149,18 @@ export class Paper {
       x.setTransform(d, 0, 0, d, 0, 0); x.beginPath(); this.line.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.lineJoin = x.lineCap = "round";
       x.fillStyle = "rgba(255,255,255,.22)"; x.fill(); x.strokeStyle = "rgba(40,8,6,.55)"; x.lineWidth = 4.5; x.stroke(); x.strokeStyle = "#fff"; x.lineWidth = 2; x.setLineDash([7, 6]); x.stroke(); x.setLineDash([]);
     }
+    this.peek();
+  }
+  /* 打開會像這樣：攤平的樣子，正在圈的那一刀先挖空給你看 */
+  peek() {
+    if (this.pq || !this.pv || !this.pv.clientWidth) return; this.pq = requestAnimationFrame(() => {
+      this.pq = 0; const cv = this.pv, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const d = Math.min(2, devicePixelRatio || 1), W = Math.round(w * d), H = Math.round(h * d), o = this.po = this.po || document.createElement("canvas"), I = this.ink, s = Math.min(w, h) * .465 / RAD * d;
+      for (const q of [cv, o]) if (q.width !== W || q.height !== H) { q.width = W; q.height = H; } const y = o.getContext("2d"), x = cv.getContext("2d");
+      y.setTransform(1, 0, 0, 1, 0, 0); y.clearRect(0, 0, W, H); y.setTransform(s, 0, 0, s, W / 2, H / 2 - d); y.fillStyle = rgb(I.top); y.fill(this.full, "evenodd"); this.grain(y, this.full);
+      y.save(); y.clip(this.full, "evenodd"); y.lineWidth = 1.2 * d / s; y.strokeStyle = I.fold; y.beginPath(); for (const g of this.sc.crease[this.k] || []) { const t = g * Math.PI / 180, X = Math.sin(t) * L, Y = -Math.cos(t) * L; y.moveTo(X, Y); y.lineTo(-X, -Y); } y.stroke(); y.restore();
+      if (this.line && this.line.length > 3) { const p = path([this.line.map(q => this.toPaper(q[0], q[1]))]); y.save(); y.globalCompositeOperation = "destination-out"; for (const m of turnsOf(this.way, this.k)) { y.save(); y.transform(m[0], m[2], m[1], m[3], 0, 0); y.fill(p); y.restore(); } y.restore(); }
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); for (const [c, b, f] of [["rgba(18,30,30,.4)", 9, 5], [I.dark, 0, 2]]) { x.shadowColor = c; x.shadowBlur = b * d; x.shadowOffsetY = f * d; x.drawImage(o, 0, 0); } x.shadowColor = "transparent";
+    });
   }
   grain(x, p) { if (!Paper.g) { const c = document.createElement("canvas"); c.width = c.height = 160; const q = c.getContext("2d"), im = q.createImageData(160, 160); let s = 7; for (let i = 0; i < im.data.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; const v = s / 0x7fffffff; im.data[i] = im.data[i + 1] = im.data[i + 2] = v > .5 ? 255 : 0; im.data[i + 3] = 7 + v * 9; } q.putImageData(im, 0, 0); Paper.g = c; } x.save(); x.fillStyle = x.createPattern(Paper.g, "repeat"); x.fill(p, "evenodd"); x.restore(); }
 }

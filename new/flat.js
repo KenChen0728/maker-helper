@@ -1,7 +1,7 @@
 /* 把翹翹的紙拉平。摺過再剪的紙，打開來每一份本來都一樣；拍起來不一樣，多半是紙凸起來。
    1 先找它摺了幾份、對稱的方向   2 找一個平滑的拉法，讓每一份疊得最像   3 只差一點點的邊修一下，差很多的是故意剪的，留著 */
-import { N } from "./paper.js?v=2026.12.24.6";
-import { R } from "./geo.js?v=2026.12.24.6";
+import { N } from "./paper.js?v=2026.12.24.7";
+import { R } from "./geo.js?v=2026.12.24.7";
 
 const Z = 128, K = Z / N;
 const blur = (a, n, s) => { const r = Math.ceil(s * 2.5), k = []; let t = 0; for (let i = -r; i <= r; i++) { const g = Math.exp(-i * i / (2 * s * s)); k.push(g); t += g; } let b = a; for (const [dx, dy] of [[1, 0], [0, 1]]) { const o = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let q = 0; for (let i = -r; i <= r; i++) { const X = x + i * dx, Y = y + i * dy; if (X >= 0 && Y >= 0 && X < n && Y < n) q += k[i + r] * b[Y * n + X]; } o[y * n + x] = q / t; } b = o; } return b; };
