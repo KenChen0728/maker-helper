@@ -1,7 +1,7 @@
 /* 要印哪幾片：存列印檔之前先挑，勾了幾片就是一個檔。存過的標出來、預設不勾，所以分兩次存的時候，第二次會自己勾好剩下的。
    大螢幕、講桌、課的頁面按下載，跳出來的都是這一個。 */
-import { flat } from "./art.js?v=2026.12.24.14";
-import { plates, roughly, MOST } from "./plates.js?v=2026.12.24.14";
+import { flat } from "./art.js?v=2026.12.24.15";
+import { plates, roughly, MOST } from "./plates.js?v=2026.12.24.15";
 
 /* 每一片算一個記號，存過就記在這台。換了掛環的位置，形狀不一樣，就算新的 */
 const KEY = "mh-printed", sign = p => { let h = 7; for (const l of p.loops) for (const q of l) h = h * 31 + Math.round(q[0] * 1000) * 7 + Math.round(q[1] * 1000) | 0; return h.toString(36); };

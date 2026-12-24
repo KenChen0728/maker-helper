@@ -3,11 +3,11 @@
    在滑的地方留下紅色刮痕，抓住的地方留下綠色腳印。一次只換一格，才知道是哪一格有用。
    挑好了按「照這樣換」，去 body.js 看怎麼拆、怎麼裝；裝好了，連著的主機可以真的走 5 圈，跟電腦算的比。
    孩子那一頁（Stroll）和大螢幕的簡報（vis.js 的 feet）用同一條跑道（Track）。 */
-import { Walker, LEGS, AXLE, TAIL } from "./gait.js?v=2026.12.24.14";
-import { ROD, cannot, same } from "./robot.js?v=2026.12.24.14";
-import { laps } from "./spike.js?v=2026.12.24.14";
-import { Line } from "./link.js?v=2026.12.24.14";
-import { Kit } from "./body.js?v=2026.12.24.14";
+import { Walker, LEGS, AXLE, TAIL } from "./gait.js?v=2026.12.24.15";
+import { ROD, cannot, same } from "./robot.js?v=2026.12.24.15";
+import { laps } from "./spike.js?v=2026.12.24.15";
+import { Line } from "./link.js?v=2026.12.24.15";
+import { Kit } from "./body.js?v=2026.12.24.15";
 
 const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; }, f = n => n.toFixed(1), still = matchMedia("(prefers-reduced-motion:reduce)");
 const YEL = "#e6b63d", BONE = "#efeadc", AZU = "#5fb0cb", DIM = "#41899f", INK = "#1b2329", RED = "#e0614c", OK = "#8fbf9a";

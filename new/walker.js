@@ -2,10 +2,10 @@
    給大學生和國高中：每一格都能換，換了什麼、差多少、為什麼走不動，都用算的（linkage.js）。
    國小那一堂用的是 stroll.js：大架構固定，只換四格。
    三個畫面：挑一台（rack）、改改看（lab）、照著組（brick.js，有立體圖，可以拆開看）。組好直接連主機，讓它走 5 圈（link.js）。 */
-import { BEAM, STUFF, START, LEGS, test, tips, shift, legTo, parts, rodOf, bolts } from "./linkage.js?v=2026.12.24.14";
-import { Bench, beam, line, nick } from "./bench.js?v=2026.12.24.14";
-import { steps, code, tags } from "./kit.js?v=2026.12.24.14";
-import { Line, LINK } from "./link.js?v=2026.12.24.14";
+import { BEAM, STUFF, START, LEGS, test, tips, shift, legTo, parts, rodOf, bolts } from "./linkage.js?v=2026.12.24.15";
+import { Bench, beam, line, nick } from "./bench.js?v=2026.12.24.15";
+import { steps, code, tags } from "./kit.js?v=2026.12.24.15";
+import { Line, LINK } from "./link.js?v=2026.12.24.15";
 
 const $ = id => document.getElementById(id), KEEP = "mh-lab", num = (v, n = 1) => (Math.round(v * 10 ** n) / 10 ** n).toFixed(n), cm = v => num(Math.abs(v) / 10), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const zee = d => d.leg === "Z", count = d => BEAM[d.leg].h.length, top = (d, i) => zee(d) ? count(d) - i : i + 1; // 從曲柄那一頭數來第幾孔
@@ -81,7 +81,7 @@ export const Lab = {
   },
   /* 從旁邊看，或立體的。走不了的一律從旁邊看，才看得到卡在哪裡 */
   async scene() { const S = this.S, deep = S.solid && this.o.ok, run = this.turnNo = (this.turnNo || 0) + 1; if (deep) { const b = await this.solid(); if (run !== this.turnNo || S.at !== "lab" || !this.on) return; if (!b) { S.solid = false; return this.scene(); } } $("wmS").hidden = !!deep; $("wm3D").hidden = !deep; $("wm3T").textContent = deep ? "從旁邊看" : "立體的"; $("wm3T").hidden = !this.o.ok || this.flat3; if (deep) { this.bench.stop(); this.brick.fit(); this.brick.set(this.o); this.brick.goal = null; this.brick.walk(); } else { if (this.brick) this.brick.stop(); this.bench.play(); } },
-  async solid() { if (!this.brick && !this.flat3) try { const { Brick } = await import("./brick.js?v=2026.12.24.14"); this.brick = this.brick || new Brick($("wm3D")); } catch { this.flat3 = true; } return this.brick; },
+  async solid() { if (!this.brick && !this.flat3) try { const { Brick } = await import("./brick.js?v=2026.12.24.15"); this.brick = this.brick || new Brick($("wm3D")); } catch { this.flat3 = true; } return this.brick; },
   /* ---------- 照著組 ---------- */
   async build() {
     const S = this.S, o = this.o = test(S.d); this.look = null; this.open = false; $("wmL").className = "lab kitting"; $("wm3T").hidden = true; const n = KEYS.filter(k => !same(S.d[k], START[S.base].d[k])).length; $("wmN").innerHTML = `<b>${S.name}</b>${n ? `<span>改過 ${n} 格</span>` : ""}`;
