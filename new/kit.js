@@ -1,7 +1,7 @@
 /* 照著組：把一台走路機拆成一步一步，每一步要拿什麼、插在第幾孔。全部從設計算出來，換了孔，步驟跟著換。
    座標跟 linkage.js 一樣（孔距，馬達中心是原點，x 往前、y 往上），多一個 z：往機器人的右邊是正的。
    樂高的規矩：短插銷剛好穿兩層、長插銷穿三層，所以每一根在第幾層都要算好。 */
-import { BEAM, STUFF, pose, rodOf, layer, bolts, plugs } from "./linkage.js?v=2026.12.24.12";
+import { BEAM, STUFF, pose, rodOf, layer, bolts, plugs } from "./linkage.js?v=2026.12.24.13";
 
 const isX = (d, k) => (BEAM[d.leg].x || []).includes(k);
 /* 所有的零件：棍子放在哪一層、插銷從第幾層穿到第幾層。s＝1 右邊、-1 左邊 */

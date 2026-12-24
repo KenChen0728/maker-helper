@@ -3,12 +3,12 @@
    link 連上主機（#beastlink）：照三步打開、連上，看零件找齊了沒，走三秒；踩反了就換過來
    code 改程式（#beastmake）：積木已經拼好，只能改數字和白色的格子。沒連主機，就用螢幕上的年獸試；連上了，按一下就傳進去，牠在想哪一塊，那一塊就亮
    主機的線在 link.js，換到「換腳」那一頁也不用再連。 */
-import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.24.12";
-import { code, walk, HUES, ACTS } from "./spike.js?v=2026.12.24.12";
-import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.24.12";
-import { Kit } from "./body.js?v=2026.12.24.12";
-import { cannot } from "./robot.js?v=2026.12.24.12";
-import { treading } from "./stroll.js?v=2026.12.24.12";
+import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.24.13";
+import { code, walk, HUES, ACTS } from "./spike.js?v=2026.12.24.13";
+import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.24.13";
+import { Kit } from "./body.js?v=2026.12.24.13";
+import { cannot } from "./robot.js?v=2026.12.24.13";
+import { treading } from "./stroll.js?v=2026.12.24.13";
 
 const $ = id => document.getElementById(id);
 /* 只有鼻子的時候怎麼說；裝了眼睛，說法不一樣 */
