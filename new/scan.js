@@ -1,10 +1,10 @@
 /* 掃描剪紙：像 iPhone 掃描文件那樣。對著剪紙，夠像剪紙才描出邊（photo.js 的 paperish；桌上的縫、鍵盤不會亂拍）；拿穩一下才拍；
    拍下來先定格，再把剪紙從照片裡拉出來、拉平，變成預覽。
    相機打不開（沒答應、沒有相機、在 Claude 裡）就改用一般的拍照。 */
-import { readCanvas, spot } from "./photo.js?v=2026.12.24.9";
-import { flatten } from "./flat.js?v=2026.12.24.9";
-import { N, PPM } from "./paper.js?v=2026.12.24.9";
-import { Ring } from "./ring.js?v=2026.12.24.9";
+import { readCanvas, spot } from "./photo.js?v=2026.12.24.10";
+import { flatten } from "./flat.js?v=2026.12.24.10";
+import { N, PPM } from "./paper.js?v=2026.12.24.10";
+import { Ring } from "./ring.js?v=2026.12.24.10";
 
 const $ = id => document.getElementById(id), HOLD = 900, nap = ms => new Promise(r => setTimeout(r, ms)), still = matchMedia("(prefers-reduced-motion:reduce)");
 const small = document.createElement("canvas"), sx = small.getContext("2d", { willReadFrequently: true });

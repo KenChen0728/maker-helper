@@ -1,5 +1,5 @@
-import { all, get, put, time } from "./store.js?v=2026.12.24.9";
-import { MINE } from "./mine.js?v=2026.12.24.9";
+import { all, get, put, time } from "./store.js?v=2026.12.24.10";
+import { MINE } from "./mine.js?v=2026.12.24.10";
 /* 所有的課都寫在這裡。加一堂新的課，就在 THEMES 加一筆。
    三層：機器（KINDS）→ 做法（COURSES）→ 主題（THEMES）。節日不是分類，只是標籤 tag。 */
 export const KINDS = [
@@ -20,7 +20,7 @@ const THEMES = [
   { id: "snow", course: "paper", name: "六個角的雪花", tag: "適合 12 月", idea: "雪花為什麼都是六個角？紙要先摺成三等份，剪一刀會出現 12 個。用白色線材印。", pic: "snow", kid: "snow" },
   { id: "kalei", course: "paper", name: "萬花筒", tag: "哪個月都能上", idea: "剪兩片，用不同顏色印，中間穿一根軸疊在一起。轉一下，圖案就變。十片兩兩疊，配得出 45 種。", pic: "kalei" },
   { id: "beast", course: "robot", name: "趕年獸", tag: "過年", build: ["https://education.lego.com/en-us/support/spike-prime/building-instructions", "樂高組裝說明", "官方網站，往下找 Hopper，先照著蓋一隻"], hours: "2 小時", pic: "beast", kid: "beast", plan: "beast",
-    todo: ["照官方說明蓋一隻 Hopper，看感測器裝不裝得上、會不會倒著跑", "借一台要用的電腦（多半是 Chromebook），用 Chrome 連一次樂高", "每一套樂高各連一次，按「送給年獸」", "每一套都充飽電，主機改名編號", "紅、藍卡紙一組各 2 張，深色厚紙一人 1 張", "地上用紙膠帶貼出村子的線"],
+    todo: [[0, "蓋一隻，看感測器裝不裝得上、會不會倒著跑"], [6, "腳尖繞橡皮筋、輪子鎖歪一個孔，各走一次，記下走多遠"], [1, "借一台要用的電腦（多半是 Chromebook），用 Chrome 連一次樂高"], [7, "每台主機先用 SPIKE App 更新到最新，要插 USB 線"], [2, "每一套樂高各連一次，按「送給年獸」"], [3, "每一套都充飽電，主機改名編號"], [4, "紅、藍卡紙一組各 2 張，深色厚紙一人 1 張"], [5, "地上用紙膠帶貼出村子的線，再貼一條每 10 公分一格的"]],
     files: [["流程表", "plan-beast.pdf", "網路不穩時用"]] }
 ];
 /* 還能怎麼變：備課卡住的時候翻一翻。u 是別人做過的，沒有 u 的是我們想的、還沒試；need 是想試的話，加進準備清單的那一句 */
@@ -71,9 +71,9 @@ export const until = t => { const x = coming(t), d = x && gap(x.d) <= 0 ? noon(l
 export const night = v => { const d = iso(new Date(v - 1)); return (d === iso() ? "今天" : " " + say(d)) + "晚上十二點"; };
 export const ended = t => { const x = coming(t); if (x && gap(last(x)) === 0) put("teacher", `over-${t.id}-${x.d}`, { at: time() }); };
 
-/* 準備清單：寫好的照順序編號，自己加的放在 add 底下 */
+/* 準備清單：寫好的照順序編號，自己加的放在 add 底下。勾過的是照編號記的，所以在中間插一條新的時，要自己寫編號（[編號, 文字]），舊的編號不要動 */
 const list = t => get("teacher", "todo-" + t.id) || {}, stamp = () => "k" + Date.now().toString(36);
-export const things = t => [...(t.todo || []).map((x, i) => ({ k: String(i), x, on: !!list(t)[i] })), ...Object.entries(list(t).add || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => ({ k, x: v.x, on: !!v.on, mine: true }))], left = t => things(t).filter(o => !o.on).length;
+export const things = t => [...(t.todo || []).map((o, i) => Array.isArray(o) ? o : [i, o]).map(([i, x]) => ({ k: String(i), x, on: !!list(t)[i] })), ...Object.entries(list(t).add || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => ({ k, x: v.x, on: !!v.on, mine: true }))], left = t => things(t).filter(o => !o.on).length;
 export const tick = (t, k, on) => { const L = { ...list(t) }; if (/^\d+$/.test(k)) L[k] = on; else L.add = { ...L.add, [k]: { ...(L.add || {})[k], on } }; return put("teacher", "todo-" + t.id, L); };
 export const addThing = (t, x) => put("teacher", "todo-" + t.id, { ...list(t), add: { ...list(t).add, [stamp()]: { x, on: false } } }), dropThing = (t, k) => { const A = { ...list(t).add }; delete A[k]; return put("teacher", "todo-" + t.id, { ...list(t), add: A }); };
 /* 備課筆記，一堂課一格 */

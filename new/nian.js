@@ -1,6 +1,6 @@
 /* 年獸：側面站在地上，單位是公分。眼睛是距離感測器，鼻子是顏色感測器。
-   牠的腦袋只有三句話，和真的 SPIKE 程式一樣：
-   看到東西 → 衝；鼻子碰到紅色 → 逃幾秒；什麼都沒有 → 站著等。 */
+   牠的腦袋只有三句話，和真的 SPIKE 程式一樣，從上面開始問：
+   鼻子碰到牠怕的顏色 → 逃幾秒；不然，看到東西 → 衝；什麼都沒有 → 站著等。 */
 const NS = "http://www.w3.org/2000/svg";
 const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
 /* 圓滑的外形；點後面加 1 的地方是剪刀轉彎的尖角 */
@@ -59,7 +59,7 @@ export function face(g, dark) {
 
 export class Stage {
   constructor(svg, say) {
-    this.svg = svg; this.say = say; this.see = 20; this.power = 50; this.flee = 2; this.obj = null; this.st = "wait"; this.pos = 0; this.v = 0; this.walk = 0; this.quick = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    this.svg = svg; this.say = say; this.see = 20; this.power = 50; this.flee = 2; this.hue = "red"; this.act = "back"; this.turn = 0; this.obj = null; this.st = "wait"; this.pos = 0; this.v = 0; this.walk = 0; this.quick = matchMedia("(prefers-reduced-motion:reduce)").matches;
     this.bg = el("g", {}, svg); this.beam = el("path", { fill: INK.eye, opacity: ".16" }, svg); this.house = el("g", {}, svg); this.b = el("g", {}, svg); this.S = side(this.b); this.o = el("g", {}, svg); this.fit(); new ResizeObserver(() => this.fit()).observe(svg);
   }
   /* 舞台多寬、多高（公分）跟著螢幕走：手機看到 76 公分，電腦看到 130 公分 */
@@ -86,20 +86,21 @@ export class Stage {
     const still = !this.real && this.st === "wait" && !this.obj && Math.abs(this.pos - this.home) < .1; if (still || this.svg.closest("[hidden]")) { this.on = false; return; } requestAnimationFrame(m => this.tick(m));
   }
   step(dt, t) {
-    if (this.real) { this.st = this.real.now || "wait"; this.pos = this.home; if (this.st !== "wait") this.walk += dt * 11; return; }
+    if (this.real) { this.st = this.real.now || "wait"; this.pos = this.home; const still = this.st === "wait" || this.st === "flee" && this.act === "stop"; if (!still) this.walk += dt * 11; this.turn = this.st === "flee" && this.act === "spin" ? this.turn + dt * 7 : 0; return; }
     const o = this.obj, edge = o ? o.x + (o.kind === "hand" ? 4 : 4.8) : 0, d = o ? this.pos - edge : 1e9, level = o && o.y > -21 && o.y < 2, speed = 8 + this.power * .52; this.d = d;
     if (this.st === "in") { this.t -= dt; if (this.t <= 0) { this.st = "wait"; this.lamp.setAttribute("fill", "#f2c878"); this.back2 = true; } }
-    if (this.st === "flee") { this.t -= dt; this.pos = Math.min(this.W - 20, this.pos + (14 + this.power * .5) * dt); this.walk += dt * 13; if (this.t <= 0) { this.st = "wait"; this.tell("wait"); } return; }
+    if (this.st === "flee") { this.t -= dt; if (this.act === "back") this.pos = Math.min(this.W - 20, this.pos + (14 + this.power * .5) * dt); if (this.act === "spin") this.turn += dt * (3 + this.power * .08); if (this.act !== "stop") this.walk += dt * 13; if (this.t <= 0) { this.st = "wait"; this.turn = 0; this.tell("wait"); } return; }
     if (this.st !== "in") {
-      if (level && d < 1.9 && d > -7 && o.kind === "red") { this.st = "flee"; this.t = this.flee; this.tell("flee"); return; }
-      if (level && d > -7 && d <= this.see) { this.st = "go"; this.tell(d < 1.9 && o.kind === "blue" ? "blue" : d < 1.9 ? "bite" : "go"); this.pos -= speed * dt * (d < 1.9 ? .55 : 1); this.walk += dt * 11; if (this.pos < 13) { this.st = "in"; this.t = 1.8; this.lamp.setAttribute("fill", "#25343c"); this.tell("in"); } return; }
+      if (level && d < 1.9 && d > -7 && o.kind === this.hue) { this.st = "flee"; this.t = this.flee; this.tell("flee"); return; }
+      if (level && d > -7 && d <= this.see) { this.st = "go"; this.tell(d < 1.9 && o.kind !== "hand" ? "other" : d < 1.9 ? "bite" : "go"); this.pos -= speed * dt * (d < 1.9 ? .55 : 1); this.walk += dt * 11; if (this.pos < 13) { this.st = "in"; this.t = 1.8; this.lamp.setAttribute("fill", "#25343c"); this.tell("in"); } return; }
       this.st = "wait"; this.tell(level && d <= -7 && d > -34 ? "beside" : "wait");
     }
     if (this.st === "wait" && !o) { const k = this.home - this.pos; if (Math.abs(k) > .1) { this.pos += Math.sign(k) * Math.min(Math.abs(k), 26 * dt); this.walk += dt * 9; } }
   }
   draw(t) {
-    const S = this.S, go = this.st === "go", fl = this.st === "flee", w = this.quick ? 0 : this.walk; const sw = p => (go || fl || (this.st === "wait" && !this.obj && Math.abs(this.pos - this.home) > .1)) ? Math.sin(w + p) : 0, rot = (g, a, x, y) => g.setAttribute("transform", `rotate(${a.toFixed(1)} ${x} ${y})`);
-    this.b.setAttribute("transform", `translate(${this.pos.toFixed(2)} ${(-Math.abs(sw(0)) * .7).toFixed(2)})`); rot(S.legA, sw(0) * 16, 15, -8); rot(S.legB, sw(Math.PI) * 16, 11.5, -7); rot(S.legC, sw(Math.PI) * 16, 22.6, -8); rot(S.legD, sw(0) * 16, 26, -8); rot(S.tail, sw(1) * 7, 27, -9); rot(S.jaw, go ? -11 : fl ? -4 : 2, 13, -7); rot(S.head, fl ? 7 : go ? -3 : 0, 14, -12);
+    const S = this.S, go = this.st === "go", fl = this.st === "flee", w = this.quick ? 0 : this.walk; const sw = p => (go || fl && this.act !== "stop" || (this.st === "wait" && !this.obj && Math.abs(this.pos - this.home) > .1)) ? Math.sin(w + p) : 0, rot = (g, a, x, y) => g.setAttribute("transform", `rotate(${a.toFixed(1)} ${x} ${y})`);
+    const face = this.turn ? this.quick ? Math.sign(Math.cos(this.turn)) || 1 : Math.cos(this.turn) : 1; this.b.setAttribute("transform", `translate(${this.pos.toFixed(2)} ${(-Math.abs(sw(0)) * .7).toFixed(2)})` + (face === 1 ? "" : ` translate(18 0) scale(${face.toFixed(3)} 1) translate(-18 0)`)); // 轉圈圈：像紙片一樣轉過去再轉回來
+    rot(S.legA, sw(0) * 16, 15, -8); rot(S.legB, sw(Math.PI) * 16, 11.5, -7); rot(S.legC, sw(Math.PI) * 16, 22.6, -8); rot(S.legD, sw(0) * 16, 26, -8); rot(S.tail, sw(1) * 7, 27, -9); rot(S.jaw, go ? -11 : fl ? -4 : 2, 13, -7); rot(S.head, fl ? 7 : go ? -3 : 0, 14, -12);
     S.nose.setAttribute("fill", fl ? "#e0503d" : "#f7f7f2"); S.eyes.setAttribute("transform", fl ? "translate(0 -.6)" : "");
     const x = this.pos + 5, L = Math.min(this.see + 5, x); this.beam.setAttribute("d", `M${x.toFixed(2)} -15.4L${(x - L).toFixed(2)} ${(-15 - L * .17).toFixed(2)}V${(-15 + L * .17).toFixed(2)}L${x.toFixed(2)} -14.4Z`); this.beam.setAttribute("opacity", go ? ".34" : fl ? "0" : ".17");
     if (this.obj) this.o.setAttribute("transform", `translate(${this.obj.x.toFixed(2)} ${this.obj.y.toFixed(2)})`);

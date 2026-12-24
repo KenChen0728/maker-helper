@@ -1,6 +1,8 @@
 /* 連樂高 SPIKE 主機，把寫好的程式傳進去跑。
    照樂高公開的協定寫（SPIKE 3 版的主機）：https://lego.github.io/spike-prime-docs/
-   藍牙和 USB 線走同一套，沒有藍牙的電腦就插線。 */
+   藍牙和 USB 線走同一套，沒有藍牙的電腦就插線。
+   老師的 SPIKE AI 積木編輯器（repo spike-ai-editor）用真的主機測過同一套，韌體 1.8.149。
+   跟文件不一樣的地方照實測寫，下面有註明。 */
 
 /* ---------- 編碼：一段資料 → 一個以 0x02 結尾的訊框 ---------- */
 export function pack(data) {
@@ -15,7 +17,11 @@ export function unpack(frame) {
 const T = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 export const crc = (data, seed = 0) => { let c = ~seed >>> 0; const f = b => c = (T[(c ^ b) & 255] ^ (c >>> 8)) >>> 0; for (const b of data) f(b); for (let i = data.length; i % 4; i++) f(0); return ~c >>> 0; }; // 補 0 到 4 的倍數再算
 const u16 = v => [v & 255, v >> 8 & 255], u32 = v => [v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255];
-const SIZE = { 0: 2, 1: 21, 2: 26, 10: 12, 11: 4, 12: 9, 13: 4, 14: 11 }; // 主機回報的每一種零件，各佔幾個位元組
+const SIZE = { 0: 2, 1: 21, 2: 26, 10: 12, 11: 4, 13: 4, 14: 11 }; // 主機回報的每一種零件，各佔幾個位元組
+/* 把一包回報切成一樣一樣的零件。hue 是顏色感測器（12）佔幾個：文件寫 9，真的主機是 10。
+   切錯的話，排在它後面的零件會全部不見，所以兩種都切切看，剛好切完、認出比較多零件的才對 */
+const slice = (m, hue) => { const out = [], used = new Set(), end = Math.min(m.length, 3 + m[1] + m[2] * 256); let i = 3, n; for (; i < end; i += n) { const k = m[i], id = k > 9 ? "p" + m[i + 1] : k; n = k === 12 ? hue : SIZE[k]; if (!n || i + n > end || k > 9 && m[i + 1] > 5 || used.has(id)) return [out, -1]; used.add(id); out.push([k, i]); } return [out, out.filter(x => x[0] > 9).length]; };
+const cut = m => { const a = slice(m, 10), b = slice(m, 9); return (b[1] > a[1] ? b : a)[0]; };
 
 /* ---------- 兩種連法 ---------- */
 const SVC = "0000fd02-0000-1000-8000-00805f9b34fb", RX = "0000fd02-0001-1000-8000-00805f9b34fb", TX = "0000fd02-0002-1000-8000-00805f9b34fb", nap = ms => new Promise(r => setTimeout(r, ms));
@@ -26,7 +32,7 @@ async function overAir(feed, gone) {
   return { name: dev.name || "樂高", write: d => rx.writeValueWithoutResponse(d), close: () => dev.gatt.disconnect() };
 }
 async function overWire(feed, gone) {
-  const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x0694, usbProductId: 0x0009 }] }); await port.open({ baudRate: 115200 }); const w = port.writable.getWriter(), r = port.readable.getReader(); let end = false;
+  const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x0694 }] }); await port.open({ baudRate: 115200 }); const w = port.writable.getWriter(), r = port.readable.getReader(); let end = false;
   (async () => { try { for (; ;) { const { value, done } = await r.read(); if (done) break; feed(value); } } catch { } if (!end) gone(); })(); await nap(250); // 等主機準備好
   return { name: "插線的那一台", write: d => w.write(d), close: async () => { end = true; try { await r.cancel(); r.releaseLock(); await w.close(); await port.close(); } catch { } } };
 }
@@ -36,20 +42,21 @@ export const can = async () => { let air = false; try { air = !!navigator.blueto
 /* ---------- 主機 ---------- */
 const SLOT = 19; // 存在最後一格，不蓋掉主機裡原本的程式
 export class Hub {
-  constructor(on) { this.on = on; this.wait = {}; this.buf = []; this.parts = {}; }
+  constructor(on) { this.on = on; this.wait = {}; this.buf = []; this.parts = {}; this.seen = {}; this.half = ""; }
   async connect(how) {
     const gone = () => { if (this.dead) return; this.dead = true; for (const k in this.wait) this.wait[k][1](new Error("gone")); this.on("gone"); }; this.line = await (how === "wire" ? overWire : overAir)(d => this.feed(d), gone); this.name = this.line.name;
-    const v = new DataView((await this.ask([0], 1, 5000)).buffer); this.packet = v.getUint16(9, true); this.chunk = v.getUint16(13, true); this.version = `${v.getUint8(5)}.${v.getUint8(6)}`;
+    const v = new DataView((await this.ask([0], 1, 5000)).buffer); this.packet = v.getUint16(9, true); this.chunk = v.getUint16(13, true); this.version = [v.getUint8(5), v.getUint8(6), v.getUint16(7, true)].join(".");
     await this.ask([0x28, ...u16(100)], 0x29); return this; // 每 0.1 秒回報一次零件
   }
   /* 收到的位元組接成訊框：0x02 是結尾；0x01 是插隊的急件，先收完它，再接回原本那一段 */
   feed(d) { for (const b of d) { if (b === 1) { this.held = this.buf; this.buf = []; continue; } this.buf.push(b); if (b === 2) { const f = this.buf; this.buf = this.held || []; this.held = null; try { this.hear(unpack(f)); } catch { } } } }
   hear(m) {
     const id = m[0]; if (this.wait[id]) { const [ok] = this.wait[id]; delete this.wait[id]; return ok(m); }
-    if (id === 0x21) { let e = 1; while (e < m.length && m[e]) e++; this.on("say", new TextDecoder().decode(m.slice(1, e)).trim()); }
-    if (id === 0x20) { this.running = !m[1]; this.on(m[1] ? "stop" : "start"); }
-    if (id === 0x3c) { // 一包裡面有好幾樣零件
-      const v = new DataView(m.buffer), p = { legs: [], eye: null, nose: null }; let i = 3; while (i < m.length) { const k = m[i], n = SIZE[k]; if (!n || i + n > m.length) break; if (k === 0) this.battery = m[i + 1]; if (k === 10) p.legs.push(m[i + 1]); if (k === 12) { p.nose = m[i + 1]; p.color = v.getInt8(i + 2); } if (k === 13) { p.eye = m[i + 1]; p.mm = v.getInt16(i + 2, true); } i += n; } p.legs.sort(); this.parts = p; this.on("parts", p);
+    if (id === 0x21) { let e = 1; while (e < m.length && m[e]) e++; const all = (this.half + new TextDecoder().decode(m.slice(1, e))).split("\n"); this.half = all.pop(); for (const t of all) if (t.trim()) this.on("say", t.trim()); } // 一行字可能分兩次來，等到換行才算一句
+    if (id === 0x20) { this.running = !m[1]; this.half = ""; this.on(m[1] ? "stop" : "start"); }
+    if (id === 0x3c) { // 一包裡面有好幾樣零件；哪一樣一秒半沒再出現，才算拔掉
+      const v = new DataView(m.buffer, m.byteOffset), now = Date.now(); for (const [k, i] of cut(m)) { if (k === 0) this.battery = m[i + 1]; if (k === 10 || k === 12 || k === 13) this.seen[m[i + 1]] = { k, t: now, v: k === 12 ? v.getInt8(i + 2) : k === 13 ? v.getInt16(i + 2, true) : 0 }; }
+      const p = { legs: [], eye: null, nose: null }; for (const at in this.seen) { const { k, t, v } = this.seen[at]; if (now - t > 1500) { delete this.seen[at]; continue; } if (k === 10) p.legs.push(+at); if (k === 12) { p.nose = +at; p.color = v; } if (k === 13) { p.eye = +at; p.mm = v; } } this.parts = p; this.on("parts", p);
     }
   }
   async write(msg) { const f = pack(msg), n = this.packet || f.length; for (let i = 0; i < f.length; i += n) await this.line.write(f.slice(i, i + n)); }
@@ -68,26 +75,46 @@ export class Hub {
 
 /* ---------- 年獸的程式。parts 是網頁自己認出來的，插哪一孔都可以 ---------- */
 const P = i => "port." + "ABCDEF"[i];
+/* 四種走法：馬達怎麼裝，往前走的轉法就不一樣。每按一次「換一種走法」就換下一種。
+   樂高的配對以為兩個馬達一左一右、軸朝外：0 是這樣，1 是左右插反。兩個馬達朝同一邊就是 2 和 3。
+   ahead 是轉向的數字：0 兩邊一起往前，100 或 -100 是一邊往前一邊往後 */
+const gait = (turn, legs) => ({ a: legs[turn === 1 ? 1 : 0], b: legs[turn === 1 ? 0 : 1], ahead: [0, 0, 100, -100][turn] });
+/* 先解除上一次的配對再配，不然換了孔、換了走法，主機還是照舊的 */
+const pair = (a, b, note = "") => `def legs(left, right):${note}
+    try:
+        motor_pair.unpair(motor_pair.PAIR_1)
+    except Exception:
+        pass
+    motor_pair.pair(motor_pair.PAIR_1, left, right)
+
+legs(${P(a)}, ${P(b)})`;
+export const HUES = { red: ["紅色", "== color.RED"], blue: ["藍色", "in (color.BLUE, color.AZURE)"] }, ACTS = { back: ["往後逃", "go(-1)", "往後逃"], spin: ["轉圈圈", "spin()", "原地轉"], stop: ["停住", "stay()", "停住不動"] };
 /* tell：要不要寫中文說明（給人看的才寫，傳進主機的不寫） */
-export function code({ see, power, flee, flip }, parts, tell) {
-  const [a, b] = flip ? [parts.legs[1], parts.legs[0]] : parts.legs, c = t => tell ? "  # " + t : "", h = t => tell ? "\n# " + t : "";
+export function code({ see, power, flee, hue, act, turn }, parts, tell) {
+  const g = gait(turn, parts.legs), c = t => tell ? "  # " + t : "", h = t => tell ? "\n# " + t : "", H = HUES[hue], A = ACTS[act];
   return `import runloop, motor_pair, distance_sensor, color_sensor, color
 from hub import port
-${h("三個數字，就是牠的腦袋")}
+${h("可以改的數字，就是牠的腦袋")}
 SEE = ${see}${c("看到幾公分內的東西")}
 POWER = ${power}${c("用多少力氣跑，最多 100")}
-FLEE = ${flee}${c("碰到紅色，逃幾秒")}
-
-motor_pair.pair(motor_pair.PAIR_1, ${P(a)}, ${P(b)})${c("兩條腿")}
+FLEE = ${flee}${c("碰到" + H[0] + "，" + A[0] + "幾秒")}
+${h("兩條腿")}
+${pair(g.a, g.b, c("左邊的馬達、右邊的馬達"))}
 
 def go(way):${c("1 是往前，-1 是往後")}
-    motor_pair.move(motor_pair.PAIR_1, 0, velocity=way * POWER * 10)
+    motor_pair.move(motor_pair.PAIR_1, ${g.ahead}, velocity=way * POWER * 10)
 
+def stay():${c("停下來")}
+    motor_pair.stop(motor_pair.PAIR_1)
+${act === "spin" ? `
+def spin():${c("原地轉圈圈")}
+    motor_pair.move(motor_pair.PAIR_1, ${g.ahead ? 0 : 100}, velocity=POWER * 10)
+` : ""}
 async def main():
     now = ""
-    while True:${c("一直重複")}
+    while True:${c("一直重複，從上面開始問")}
         cm = distance_sensor.distance(${P(parts.eye)}) / 10${c("眼睛：前面幾公分有東西")}
-        if color_sensor.color(${P(parts.nose)}) == color.RED:${c("鼻子碰到紅色")}
+        if color_sensor.color(${P(parts.nose)}) ${H[1]}:${c("鼻子碰到" + H[0])}
             want = "flee"
         elif 0 < cm < SEE:${c("不然，看到東西")}
             want = "go"
@@ -95,26 +122,27 @@ async def main():
             want = "wait"
         if want != now:
             now = want
-            print(now)${c("告訴螢幕，哪一句要亮")}
+            print(now)${c("告訴螢幕，哪一塊要亮")}
             if now == "flee":
-                go(-1)${c("往後逃")}
+                ${A[1]}${c(A[2])}
                 await runloop.sleep_ms(FLEE * 1000)
                 now = ""
             elif now == "go":
                 go(1)${c("往前衝")}
             else:
-                motor_pair.stop(motor_pair.PAIR_1)
+                stay()
         await runloop.sleep_ms(50)
 
 runloop.run(main())
 `; }
 /* 還沒裝眼睛和鼻子：往前走三秒，看牠往哪邊走 */
-export const walk = ({ power, flip }, parts) => { const [a, b] = flip ? [parts.legs[1], parts.legs[0]] : parts.legs; return `import runloop, motor_pair
+export const walk = ({ power, turn }, parts) => { const g = gait(turn, parts.legs); return `import runloop, motor_pair
 from hub import port
 
+${pair(g.a, g.b)}
+
 async def main():
-    motor_pair.pair(motor_pair.PAIR_1, ${P(a)}, ${P(b)})
-    motor_pair.move(motor_pair.PAIR_1, 0, velocity=${power * 10})
+    motor_pair.move(motor_pair.PAIR_1, ${g.ahead}, velocity=${power * 10})
     await runloop.sleep_ms(3000)
     motor_pair.stop(motor_pair.PAIR_1)
 

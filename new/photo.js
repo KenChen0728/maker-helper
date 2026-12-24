@@ -1,8 +1,8 @@
 /* 拍一張剪好的紙 → 和螢幕上剪的一樣的紙。先看紙是什麼顏色，再把它從桌面分出來，最後拉平（flat.js）。
    什麼顏色都可以，只要和桌面不一樣。要從正上方拍，紙的四邊留一點底色。 */
-import { R } from "./geo.js?v=2026.12.24.9";
-import { N } from "./paper.js?v=2026.12.24.9";
-import { flatten, join } from "./flat.js?v=2026.12.24.9";
+import { R } from "./geo.js?v=2026.12.24.10";
+import { N } from "./paper.js?v=2026.12.24.10";
+import { flatten, join } from "./flat.js?v=2026.12.24.10";
 
 const C = N / 2, RAD = 270;
 /* 回傳 { F, n }：n 是對稱的份數，1 是看不出對稱（多半拍斜了或翹太多），0 是畫線的圖。raw 是不要拉平，測試用 */
@@ -72,7 +72,7 @@ function looks(d, m, w, { l, t, r, b }) {
   return { ratio, solid: n / hull, half, four, three, six, flip, sym: Math.max(half, four, three, six), edge: G[G.length * .25 | 0] || 0, tone, hole: 1 - paper / n };
 }
 /* 夠像才算找到。數字是拿 165 張有剪紙的畫面（他拍的紙貼到四種桌面上）和 217 張沒有剪紙的畫面試出來的：
-   以前 217 張有 72 張會亂拍，現在剩 5 張；真的剪紙一樣都找得到。改這裡要重跑 scan_set（README 有寫）。
+   以前 217 張有 87 張會亂拍，現在剩 5 張；真的剪紙一樣都找得到。改這裡要重跑 scan_set（README 有寫）。
    整片轉一轉疊得起來，或是有洞、邊緣清楚、顏色一致（只看到一部分、翹起來的也算） */
 const paperish = f => f.ratio < 1.6 && f.sym > .76 && f.solid > .6 && f.edge > 10 && f.hole > .04 && f.tone < 14 || f.hole > .1 && f.edge > 18 && f.tone < 9.5 && f.ratio < 1.8 && f.solid > .55;
 /* 掃描用：只找在哪裡。回傳 { mask, l, t, r, b, count, sure } 或 { why }；sure 是夠不夠像剪紙 */

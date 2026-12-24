@@ -1,19 +1,20 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.24.9";
-import { start, watch, state as store } from "./store.js?v=2026.12.24.9";
-import { theme, themes, coming } from "./courses.js?v=2026.12.24.9";
-import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.24.9";
-import { Edit } from "./edit.js?v=2026.12.24.9";
-import { stage } from "./art.js?v=2026.12.24.9";
-import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.24.9";
-import { Show, Desk } from "./show.js?v=2026.12.24.9";
-import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.24.9";
-import { Chase } from "./beast.js?v=2026.12.24.9";
-import * as K from "./klass.js?v=2026.12.24.9";
-import { leave } from "./leave.js?v=2026.12.24.9";
+import { FIRE, VERSION } from "./site.js?v=2026.12.24.10";
+import { start, watch, state as store } from "./store.js?v=2026.12.24.10";
+import { theme, themes, coming } from "./courses.js?v=2026.12.24.10";
+import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.24.10";
+import { Edit } from "./edit.js?v=2026.12.24.10";
+import { stage } from "./art.js?v=2026.12.24.10";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.24.10";
+import { Show, Desk } from "./show.js?v=2026.12.24.10";
+import { Make, getRoom, wide, snap as shoot } from "./make.js?v=2026.12.24.10";
+import { Chase } from "./beast.js?v=2026.12.24.10";
+import { Stroll } from "./stroll.js?v=2026.12.24.10";
+import * as K from "./klass.js?v=2026.12.24.10";
+import { leave } from "./leave.js?v=2026.12.24.10";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
-const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake"];
+const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake", "beastwalk"], PLAY = /cover|papermake|beast/; // PLAY：孩子看的那幾頁
 /* 網址 # 後面的名字 → [畫面, 誰能看, 怎麼畫]。誰能看：all 誰都行、me 老師、in 進了教室的人、big 大螢幕 */
 const KIDS = { paper: "nian", snow: "snow", beast: "beast" };
 function route(h) {
@@ -22,14 +23,14 @@ function route(h) {
   if (/^j\d{4}$/.test(h)) return ["door", "all", () => { door(false); knock(h.slice(1)); }];
   if (h === "home") return ["home", "me", home]; if (h === "new") return ["new", "me", make]; if (h === "desk") return ["desk", "me", () => Desk.enter(getRoom), () => Desk.leave()];
   if (h === "screen") return ["show", "big", () => Show.enter(K.now().id, "screen", getRoom), () => Show.leave()];
-  if (KIDS[h]) return ["cover", "in", () => cover(h)]; if (h === "papermake" || h === "snowmake") return ["papermake", "in", () => Make.enter(h.slice(0, -4))]; if (h === "beastmake") return ["beastmake", "in", () => { $("chB").href = "#beast"; Chase.enter(); }];
+  if (KIDS[h]) return ["cover", "in", () => cover(h)]; if (h === "papermake" || h === "snowmake") return ["papermake", "in", () => Make.enter(h.slice(0, -4))]; if (h === "beastmake") return ["beastmake", "in", () => { $("chB").href = "#beast"; Chase.enter(); }]; if (h === "beastwalk") return ["beastwalk", "in", () => Stroll.enter(), () => Stroll.leave()];
   if (m && m[1] === "k") return ["kind", "me", () => kind(id)];
   if (m && theme(id)) { if (m[1] === "c") return ["folder", "me", n => folder(id, n)]; if (m[1] === "deck") return ["edit", "me", () => Edit.enter(id), () => Edit.leave()]; if (m[1] === "show" && steps(id).length) return ["show", "me", () => Show.enter(id, "home", getRoom), () => Show.leave()]; if (m[1] === "plan" && planOf(id)) return ["plan", "me", () => plan(id)]; }
   return ["door", "all", () => door(false, word)];
 }
 /* 拿號碼進來的人：號碼還能用，而且只能看自己那一堂 */
 const inside = () => K.pass() ? K.who(K.pass()) : null;
-const may = (who, h) => { if (who === "all") return true; if (who === "me") return signed.ok; const w = inside(); return who === "big" ? !!(w && w.big) : signed.ok || !!w && theme(w.id).kid === h.replace(/make$/, ""); };
+const may = (who, h) => { if (who === "all") return true; if (who === "me") return signed.ok; const w = inside(); return who === "big" ? !!(w && w.big) : signed.ok || !!w && theme(w.id).kid === h.replace(/make$|walk$/, ""); };
 /* 第一頁畫好了，載入中的畫面淡掉 */
 const ready = () => { const w = $("wait"); if (w) requestAnimationFrame(() => { w.classList.add("off"); setTimeout(() => w.remove(), 320); }); };
 /* 手機最上面放時間和電池的那一條，顏色跟著這一頁的最上面走（style.css 的 --top） */
@@ -39,7 +40,7 @@ function go(first) {
   let h = location.hash.slice(1); if (!h) h = signed.ok ? "home" : "door"; let r = route(h);
   if (!may(r[1], h)) { if (r[1] === "me") { signed.after = h; h = "login"; } else { const w = inside(); if (w && r[1] === "in") h = w.big ? "screen" : theme(w.id).kid; else { word = word || (K.pass() ? "這個號碼過期了，再跟老師拿新的。" : "先輸入老師給的號碼。"); K.pass(""); h = "door"; } } r = route(h); if (location.hash.slice(1) !== h) try { history.replaceState(null, "", "#" + h); } catch { } }
   if (!first && h === at && view === r[0]) return; const same = view === r[0];
-  const swap = () => { if (out) out(); out = r[3] || null; for (const v of VIEWS) $(v).hidden = v !== r[0]; at = h; view = r[0]; net(); document.body.dataset.v = view; r[2](true); word = ""; const el = $(view); document.body.className = /dusk|chase/.test(el.className) ? "night" : ""; tint(el); if (view === "home") greet(); scrollTo(0, 0); };
+  const swap = () => { if (out) out(); out = r[3] || null; for (const v of VIEWS) $(v).hidden = v !== r[0]; at = h; view = r[0]; net(); document.body.dataset.v = view; r[2](true); word = ""; const el = $(view); document.body.className = /dusk|chase|stride/.test(el.className) ? "night" : ""; tint(el); if (view === "home") greet(); scrollTo(0, 0); };
   if (first) { swap(); return ready(); } const done = () => { const t = $(view).querySelector("h1"); if (t && !$(view).contains(document.activeElement)) t.focus({ preventScroll: true }); };
   if (document.startViewTransition && !still.matches && !(same && view === "kind")) { const v = document.startViewTransition(swap); v.ready.catch(() => { }); v.finished.then(done, done); } else { swap(); done(); }
 }
@@ -48,15 +49,15 @@ addEventListener("hashchange", () => go());
 const typing = () => { const a = document.activeElement; return !!a && $(view).contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && a.type !== "checkbox"); };
 /* 別的裝置改了什麼：教室關了，孩子和大螢幕就回大門；開著，大螢幕就跟著換頁 */
 watch((col, id) => {
-  if (!at) return; if (col === "state") { net(); if (store.owner === false && signed.ok) { if (FIRE) { setSigned(false); if (!/door|cover|papermake|beastmake/.test(view)) { signed.after = at; word = "再登入一次。"; location.hash = "login"; } } else if (view === "door") signed.ok = false; } return; }
-  if (col === "room") { if (!signed.ok && /cover|papermake|beastmake|show/.test(view) && !inside()) { K.pass(""); word = view === "show" ? "下課了，謝謝大家。" : "這個號碼不能用了，再跟老師拿新的。"; location.hash = "door"; return; } if (view === "show") return at === "screen" && !K.now() ? void (location.hash = "door") : Show.sync(); if (view === "door" && !FIRE && K.now() && /^j\d{4}$/.test(location.hash.slice(1))) return knock(location.hash.slice(2)); if (view === "desk") return K.now() ? Desk.sync() : void (location.hash === "#desk" && (location.hash = "home")); if (view === "home") home(); if (view === "folder") stale() && !typing() ? folder(at.slice(1)) : shelve(at.slice(1)); return; }
+  if (!at) return; if (col === "state") { net(); if (store.owner === false && signed.ok) { if (FIRE) { setSigned(false); if (view !== "door" && !PLAY.test(view)) { signed.after = at; word = "再登入一次。"; location.hash = "login"; } } else if (view === "door") signed.ok = false; } return; }
+  if (col === "room") { if (!signed.ok && (view === "show" || PLAY.test(view)) && !inside()) { K.pass(""); word = view === "show" ? "下課了，謝謝大家。" : "這個號碼不能用了，再跟老師拿新的。"; location.hash = "door"; return; } if (view === "show") return at === "screen" && !K.now() ? void (location.hash = "door") : Show.sync(); if (view === "door" && !FIRE && K.now() && /^j\d{4}$/.test(location.hash.slice(1))) return knock(location.hash.slice(2)); if (view === "desk") return K.now() ? Desk.sync() : void (location.hash === "#desk" && (location.hash = "home")); if (view === "home") home(); if (view === "folder") stale() && !typing() ? folder(at.slice(1)) : shelve(at.slice(1)); return; }
   if (view === "folder" && /^cut-/.test(id || "")) return shelve(at.slice(1));
   if (view === "edit") return Edit.busy || typing() || id && !id.startsWith("deck-") ? undefined : Edit.paint();
   if (/^(home|kind|folder)$/.test(view) && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && $(view).contains(document.activeElement))) route(at)[2]();
 });
 
 /* 斷線或沒存成，只告訴需要知道的人：老師，和接大螢幕的那台 */
-function net() { const p = $("net"), bad = store.off || store.lost, say = view === "show" && !signed.ok ? "網路斷了，手機先遙控不到，用鍵盤左右鍵換頁。" : signed.ok && !/cover|papermake|beastmake/.test(view) ? store.off ? "網路斷了，先記在這台，連上會自己補。" : "有東西沒存成，下次打開會再試。" : ""; p.hidden = !(bad && say); p.textContent = p.hidden ? "" : say; }
+function net() { const p = $("net"), bad = store.off || store.lost, say = view === "show" && !signed.ok ? "網路斷了，手機先遙控不到，用鍵盤左右鍵換頁。" : signed.ok && !PLAY.test(view) ? store.off ? "網路斷了，先記在這台，連上會自己補。" : "有東西沒存成，下次打開會再試。" : ""; p.hidden = !(bad && say); p.textContent = p.hidden ? "" : say; }
 
 /* ---------- 孩子的封面 ---------- */
 const COVER = {
@@ -66,9 +67,9 @@ const COVER = {
 };
 const HOPPER = "https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt94f5015eec2dae38/5f88025b722f2a15c7ba2521/hopper-bi-pdf-book1of1.pdf?locale=en-us"; // 樂高官方的組裝說明
 function cover(id) {
-  const [h, p, pic] = COVER[id], el = $("cover"), kidOnly = !signed.ok, one = $("co1"), two = $("co2"), snap = () => shoot(id); el.className = "v cover " + (id === "beast" ? "dusk" : id === "snow" ? "cold" : "day"); $("coS").innerHTML = stage(pic, pic === "beast" ? "" : "swing"); $("coH").textContent = h; $("coP").textContent = p; $("shotSay").textContent = "";
+  const [h, p, pic] = COVER[id], el = $("cover"), kidOnly = !signed.ok, one = $("co1"), two = $("co2"), three = $("co3"), snap = () => shoot(id); el.className = "v cover " + (id === "beast" ? "dusk" : id === "snow" ? "cold" : "day"); $("coS").innerHTML = stage(pic, pic === "beast" ? "" : "swing"); $("coH").textContent = h; $("coP").textContent = p; $("shotSay").textContent = "";
   const big = !signed.ok && !!(inside() || {}).big; $("coB").textContent = big ? "‹ 回大螢幕" : kidOnly ? "‹ 離開" : "‹ " + theme(KIDS[id]).name; $("coB").href = big ? "#screen" : kidOnly ? "#door" : "#c" + KIDS[id]; $("coB").onclick = kidOnly && !big ? leave : null;
-  if (id === "beast") { one.textContent = "靠近牠"; one.onclick = () => location.hash = "beastmake"; two.hidden = false; two.textContent = "看組裝說明"; two.onclick = () => open(HOPPER, "_blank", "noopener"); return; } const go = () => location.hash = id + "make"; two.hidden = false;
+  three.hidden = id !== "beast"; if (id === "beast") { one.textContent = "靠近牠"; one.onclick = () => location.hash = "beastmake"; two.hidden = false; two.textContent = "看組裝說明"; two.onclick = () => open(HOPPER, "_blank", "noopener"); return; } const go = () => location.hash = id + "make"; two.hidden = false;
   if (mouse.matches) { one.textContent = "先在螢幕上試剪"; one.onclick = go; two.textContent = "剪好了，放照片進來"; two.onclick = snap; } else { one.textContent = "拍我剪好的紙"; one.onclick = snap; two.textContent = "先在螢幕上試剪"; two.onclick = go; }
 }
 $("shot").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) Make.photo(f, view === "papermake" ? Make.id : $("shot").dataset.for || "paper"); });
@@ -99,7 +100,7 @@ function keepTyped() {
 /* 這台記的先拿來畫，連上資料庫再更新；拿號碼進來的，這台什麼都沒記就等連上 */
 /* 網站換新版：開著沒動的頁面自己換；孩子做到一半、老師在講桌或打字，就先不動，換頁的時候再換 */
 const mineV = (String(VERSION || "").match(/[\d.]+$/) || [""])[0]; let fresh = "", asked = 0;
-const idle = () => !/papermake|beastmake|desk|new/.test(view) && $("scan").hidden && !$("leave") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.value);
+const idle = () => !/papermake|beastmake|beastwalk|desk|new/.test(view) && $("scan").hidden && !$("leave") && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.value);
 const renew = () => { if (!fresh || !idle()) return; try { if (sessionStorage.getItem("mh-tried") === fresh) return; sessionStorage.setItem("mh-tried", fresh); } catch { return; } location.reload(); };
 async function look() { if (!mineV || document.hidden || Date.now() - asked < 60000) return; asked = Date.now(); try { const v = (await (await fetch("version.json", { cache: "no-store" })).json()).version; if (v && v !== mineV) { fresh = v; renew(); } } catch { } }
 if (mineV) { setInterval(look, 300000); document.addEventListener("visibilitychange", look); addEventListener("focus", look); addEventListener("hashchange", () => setTimeout(renew, 900)); setTimeout(look, 4000); }
