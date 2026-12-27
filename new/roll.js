@@ -1,18 +1,18 @@
 /* 從旁邊看兩隻腳走路的年獸在桌上走（duo.js 的 gait 算的）。用法跟 bench.js 的 Bench 一樣，「換一孔」那一頁和簡報才能共用同一條跑道。
    單位是孔距，x 往前（畫面右邊）、y 往上；尺上一格 1 公分。 */
-import { beam, line } from "./bench.js?v=2026.12.28.2";
-import { pose, gait, far, START } from "./duo.js?v=2026.12.28.2";
-import { ROD } from "./robot.js?v=2026.12.28.2";
+import { beam, line } from "./bench.js?v=2026.12.28.3";
+import { pose, gait, far, START, AXLE } from "./duo.js?v=2026.12.28.3";
+import { ROD } from "./robot.js?v=2026.12.28.3";
 
 const f = n => (Math.round(n * 1000) / 1000).toString(), still = matchMedia("(prefers-reduced-motion:reduce)"), GREEN = "#2f8059", RED = "#c1392d", GREY = "#93a1a6", YEL = "#e6b63d", DARK = "#1b2329";
 const box = (x, y, w, h, c, r = 0) => `<rect x="${f(x)}" y="${f(-y - h)}" width="${f(w)}" height="${f(h)}" rx="${r}" fill="${c}"/>`, dot = (x, y, r, c) => `<circle cx="${f(x)}" cy="${f(-y)}" r="${r}" fill="${c}"/>`, tan = (x, y) => dot(x, y, .34, "#d3bd8c") + `<path d="M${f(x - .2)} ${f(-y)}h.4M${f(x)} ${f(-y - .2)}v.4" stroke="#8d7a4e" stroke-width=".12"/>`, blue = (x, y) => dot(x, y, .3, "#3f86c9");
 /* 主機、馬達、臉、後面的棍子，從右邊看 */
 const HUB = box(-7.5, -1.45, 5, 2.95, "#5fb0cb", .3) + box(-2.75, -1.5, 4.25, 3, "#f3efe2", .25) + box(-9.5, 1.5, 11, 3.1, YEL, .18) + box(-9.5, 4.4, 11, 1.1, "#f7f4ea", .3) + [-2, -4, -6].map(x => box(x - .78, 4.5, 1.56, .8, "#c9c4b6", .1) + box(x - .55, 4.62, 1.1, .34, "#4a5358", .05)).join("") + [[-8, 4], [-4, 2], [-6, 2]].map(([x, y]) => dot(x, y, .3, "#a87f22")).join("");
 const HEAD = S => box(2.52, 5.6, .92, 4.9, "#5fb0cb", .4) + box(1.54, -1.46, .92, 10.92, "#a8456b", .2) + [0, 6, 8].map(y => dot(2, y, .3, "#642440")).join("") + box(2.5, -2.43, 1.36, 2.86, DARK, .16) + box(3.84, -2.46, 1.6, 2.92, "#fbf8ef", .4) + (S.eye === "yes" ? box(2.5, 1.56, 1.5, 2.88, DARK, .16) + box(3.98, 1.55, 2.46, 2.9, "#fbf8ef", .5) : "");
-const FIX = beam(line(5).map(([x]) => [x - 2, 2]), "#a8456b") + beam(line(3).map(([x]) => [x, 4]), YEL) + beam(line(9).map(([x]) => [-8, x - 5]), DARK), POST = beam([[2, 2], [2, 3], [2, 4]], YEL) + blue(2, 2) + blue(2, 4);
+const FIX = beam(line(5).map(([x]) => [x - 2, 2]), "#a8456b") + beam(line(3).map(([x]) => [x, 4]), YEL) + beam(line(11).map(([x]) => [-8, x - 6]), "#a8456b"), POST = beam([[2, 2], [2, 3], [2, 4]], YEL) + blue(2, 2) + blue(2, 4);
 const DISC = dot(0, 0, 1.45, "#7fc3d6") + [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => dot(x, y, .3, "#3a8199")).join("");
-const wheel = a => dot(-8, -5, 1.5, "#20292f") + dot(-8, -5, 1.03, "#f3f0e6") + `<path d="M-.75 0H.75M0-.75V.75" stroke="#8d8674" stroke-width=".22" transform="translate(-8 5) rotate(${f(a)})"/>`;
-const J = ROD.J, leg = (p, shy) => beam(p.L, YEL, J.x, shy), rod = (p, shy) => beam(p.K, YEL, J.x, shy);
+const wheel = a => dot(...AXLE, 1.5, "#20292f") + dot(...AXLE, 1.03, "#f3f0e6") + `<path d="M-.75 0H.75M0-.75V.75" stroke="#8d8674" stroke-width=".22" transform="translate(${-8} ${-AXLE[1]}) rotate(${f(a)})"/>`;
+const J = ROD.J, leg = (p, shy) => beam(p.L, YEL, J.x, shy), rod = (p, shy) => beam(p.K, DARK, [], shy), cuff = (x, y) => dot(x, y, .44, "#aab3b6") + `<path d="M${f(x - .22)} ${f(-y)}h.44M${f(x)} ${f(-y - .22)}v.44" stroke="#3a464d" stroke-width=".17"/>`;
 /* 畫一台：u 是走了幾圈。回傳轉好、放在桌上的 SVG，腳尖碰到 y＝0 */
 export function drawn(S = START, u = 0, loop = true, was = null) {
   const g = gait(S), N = g.P.length, n = ((u % 1) + 1) % 1 * N, i = Math.floor(n), t = n - i, a = g.A[i], b = g.A[(i + 1) % N], mix = (x, y) => x + (y - x) * t, A = mix(a.a, b.a), near = pose(-u * 2 * Math.PI, S), away = pose(-u * 2 * Math.PI + Math.PI, S), roll = g.per * u / 1.5 * 57.3;
@@ -21,7 +21,7 @@ export function drawn(S = START, u = 0, loop = true, was = null) {
   /* 上一種的圈：照牠自己那時候的斜度擺，才會剛好貼著桌面 */
   const ghost = () => { const G = gait(was).A, m = k => G.reduce((s, o) => s + o[k], 0) / N; return `<g transform="translate(0 ${f(-m("z"))}) rotate(${f(m("a") * 57.29578)})">${ring(was, true)}</g>`; };
   const x = mix(g.X[i], g.X[i + 1]) + g.per * Math.floor(u), z = mix(a.z, b.z);
-  return { x, s: `<g transform="translate(0 ${f(-z)}) rotate(${f(A * 57.29578)})"><g>${wheel(roll)}${rod(away, true)}${leg(away, true)}</g>${HEAD(S)}${HUB}${FIX}<g transform="rotate(${f(u * 360)})">${DISC}</g>${wheel(roll)}${leg(near)}${POST}${rod(near)}${tan(...near.C)}${tan(...near.J)}${tan(2, 3)}${tan(-8, -5)}${loop ? ring(S) : ""}</g>${loop && was ? ghost() : ""}` };
+  return { x, s: `<g transform="translate(0 ${f(-z)}) rotate(${f(A * 57.29578)})"><g>${wheel(roll)}${rod(away, true)}${leg(away, true)}</g>${HEAD(S)}${HUB}${FIX}<g transform="rotate(${f(u * 360)})">${DISC}</g>${wheel(roll)}${leg(near)}${POST}${rod(near)}${tan(...near.C)}${cuff(...near.J)}${cuff(2, 3)}${tan(...AXLE)}${loop ? ring(S) : ""}</g>${loop && was ? ghost() : ""}` };
 }
 export class Roll {
   constructor(root, { mini = false } = {}) {

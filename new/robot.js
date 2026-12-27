@@ -3,16 +3,16 @@
    單位是孔距（8 公釐）：馬達中心是原點，x 往前、y 往上、z 往牠的右邊。
    每一根插銷有沒有插到洞、零件會不會互撞，用 kid/check.mjs 檢查。這裡不用 three.js，立體的畫在 brick.js。
    這是兩隻腳划的那一台（課的代號 paddle）；四隻腳走路的在 four.js。零件的名字和小圖兩台共用，都在這裡。 */
-import { beam, line } from "./bench.js?v=2026.12.28.2";
+import { beam, line } from "./bench.js?v=2026.12.28.3";
 
 const AZ = "#5fb0cb", INK = "#1b2329", MAG = "#a8456b", GREY = "#aeb7ba", YEL = "#e6b63d";
-/* 零件：叫什麼、一箱幾個（BrickLink 45678 的清單） */
+/* 零件：叫什麼、一箱幾個。數字照樂高官方的 Element Overview（45678，2019），那是最少的那一份；BrickLink 的清單比較多（例如黃色彎棍 4 根），官方只有 2 根，照多的算會有人裝到一半沒零件（2026-12-28 查到的） */
 export const KIT = {
-  hub: ["主機", 1], motor: ["中的馬達", 2], nose: ["顏色感測器", 1], eye: ["距離感測器", 1], frame: ["桃紅色方框", 2], frame5: ["黑色方框", 2], ball: ["滾球座", 1], 15: ["黑色 15 孔棍", 6], Z: ["黑色雙彎棍", 5], J: ["黃色彎棍", 4], 9: ["黑色 9 孔棍", 5], 7: ["藍色 7 孔棍", 7], 5: ["桃紅 5 孔棍", 5], 3: ["黃色 3 孔棍", 8], L: ["藍色 L 形棍", 5],
-  grey: ["灰色接頭", 12], b2: ["黑色短插銷", 92], b3: ["藍色長插銷", 14], tan: ["米色插銷", 30], big: ["大輪子", 4], small: ["小輪子", 3], band: ["黃色橡皮筋", 4]
+  hub: ["主機", 1], motor: ["中的馬達", 2], nose: ["顏色感測器", 1], eye: ["距離感測器", 1], frame: ["桃紅色方框", 2], frame5: ["黑色方框", 2], ball: ["滾球座", 1], 15: ["黑色 15 孔棍", 6], 11: ["桃紅 11 孔棍", 4], Z: ["黑色雙彎棍", 4], J: ["黃色彎棍", 2], 9: ["黑色 9 孔棍", 4], 7: ["藍色 7 孔棍", 6], 5: ["桃紅 5 孔棍", 4], 3: ["黃色 3 孔棍", 6], L: ["藍色 L 形棍", 4],
+  grey: ["灰色接頭", 12], b2: ["黑色短插銷", 72], b3: ["藍色長插銷", 10], tan: ["米色插銷", 20], ap: ["黑色軸插銷", 10], bush: ["灰色套筒", 10], big: ["大輪子", 4], small: ["小輪子", 2], band: ["黃色橡皮筋", 2]
 };
 /* 棍子：每一孔在哪、什麼顏色、哪幾孔是十字的 */
-export const ROD = { Z: { h: [...line(7), [8, -2], [8, -3], [8, -4]], c: INK, x: [0, 9] }, 15: { h: line(15), c: INK }, 3: { h: line(3), c: YEL }, J: { h: [...line(7), [6.6, .8], [7.2, 1.6]], c: YEL, x: [0, 8] }, 9: { h: line(9), c: INK }, 7: { h: line(7), c: AZ }, 5: { h: line(5), c: MAG }, L: { h: [[0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0]], c: AZ } };
+export const ROD = { Z: { h: [...line(7), [8, -2], [8, -3], [8, -4]], c: INK, x: [0, 9] }, 15: { h: line(15), c: INK }, 3: { h: line(3), c: YEL }, J: { h: [...line(7), [6.6, .8], [7.2, 1.6]], c: YEL, x: [0, 8] }, 9: { h: line(9), c: INK }, 11: { h: line(11), c: MAG }, 7: { h: line(7), c: AZ }, 5: { h: line(5), c: MAG }, L: { h: [[0, 4], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0]], c: AZ } };
 
 /* ---------- 所有的零件 ----------
    k 種類，c 哪一根棍子或插銷，at 在哪裡，dir 洞朝哪個方向（x、y、z），on＝跟著圓盤轉，out＝拆開看的時候往哪裡移 */
@@ -106,7 +106,7 @@ export const plan = (from, to) => { const L = []; let at = { ...START, ...from }
 /* 拆開看的時候，每一種零件標一個名字 */
 export const tags = S => { const seen = new Set(), a = angle(S), c = Math.cos(a), n = Math.sin(a); return solids(S, false).filter(o => { const k = o.k === "pin" || o.k === "rod" ? o.c : o.k; if (seen.has(k) || o.id.endsWith("L")) return false; seen.add(k); return true; }).map(o => { const k = o.k === "pin" || o.k === "rod" ? o.c : o.k; let [x, y, z] = k === "hub" ? [-4, 5.5, 0] : k === "motor" ? [-5, 0, 3.5] : k === "nose" ? [5, 5.4, 0] : k === "eye" ? [5.5, 9.3, 0] : o.k === "rod" && o.dir === "x" ? [2, 4.4, 1] : o.k === "rod" ? [o.at[0] + ROD[o.c].h[o.c === "Z" ? 5 : o.c === "L" ? 1 : 0][0], o.at[1] + ROD[o.c].h[o.c === "Z" ? 5 : o.c === "L" ? 1 : 0][1], o.at[2]] : o.at; if (o.on) [x, y] = [x * c - y * n, x * n + y * c]; return M([x + o.out[0], y + o.out[1], z + o.out[2]], KIT[k][0]); }); };
 const bandStep = (S, at, see) => { const T = tips(S.legs), n = T.length * 2; return { h: "腳尖繞橡皮筋", p: `黃色橡皮筋在腳尖繞三四圈，繞緊才不會掉。${S.legs === "cross" ? "四個腳尖都要，兩邊一共 8 條。" : "兩隻腳都要。"}`, add: T.flatMap((_, i) => RL(["band" + (i || "")])), take: [["band", n]], mark: [at([T[0][0], T[0][1], 6.6], "繞在腳尖")], see }; };
-export const ORDER = ["hub", "motor", "nose", "eye", "frame", "frame5", "ball", "small", "big", "15", "Z", "J", "9", "7", "5", "3", "L", "grey", "b2", "b3", "tan", "band"]; // 清單照這個順序，大的先
+export const ORDER = ["hub", "motor", "nose", "eye", "frame", "frame5", "ball", "small", "big", "15", "11", "Z", "J", "9", "7", "5", "3", "L", "grey", "b2", "b3", "tan", "ap", "bush", "band"]; // 清單照這個順序，大的先
 /* 一箱的零件夠不夠：這種組法從頭到尾一共要幾個 */
 export function count(S) { const n = {}; for (const o of solids(S, false)) { const k = o.k === "pin" || o.k === "rod" ? o.c : o.k; n[k] = (n[k] || 0) + 1; } return ORDER.filter(k => n[k]).map(k => ({ k, c: n[k], n: KIT[k][0], q: KIT[k][1] })); }
 export const lack = S => count(S).filter(p => p.c > p.q);
@@ -127,7 +127,9 @@ const PIC = {
   small: [[-1.700, -1.700, 3.400, 3.400], `<circle r="1.480" fill="${INK}"/><circle r="1.020" fill="#f3f0e6"/>${cross(0, 0)}`],
   band: [[-2.200, -1.400, 4.400, 2.800], `<ellipse rx="1.900" ry="1.050" fill="none" stroke="#e8b92f" stroke-width=".380"/>`]
 };
-const PINS = { b2: [2.1, `<rect x=".1" y="-.3" width="1.900" height=".6" rx=".12" fill="#20292f"/><path d="M1.050 -.420v.840M.400 0h.500M1.250 0h.500" stroke="#5d6c75" stroke-width=".100"/>`], b3: [3.1, `<rect x=".1" y="-.3" width="2.900" height=".6" rx=".12" fill="#3f86c9"/><path d="M1.050 -.420v.840M1.250 0h1.500" stroke="#8fc0e6" stroke-width=".100"/>`], tan: [2.1, `<rect x=".1" y="-.3" width="1" height=".6" rx=".12" fill="#cdb98c"/><rect x="1.050" y="-.120" width=".950" height=".240" fill="#b39d6c"/><path d="M1.050 -.420v.840" stroke="#8d7a4e" stroke-width=".100"/>`] };
+const PINS = { b2: [2.1, `<rect x=".1" y="-.3" width="1.900" height=".6" rx=".12" fill="#20292f"/><path d="M1.050 -.420v.840M.400 0h.500M1.250 0h.500" stroke="#5d6c75" stroke-width=".100"/>`], b3: [3.1, `<rect x=".1" y="-.3" width="2.900" height=".6" rx=".12" fill="#3f86c9"/><path d="M1.050 -.420v.840M1.250 0h1.500" stroke="#8fc0e6" stroke-width=".100"/>`], tan: [2.1, `<rect x=".1" y="-.3" width="1" height=".6" rx=".12" fill="#cdb98c"/><rect x="1.050" y="-.120" width=".950" height=".240" fill="#b39d6c"/><path d="M1.050 -.420v.840" stroke="#8d7a4e" stroke-width=".100"/>`],
+  ap: [3.1, `<rect x=".1" y="-.3" width="1" height=".6" rx=".12" fill="#20292f"/><rect x="1.050" y="-.140" width="1.950" height=".280" fill="#3a464d"/><path d="M1.050 -.420v.840" stroke="#5d6c75" stroke-width=".100"/><path d="M1.250 0H2.900" stroke="#6d7a82" stroke-width=".060"/>`],
+  bush: [1.2, `<circle cx=".600" r=".440" fill="#aab3b6"/><circle cx=".600" r=".300" fill="#c9d0d1"/><path d="M.360 0h.480M.600 -.240v.480" stroke="#4b585f" stroke-width=".170"/>`] };
 /* z：一個孔距畫幾 px */
 export const picture = (k, z = 8) => { let b, s; if (PINS[k]) { b = [0, -.5, PINS[k][0], 1]; s = PINS[k][1]; z *= 1.700; } else if (ROD[k]) { const R = ROD[k], X = R.h.map(p => p[0]), Y = R.h.map(p => -p[1]); b = [Math.min(...X) - .6, Math.min(...Y) - .6, Math.max(...X) - Math.min(...X) + 1.200, Math.max(...Y) - Math.min(...Y) + 1.200]; s = beam(R.h, R.c, R.x || []); } else [b, s] = PIC[k]; return `<svg viewBox="${b.join(" ")}" style="width:${(b[2] * z).toFixed(0)}px" aria-hidden="true">${s}</svg>`; };
 /* 立體圖要畫哪一台（bots.js 用：兩台年獸叫法一樣） */

@@ -1,12 +1,12 @@
 /* 連桿走路機的計算。單位是孔距（樂高兩個孔的中心相隔 8 公釐），x 往前、y 往上，原點在馬達中心。
    每邊一個曲柄，前腳和後腳照鏡子、共用同一根插銷；左右兩邊差半圈。
-   孔位照 LDraw 零件庫，一箱幾個照 BrickLink 的 45678 清單。
+   孔位照 LDraw 零件庫，一箱幾個照樂高官方的 Element Overview（最少的那一份）。
    走路是「一步一步站穩」地算：每個瞬間找出是哪三隻腳在撐，身體跟著腳推出去。拿 MuJoCo 3D 對過，見 walker/check.py。 */
 const line = n => Array.from({ length: n }, (_, i) => [i, 0]);
 /* 每一種棍子：孔的位置、顏色、叫什麼、一箱幾根、哪幾個是十字孔 */
 export const BEAM = {
-  3: { h: line(3), c: "#e6b63d", n: "黃色 3 孔棍", q: 8 }, 5: { h: line(5), c: "#a8456b", n: "桃紅 5 孔棍", q: 5 }, 7: { h: line(7), c: "#5fb0cb", n: "藍色 7 孔棍", q: 7 }, 9: { h: line(9), c: "#1b2329", n: "黑色 9 孔棍", q: 5 }, 11: { h: line(11), c: "#a8456b", n: "桃紅 11 孔棍", q: 5 }, 13: { h: line(13), c: "#5fb0cb", n: "藍色 13 孔棍", q: 4 }, 15: { h: line(15), c: "#1b2329", n: "黑色 15 孔棍", q: 6 },
-  Z: { h: [...line(7), [8, -2], [8, -3], [8, -4]], c: "#1b2329", n: "黑色雙彎棍", q: 5, x: [0, 9] }
+  3: { h: line(3), c: "#e6b63d", n: "黃色 3 孔棍", q: 6 }, 5: { h: line(5), c: "#a8456b", n: "桃紅 5 孔棍", q: 4 }, 7: { h: line(7), c: "#5fb0cb", n: "藍色 7 孔棍", q: 6 }, 9: { h: line(9), c: "#1b2329", n: "黑色 9 孔棍", q: 4 }, 11: { h: line(11), c: "#a8456b", n: "桃紅 11 孔棍", q: 4 }, 13: { h: line(13), c: "#5fb0cb", n: "藍色 13 孔棍", q: 4 }, 15: { h: line(15), c: "#1b2329", n: "黑色 15 孔棍", q: 6 },
+  Z: { h: [...line(7), [8, -2], [8, -3], [8, -4]], c: "#1b2329", n: "黑色雙彎棍", q: 4, x: [0, 9] }
 };
 export const TURN = 72, TIP = .5; // 一圈算幾格、棍子頭的半徑。腳尖包不包橡膠，MuJoCo 試過幾乎沒差，所以不放進來
 const COM = [-1.98, 1.63]; let com = COM; // 主機、兩顆馬達、長軌合起來的重心（馬達軸裝在主機中心前面 2 格）。前面多裝了頭的，設計裡自己寫 com
@@ -87,7 +87,7 @@ export function legTo(d, g, f) {
   L.sort((x, y) => x[0] - y[0]); const good = L.find(x => { const t = test(x[1]); return t.ok && t.edge > 18; }); return good ? good[1] : o;
 }
 /* 要哪些零件，總共幾個；一箱有幾個 */
-export const BOX = { b2: 92, b3: 14, tan: 30 };
+export const BOX = { b2: 72, b3: 10, tan: 20 };
 export const STUFF = { b2: ["黑色短插銷", "#1b2329"], b3: ["藍色長插銷", "#3f7fbf"], tan: ["米色插銷，一頭是十字", "#cdb98c"] };
 export function parts(d) {
   const n = {}, add = (k, c) => n[k] = (n[k] || 0) + c; add("15", 2); add(d.leg, 4); add(String(rodOf(d)), 4); if (d.r === 2) { add("5", 2); add("b2", 4); }
