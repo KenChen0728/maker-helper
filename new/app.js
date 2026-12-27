@@ -1,34 +1,34 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.28.1";
-import { start, watch, state as store } from "./store.js?v=2026.12.28.1";
-import { theme, themes, coming } from "./courses.js?v=2026.12.28.1";
-import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.28.1";
-import { Edit } from "./edit.js?v=2026.12.28.1";
-import { stage } from "./art.js?v=2026.12.28.1";
-import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.28.1";
-import { Show, Desk } from "./show.js?v=2026.12.28.1";
-import { Make, wide, snap as shoot } from "./make.js?v=2026.12.28.1";
-import { Chase } from "./beast.js?v=2026.12.28.1";
-import { Stroll } from "./stroll.js?v=2026.12.28.1";
-import { Pace } from "./pace.js?v=2026.12.28.1";
-import { Body } from "./body.js?v=2026.12.28.1";
-import { Bot, Kit } from "./bots.js?v=2026.12.28.1";
-import { Lab } from "./walker.js?v=2026.12.28.1";
-import * as K from "./klass.js?v=2026.12.28.1";
-import { leave } from "./leave.js?v=2026.12.28.1";
+import { FIRE, VERSION } from "./site.js?v=2026.12.28.2";
+import { start, watch, state as store } from "./store.js?v=2026.12.28.2";
+import { theme, themes, coming } from "./courses.js?v=2026.12.28.2";
+import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.28.2";
+import { Edit } from "./edit.js?v=2026.12.28.2";
+import { stage } from "./art.js?v=2026.12.28.2";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.28.2";
+import { Show, Desk } from "./show.js?v=2026.12.28.2";
+import { Make, wide, snap as shoot } from "./make.js?v=2026.12.28.2";
+import { Chase } from "./beast.js?v=2026.12.28.2";
+import { Stroll } from "./stroll.js?v=2026.12.28.2";
+import { Pace } from "./pace.js?v=2026.12.28.2";
+import { Body } from "./body.js?v=2026.12.28.2";
+import { Bot, Kit } from "./bots.js?v=2026.12.28.2";
+import { Lab } from "./walker.js?v=2026.12.28.2";
+import * as K from "./klass.js?v=2026.12.28.2";
+import { leave } from "./leave.js?v=2026.12.28.2";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake", "beastbuild", "beastwalk", "pacewalk", "walker"], PLAY = /cover|papermake|beast|pacewalk|walker/; // PLAY：孩子看的那幾頁
 /* 網址 # 後面的名字 → [畫面, 誰能看, 怎麼畫]。誰能看：all 誰都行、me 老師、in 進了教室的人、big 大螢幕 */
-const KIDS = { paper: "nian", snow: "snow", beast: "beast", paddle: "paddle" }; // 有封面的；會走的機器（walker）沒有封面，直接就是那一頁
+const KIDS = { paper: "nian", snow: "snow", duo: "beast", beast: "beast4", paddle: "beast" }; // 有封面的；會走的機器（walker）沒有封面，直接就是那一頁
 function route(h) {
   const m = h.match(/^(show|plan|deck|k|c)(\w+)$/), id = m && m[2];
   if (h === "login") return ["door", "all", () => door(true, word)];
   if (/^j\d{4}$/.test(h)) return ["door", "all", () => { door(false); knock(h.slice(1)); }];
   if (h === "home") return ["home", "me", home]; if (h === "new") return ["new", "me", make]; if (h === "desk") return ["desk", "me", () => Desk.enter(), () => Desk.leave()];
   if (h === "screen") return ["show", "big", () => Show.enter(K.now().id, "screen", PLAY.test(prior)), () => Show.leave()];
-  if (KIDS[h]) return ["cover", "in", () => cover(h)]; if (h === "papermake" || h === "snowmake") return ["papermake", "in", () => Make.enter(h.slice(0, -4))]; /* 兩台年獸，同一套頁面：beast 四隻腳，paddle 兩隻腳划 */
-  const b = h.match(/^(beast|paddle)(fear|link|make|build|swap|walk)$/); if (b) { const [, id, p] = b, run = { fear: "fear", link: "link", make: "code" }[p], page = P => () => { Bot.use(id); P(); }; if (run) return ["beastmake", "in", page(() => { $("chB").href = "#" + id; Chase.enter(run); }), () => Chase.leave()]; if (p !== "walk") return ["beastbuild", "in", page(() => Body.enter(p)), () => Body.leave()]; const W = id === "beast" ? Pace : Stroll; return [id === "beast" ? "pacewalk" : "beastwalk", "in", page(() => W.enter()), () => W.leave()]; }
+  if (KIDS[h]) return ["cover", "in", () => cover(h)]; if (h === "papermake" || h === "snowmake") return ["papermake", "in", () => Make.enter(h.slice(0, -4))]; /* 幾台年獸，同一套頁面：duo 兩隻腳走路，beast 四隻腳，paddle 兩隻腳划 */
+  const b = h.match(/^(duo|beast|paddle)(fear|link|make|build|swap|walk)$/); if (b) { const [, id, p] = b, run = { fear: "fear", link: "link", make: "code" }[p], page = P => () => { Bot.use(id); P(); }; if (run) return ["beastmake", "in", page(() => { $("chB").href = "#" + id; Chase.enter(run); }), () => Chase.leave()]; if (p !== "walk") return ["beastbuild", "in", page(() => Body.enter(p)), () => Body.leave()]; const W = id === "paddle" ? Stroll : Pace; return [id === "paddle" ? "beastwalk" : "pacewalk", "in", page(() => W.enter()), () => W.leave()]; }
   if (h === "walker") return ["walker", "in", () => { const b = $("wmB"), kid = !signed.ok; b.dataset.out = kid ? "‹ 離開" : "‹ 會走的機器"; b.href = kid ? "#door" : "#cmachine"; b.onclick = e => { if (kid && b.textContent === b.dataset.out) leave(e); }; Lab.enter(); }, () => Lab.leave()];
   if (m && m[1] === "k") return ["kind", "me", () => kind(id)];
   if (m && theme(id)) { if (m[1] === "c") return ["folder", "me", n => folder(id, n)]; if (m[1] === "deck") return ["edit", "me", () => Edit.enter(id), () => Edit.leave()]; if (m[1] === "show" && steps(id).length) return ["show", "me", () => Show.enter(id, "home", PLAY.test(prior)), () => Show.leave()]; if (m[1] === "plan" && planOf(id)) return ["plan", "me", () => plan(id)]; }
@@ -74,7 +74,8 @@ function net() { const p = $("net"), bad = store.off || store.lost, say = view =
 const COVER = {
   paper: ["不會破的窗花", "剪一片紙窗花，拍下來，印成拉不破的。", "cut"],
   snow: ["六個角的雪花", "雪花為什麼都是六個角？摺三等份，剪一刀出現 12 個。", "snow"],
-  beast: ["趕年獸", "先蓋一隻會走路的，再改牠的腦袋。", "beast"],
+  duo: ["趕年獸", "先蓋一隻會走路的，再改牠的腦袋。", "beast"],
+  beast: ["趕年獸，四隻腳", "先蓋一隻會走路的，再改牠的腦袋。", "beast"],
   paddle: ["趕年獸", "先蓋一隻，讓牠走，再改牠的腦袋。", "beast"]
 };
 /* 樂高那一堂照順序四步。做完的打勾，接下來要做的那一步最亮 */

@@ -4,9 +4,10 @@
    走起來斜對角的兩隻腳一起動，跟狗小跑步一樣（查過的資料在 research.md）。
    用 MuJoCo 3D 走過：往前、往後逃、原地轉都不會倒，桌面很滑（摩擦 0.15）一樣走（four/mj.py）；孔位、互撞用 four/check.mjs 檢查。
    座標跟 linkage.js 一樣：孔距，馬達中心是原點，x 往前、y 往上、z 往牠的右邊。 */
-import { solids as linkage } from "./kit.js?v=2026.12.28.1";
-import { test } from "./linkage.js?v=2026.12.28.1";
-import { KIT, ORDER, motorFace } from "./robot.js?v=2026.12.28.1";
+import { solids as linkage } from "./kit.js?v=2026.12.28.2";
+import { test } from "./linkage.js?v=2026.12.28.2";
+import { KIT, ORDER, ROD, motorFace } from "./robot.js?v=2026.12.28.2";
+import { beam, line } from "./bench.js?v=2026.12.28.2";
 
 /* 裝了頭（方框、鼻子、角、紙臉）以後的重心；加裝眼睛再往前一點 */
 const COM = { no: [-1.28, 1.75], yes: [-.75, 1.83] };
@@ -88,3 +89,18 @@ export const tags = S => { const n = {}; for (const o of solids(S, false)) { con
 export const view = S => ({ o: whole(S) });
 export const mount = (b, v) => b.set(v.o);
 export const FILM = { file: "kit4.webp", n: 15 }; // 拍好的照片：檔名、幾格（0 是整台）
+/* ---------- 換一孔走走看（pace.js）要用的 ---------- */
+/* 轉 5 圈走幾公分 */
+export const far = S => Math.max(0, Math.round(whole(S).per * 5 / 10));
+/* 為什麼：看腳尖畫的圈 */
+export const WHY = {
+  one: "圈的下面平平的，踩著往後推；上面高高的，抬起來往前跨。",
+  pin: "圈差不多大，走的也差不多遠。",
+  lift: "圈變高、變窄：腳抬得高，跨得過東西，可是一步比較小，身體晃得兇。",
+  drop: "圈被壓扁了：腳抬不起來，一直磨地，就走不出去。"
+};
+
+/* 一隻腳和拉住膝蓋的短棍，哪一孔接哪一孔 */
+export const joint = w => { const H = ROD.Z.h, k = w.b, L = line(5); return `<svg viewBox="2.2 -5.2 7.4 6.2" aria-hidden="true">${beam(H, "#1b2329", [0, 9])}<g transform="translate(${k} 0) rotate(-72) translate(${-w.l} 0)">${beam(L, "#a8456b")}</g><circle cx="${k}" cy="0" r=".62" fill="none" stroke="#e8a92f" stroke-width=".34"/></svg>`; };
+
+export const HOLE = { ask: "四種插法，先猜哪一種走最遠。", now: w => `短棍 ${w.l + 1}，腳 ${w.b + 1}`, look: ["drop"], sides: "四隻腳都要換" };

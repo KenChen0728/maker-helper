@@ -5,7 +5,7 @@
    調到底 1.5 秒還在變歪，就自己換另一邊調（fix）。
    藍色插銷在最上面的時候，馬達是幾度，由孩子對一次（parts.top，一個插座記一個數字）；之後每次開始，左邊自己轉到差半圈的地方。
    four/play.py 把這裡產生的程式接到 MuJoCo 的四腳年獸上真的跑過。 */
-import { HUES } from "./spike.js?v=2026.12.28.1";
+import { HUES } from "./spike.js?v=2026.12.28.2";
 
 const P = i => "port." + "ABCDEF"[i];
 /* 碰到怕的顏色以後做什麼：叫什麼、呼叫哪一個、說明 */
@@ -15,21 +15,21 @@ const side = (parts, turn) => { const [l, r] = turn % 2 ? [parts.legs[1], parts.
 const RATE = 8; // 速度 40 是每秒 320 度，差不多一秒一圈
 
 /* 共用的開頭：兩邊的馬達、對齊、走一小步 */
-const head = (g, mods, c, speed) => `import runloop, ${mods}
+const head = (g, mods, c, speed, two) => `import runloop, ${mods}
 from hub import port, motion_sensor
 ${speed}
 RIGHT = ${P(g.r)}${c("右邊的馬達")}
 LEFT = ${P(g.l)}${c("左邊的馬達")}
-RIGHT_TOP = ${g.rt}${c("藍色插銷在最上面的時候，右邊的馬達是幾度")}
+RIGHT_TOP = ${g.rt}${c(`${two ? "米色插銷在最前面" : "藍色插銷在最上面"}的時候，右邊的馬達是幾度`)}
 LEFT_TOP = ${g.lt}${c("左邊的馬達是幾度")}
 PACE = SPEED * ${RATE / 50}${c("一小步轉幾度，一秒 50 小步")}
 goal = [0, 0]${c("右邊、左邊應該轉到哪裡，往前是正的")}
-home = [0]${c("開始的時候，右邊的藍色插銷離最上面幾度")}
+home = [0]${c(`開始的時候，右邊的${two ? "米色插銷離最前面" : "藍色插銷離最上面"}幾度`)}
 aim = [0]${c("要走的方向")}
 bend = [0]${c("左邊多轉幾度，走歪了就用這個調回來")}
 fix = [-3, 0, 0]${c("歪 1 度，左邊就少轉 3 度")}
 
-async def line_up():${c("左邊轉到跟右邊差半圈，斜對角的腳才會一起踩")}
+async def line_up():${c("左邊轉到跟右邊差半圈，" + (two ? "兩隻腳才會輪流踩" : "斜對角的腳才會一起踩"))}
     motor.stop(RIGHT)
     for i in range(2):
         r = motor.absolute_position(RIGHT) - RIGHT_TOP
@@ -92,7 +92,7 @@ async def still():${c("等兩邊都停好")}
 const none = () => "", talk = t => "  # " + t;
 
 /* 牠的腦袋。沒裝眼睛：一直往前走，鼻子碰到怕的顏色就逃；裝了眼睛（距離感測器）才多問一句 */
-export function code({ see, speed, flee, hue, act, turn = 0 }, parts, tell) {
+export function code({ see, speed, flee, hue, act, turn = 0, two }, parts, tell) {
   const c = tell ? talk : none, h = t => tell ? "\n# " + t : "", H = HUES[hue], A = ACTS[act], eye = parts.eye !== null && parts.eye !== undefined, g = side(parts, turn);
   const nums = `${h("可以改的數字，就是牠的腦袋")}
 ${eye ? `SEE = ${see}${c("看到幾公分內的東西")}
@@ -122,7 +122,7 @@ ${h("兩邊的馬達")}`;
         rest()
         await runloop.sleep_ms(20)
 ` }[act];
-  return `${head(g, `motor, ${eye ? "distance_sensor, " : ""}color_sensor, color`, c, nums)}
+  return `${head(g, `motor, ${eye ? "distance_sensor, " : ""}color_sensor, color`, c, nums, two)}
 ${does}
 async def main():
     aim[0] = yaw()
@@ -165,3 +165,5 @@ async def main():
 
 runloop.run(main())
 `;
+/* 兩隻腳走路的那台（duo.js）：同一套，碰到怕的顏色只往後逃（老師 2026-12-28 說的） */
+export const duo = { code: (o, p, tell) => code({ ...o, act: "back", two: true }, p, tell), laps };
