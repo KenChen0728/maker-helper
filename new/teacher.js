@@ -1,19 +1,19 @@
 /* 老師看的頁：登入、首頁、我的課、一堂課的資料夾、接到新的課。孩子和基地的電腦看不到這些頁。 */
-import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, things, tick, addThing, dropThing, left, jot, setJot, heads, setHeads, links, addLink, dropLink, ideas, them, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.25.3";
-import { pane, stage, light, flat } from "./art.js?v=2026.12.25.3";
-import { play } from "./machines.js?v=2026.12.25.3";
-import { downhill } from "./rider.js?v=2026.12.25.3";
-import { deck, steps, planOf, lend, asset } from "./deck.js?v=2026.12.25.3";
-import { TIPS } from "./plan.js?v=2026.12.25.3";
-import { Show, Desk } from "./show.js?v=2026.12.25.3";
-import { FIRE, VERSION } from "./site.js?v=2026.12.25.3";
-import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.25.3";
-import * as K from "./klass.js?v=2026.12.25.3";
-import { last } from "./leave.js?v=2026.12.25.3";
-import { Scan } from "./scan.js?v=2026.12.25.3";
-import { readPhoto } from "./photo.js?v=2026.12.25.3";
-import { toPart } from "./part.js?v=2026.12.25.3";
-import { choose } from "./choose.js?v=2026.12.25.3";
+import { KINDS, courses, themes, course, theme, kindOf, daysTo, ago, say, days, iso, until, night, state, coming, been, things, tick, addThing, dropThing, left, jot, setJot, heads, setHeads, links, addLink, dropLink, ideas, them, note, write, advice, addTheme, addDate, match } from "./courses.js?v=2026.12.28.1";
+import { pane, stage, light, flat } from "./art.js?v=2026.12.28.1";
+import { play } from "./machines.js?v=2026.12.28.1";
+import { downhill } from "./rider.js?v=2026.12.28.1";
+import { deck, steps, planOf, lend, asset } from "./deck.js?v=2026.12.28.1";
+import { TIPS } from "./plan.js?v=2026.12.28.1";
+import { Show, Desk } from "./show.js?v=2026.12.28.1";
+import { FIRE, VERSION } from "./site.js?v=2026.12.28.1";
+import { state as store, all, login, logout, join, warm, backup, restore } from "./store.js?v=2026.12.28.1";
+import * as K from "./klass.js?v=2026.12.28.1";
+import { last } from "./leave.js?v=2026.12.28.1";
+import { Scan } from "./scan.js?v=2026.12.28.1";
+import { readPhoto } from "./photo.js?v=2026.12.28.1";
+import { toPart } from "./part.js?v=2026.12.28.1";
+import { choose } from "./choose.js?v=2026.12.28.1";
 
 const art = t => t.pic === "none" ? kindOf(t).id : t.pic; // 剛接到、還沒畫圖的課，先用那種機器的圖
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -98,10 +98,10 @@ export function folder(id, fresh) {
   const fold = (k, h, n, x) => { const o = unfold[id + k] ?? (k === "files" && s === "next" && !now && roomy.matches); /* 還沒上的課，電腦上「先印好帶去的」直接打開；手機先收著，才不會把準備清單擠到很下面 */ return `<details data-k="${k}" ${o ? "open" : ""}><summary><b>${h}</b><span>${n}</span></summary>${x}</details>`; };
   /* 開教室：當天放最上面；平常就是排演，跟簡報放在一起 */
   const other = room && !here ? `<p class="d">「${esc((theme(room.id) || {}).name)}」還開著，按了會先關掉那一間的大螢幕。</p>` : "", kidNo = held && !here ? `<p class="lend">${them(t)}的號碼 <b>${held.n}</b> 還能用到${night(held.till)}，回家也能玩。<button class="sub" type="button" id="revoke">現在就關掉</button></p>` : "";
-  const openup = S.length && now ? `<div class="openup"><button class="main" type="button" id="openup">${here ? "回到講桌，繼續上課" : "開教室"}</button><p>${here ? `教室開著。${t.kid ? `${them(t)} ${room.kid}，` : ""}大螢幕 ${room.big}` : "手機變成遙控器，大螢幕輸入號碼就跟著動。"}</p>${other}${kidNo}</div>` : "", rehearse = S.length && !now ? `<div class="reh"><button class="sub" type="button" id="openup">用手機遙控大螢幕，排演一次</button>${other}${kidNo}</div>` : "";
-  const talk = `<section class="talk"><div class="hd2"><h2>簡報</h2>${!S.length ? "" : here ? roomy.matches ? `<button class="pill" type="button" id="follow">這台接大螢幕</button>` : "" : `<button class="pill" type="button" id="talk">從頭放</button>`}</div><p class="d">${!S.length ? L.length ? "" : /Canva/.test(t.note || "") ? "做在 Canva 的那一份，把分享連結貼過來，以後一按就開。" : "還沒有。拍張照、寫一句話就是一張；在別的地方做好的，把連結貼過來。" : here ? "點一張先看，大螢幕不會動。" : `${S.length} 張，點哪一張就從那裡放。`}</p>${S.length ? deck(id, { now: here ? room.i : -1 }) : ""}
+  const openup = S.length && now ? `<div class="openup"><button class="main" type="button" id="openup">${here ? "回到講桌，繼續上課" : "開教室"}</button><p>${here ? `教室開著。${t.kid ? `${them(t)} ${room.kid}，` : ""}大螢幕 ${room.big}` : "手機變成遙控器，大螢幕輸入號碼就跟著動。"}</p>${other}${kidNo}</div>` : "", rehearse = S.length && !now ? `<div class="reh"><button class="pill" type="button" id="openup">${here ? "回到講桌" : "開教室，排演一次"}</button><p class="d">${here ? `教室開著。${t.kid ? `${them(t)} ${room.kid}，` : ""}大螢幕 ${room.big}` : "手機變成遙控器，大螢幕輸入號碼就跟著動。"}</p>${other}${kidNo}</div>` : "";
+  const talk = `<section class="talk"><div class="hd2"><h2>簡報</h2>${!S.length ? "" : here ? roomy.matches ? `<button class="pill" type="button" id="follow">這台接大螢幕</button>` : "" : `<button class="pill" type="button" id="talk">從頭放</button>`}</div><p class="d">${!S.length ? L.length ? "" : /Canva/.test(t.note || "") ? "做在 Canva 的那一份，把分享連結貼過來，以後一按就開。" : "還沒有。拍張照、寫一句話就是一張；在別的地方做好的，把連結貼過來。" : here ? "點一張先看，大螢幕不會動。" : `${S.length} 張，點哪一張就從那裡放。`}</p>${S.length ? deck(id, { now: here ? room.i : -1 }) : ""}${rehearse}
     ${L.length ? `<ul class="out">${L.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.n)}</b></a><button type="button" class="sub" data-drop="${l.k}" aria-label="拿掉 ${esc(l.n)}">拿掉</button></li>`).join("")}</ul>` : ""}
-    <div class="acts2"><a class="sub" href="#deck${id}" id="fixit">${S.length ? "改簡報、換照片" : "自己做一份"}</a><button class="sub" type="button" id="paste">貼上 Canva 連結</button></div><form class="line" id="pasteF" hidden><input id="pasteI" inputmode="url" autocomplete="off" aria-label="簡報的連結" placeholder="Canva 按分享，複製連結，貼在這裡"><button class="pill" type="submit">存起來</button></form><p class="saved" role="status" id="pasteS"></p>${rehearse}</section>`;
+    <div class="acts2"><a class="sub" href="#deck${id}" id="fixit">${S.length ? "改簡報、換照片" : "自己做一份"}</a><button class="sub" type="button" id="paste">貼上 Canva 連結</button></div><form class="line" id="pasteF" hidden><input id="pasteI" inputmode="url" autocomplete="off" aria-label="簡報的連結" placeholder="Canva 按分享，複製連結，貼在這裡"><button class="pill" type="submit">存起來</button></form><p class="saved" role="status" id="pasteS"></p></section>`;
   const ready = `<section class="ready"><div class="hd2"><h2>準備清單</h2><span class="d" id="rdN">${count2(T)}</span></div>${T.length ? `<ul class="todo">${T.map(o => `<li><label><input type="checkbox" data-i="${esc(o.k)}" ${o.on ? "checked" : ""}><span>${esc(o.x)}</span></label>${o.mine ? `<button type="button" class="sub" data-rid="${esc(o.k)}" aria-label="拿掉 ${esc(o.x)}">拿掉</button>` : ""}</li>`).join("")}</ul>` : ""}<form class="line" id="plusF"><input id="plusI" maxlength="80" autocomplete="off" aria-label="再加一件" placeholder="再加一件"><button class="pill" type="submit">加</button></form>
     ${jot(t) ? `<label class="jot">以前記的備課筆記<textarea id="jot" rows="3">${esc(jot(t))}</textarea></label><p class="saved" role="status" id="jotS"></p>` : ""}</section>`; // 備課筆記那一格拿掉了（2026-12-25，他說放了沒什麼用）；以前寫過的還留著看得到
   const N = heads(t), amount = () => P.bring.map(([a, u, f]) => [a, f(heads(t)) + " " + u]), bring = () => amount().map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
@@ -129,7 +129,7 @@ export function folder(id, fresh) {
   const saving = (box, run) => { clearTimeout(box.slow); box.slow = setTimeout(() => box.textContent = "還沒連上網路，先記在這台，連上會自己補。", 5000); const n = box.run = (box.run || 0) + 1; run().then(ok => { if (n !== box.run) return; clearTimeout(box.slow); box.textContent = ok ? "記好了" : "沒有存成，先記在這台，下次打開會再試。"; }); };
   const J = $("jot"); if (J) J.addEventListener("input", () => saving($("jotS"), () => setJot(t, J.value)));
   each("[data-n]", a => { const x = old[+a.dataset.n], n = { ...(note(t, x) || {}) }; n[a.dataset.k] = a.value.trim(); saving(a.closest("details").querySelector(".saved"), () => write(t, x, n)); }, "input");
-  each("[data-f]", async b => { const s = b.querySelector("span") || b.closest("li").querySelector("span"), old = b.old = b.old || s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.25.3")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
+  each("[data-f]", async b => { const s = b.querySelector("span") || b.closest("li").querySelector("span"), old = b.old = b.old || s.textContent; try { s.textContent = await save(b.dataset.f, await (await fetch(b.dataset.f + "?v=2026.12.28.1")).blob()) ? "存好了" : "沒有存成，再按一次"; } catch { s.textContent = "沒有存成，再按一次"; } setTimeout(() => s.textContent = old, 3500); });
   shelve(id); on("scanIt", () => { const f = $("shot3"); f.onchange = async () => { const p = f.files[0]; f.value = ""; if (!p) return; told(id, "正在看照片"); let r; try { r = await readPhoto(p); } catch { r = {}; } if (!r.F) return told(id, r.why === "edge" ? "紙要整張拍進去，四邊留一點空白，再拍一次。" : "找不到剪紙。墊一張顏色不一樣的紙，從正上方再拍一次。"); collect(id, r); }; matchMedia("(hover:hover)").matches ? f.click() : Scan.open({ file: f, keep: "收起來", use: r => collect(id, r) }); });
 }
 const count2 = T => { const n = T.filter(o => !o.on).length; return n ? `還有 ${n} 件` : T.length ? "都好了" : ""; };
