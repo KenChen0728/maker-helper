@@ -4,8 +4,8 @@
    零件數照樂高官方的清單（robot.js 的 KIT）：黃色彎棍一箱只有 2 根，所以只拿來當腳；拉膝蓋的用黑色 9 孔直棍，兩頭是圓孔，才需要軸插銷。
    這一種組法是 duo/rock44.py 挑的，用 MuJoCo 走過（duo/duopick2.py、duo/duoplay.py）；孔位、互撞用 duo/check.mjs 檢查。
    座標跟 robot.js 一樣：孔距，馬達中心是原點，x 往前、y 往上、z 往牠的右邊。每一根在第幾層：主機側面 3、固定的棍子 4、腳和直的短棍 5、拉膝蓋的直棍 6、灰色套筒 7。 */
-import { KIT, ORDER, ROD, motorFace } from "./robot.js?v=2026.12.28.4";
-import { beam } from "./bench.js?v=2026.12.28.4";
+import { KIT, ORDER, ROD, motorFace } from "./robot.js?v=2026.12.28.5";
+import { beam } from "./bench.js?v=2026.12.28.5";
 
 const H = ROD.J.h, G = [2, 3], TOE = 8, R = 1.5, TIP = .47, UP = 0; export const AXLE = [-8, -6];
 /* 換一孔走走看：膝蓋的米色插銷插在腳的第幾孔（b，從長的那一頭數，0 開始），直棍用第幾孔接膝蓋（r）。cm 是 MuJoCo 算的，轉 5 圈走幾公分（duo/duoplay.py） */
