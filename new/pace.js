@@ -3,8 +3,8 @@
    從旁邊看牠走 5 圈（bench.js 畫的，走多遠是 linkage.js 算的，跟 MuJoCo 對過），一種一種比。
    挑好了按「照這樣換」，去 body.js 看怎麼換；換好了，連著的主機真的走 5 圈，跟電腦算的比。
    孩子那一頁（Pace）和簡報（vis.js 的 gait、change）用同一條跑道（Lane）。 */
-import { Line } from "./link.js?v=2026.12.28.3";
-import { BOTS, Bot, Kit, upright } from "./bots.js?v=2026.12.28.3";
+import { Line } from "./link.js?v=2026.12.28.4";
+import { BOTS, Bot, Kit, upright } from "./bots.js?v=2026.12.28.4";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), TURNS = 5;
 /* ---------- 跑道：從旁邊看牠走，左上角是每一次走多遠 ---------- */
@@ -20,7 +20,7 @@ export class Lane {
   list(L) { const top = Math.max(30, ...L.map(t => t[1])); this.ol.innerHTML = L.map(([n, cm]) => `<li><i style="width:${Math.max(1, Math.abs(cm) / top * 100).toFixed(1)}%"></i><span>${n}</span><b>${cm < 0 ? "倒退 " : ""}${Math.abs(cm)} 公分</b></li>`).join(""); this.ol.hidden = !L.length; }
   stop() { this.job++; this.b.stop(); }
 }
-/* 小小一台，一直走。連主機那一頁用：鼻子那一頭走在前面 */
+/* 小小一台，一直走。連主機那一頁用：眼睛那一頭走在前面 */
 export const trot = (el, B = Bot.now, S = B.START, speed = .8) => { const b = new B.Side(el, { mini: true }); b.set(B.whole(S)); b.speed = speed; b.play(); return b; };
 /* ---------- 孩子的這一頁 ---------- */
 const TRY = "走走看", REAL = "真的走 5 圈", SWAP = "照這樣換", LINKUP = "連上主機";

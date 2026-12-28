@@ -1,8 +1,8 @@
 /* 從旁邊看兩隻腳走路的年獸在桌上走（duo.js 的 gait 算的）。用法跟 bench.js 的 Bench 一樣，「換一孔」那一頁和簡報才能共用同一條跑道。
    單位是孔距，x 往前（畫面右邊）、y 往上；尺上一格 1 公分。 */
-import { beam, line } from "./bench.js?v=2026.12.28.3";
-import { pose, gait, far, START, AXLE } from "./duo.js?v=2026.12.28.3";
-import { ROD } from "./robot.js?v=2026.12.28.3";
+import { beam, line } from "./bench.js?v=2026.12.28.4";
+import { pose, gait, far, START, AXLE } from "./duo.js?v=2026.12.28.4";
+import { ROD } from "./robot.js?v=2026.12.28.4";
 
 const f = n => (Math.round(n * 1000) / 1000).toString(), still = matchMedia("(prefers-reduced-motion:reduce)"), GREEN = "#2f8059", RED = "#c1392d", GREY = "#93a1a6", YEL = "#e6b63d", DARK = "#1b2329";
 const box = (x, y, w, h, c, r = 0) => `<rect x="${f(x)}" y="${f(-y - h)}" width="${f(w)}" height="${f(h)}" rx="${r}" fill="${c}"/>`, dot = (x, y, r, c) => `<circle cx="${f(x)}" cy="${f(-y)}" r="${r}" fill="${c}"/>`, tan = (x, y) => dot(x, y, .34, "#d3bd8c") + `<path d="M${f(x - .2)} ${f(-y)}h.4M${f(x)} ${f(-y - .2)}v.4" stroke="#8d7a4e" stroke-width=".12"/>`, blue = (x, y) => dot(x, y, .3, "#3f86c9");
@@ -32,7 +32,7 @@ export class Roll {
   fit() { const r = this.svg.getBoundingClientRect(); if (!r.width || !r.height) return; const A = r.width / r.height, tape = this.mini ? 0 : Math.min(.4, 34 / r.height), H = Math.max((this.mini ? 20 : 20.6) / (1 - tape), (this.mini ? 23 : 25) / A), W = H * A, low = this.mini ? 1.1 : Math.max(1.4, H * tape); Object.assign(this, { W, k: r.height / H }); this.svg.setAttribute("viewBox", `${f(-W / 2)} ${f(low - H)} ${f(W)} ${f(H)}`); this.floor.innerHTML = `<rect x="${f(-W)}" y="0" width="${f(W * 2)}" height="${f(low + 1)}" fill="#c6baa8"/><path d="M${f(-W)} 0H${f(W)}" stroke="#8f8372" stroke-width=".09"/><g></g>`; this.tape = this.floor.lastChild; this.from = null; this.draw(); }
   draw() {
     if (!this.o || !this.W) return; const go = far(this.S) / 5 * 1.25, d = drawn(this.S, this.u, !this.mini, this.was), g = gait(this.S), x = this.u * go; this.bot.innerHTML = `<g transform="translate(${f(2.2 + d.x - g.per * this.u)} 0)">${d.s}</g>`; if (this.mini) { this.tape.setAttribute("transform", `translate(${f(-(x % 12.5))} 0)`); return; }
-    /* 尺：從鼻子開始量，跟著往後退。走多遠照 MuJoCo 算的（duo.js 的 cm） */
+    /* 尺：從眼睛開始量，跟著往後退。走多遠照 MuJoCo 算的（duo.js 的 cm） */
     const at = Math.floor((x - this.W * .56) / 12.5) * 12.5, lead = 7.6; this.tape.setAttribute("transform", `translate(${f(at - x + lead)} 0)`); if (at === this.from) return; this.from = at; const t = 14 / this.k; let s = ""; for (let c = 0; c <= this.W / 1.25 + 24; c++) s += `<path d="M${f(c * 1.25)} 0v${c % 10 ? c % 5 ? .22 : .38 : .55}" stroke="#7a6f60" stroke-width=".06"/>`; for (let c = 0; c <= this.W / 12.5 + 2; c++) if (at + c * 12.5 >= -30) s += `<text x="${f(c * 12.5)}" y="${f(.62 + t * .86)}" font-size="${f(t)}" fill="#4f473b" text-anchor="middle" font-family="system-ui,sans-serif">${Math.round((at + c * 12.5) * .8)}</text>`; this.tape.innerHTML = s;
   }
   play() { this.go = true; if (this.job || this.seen === false || !this.o) return; if (still.matches) { this.u = .18; this.draw(); return; } let was = 0; const tick = n => { if (!this.go || this.seen === false || !this.svg.isConnected) { this.job = 0; return; } const dt = Math.min(.05, was ? (n - was) / 1000 : 0); was = n; this.u += dt * .62 * this.speed; this.draw(); if (this.tick) this.tick(); this.job = requestAnimationFrame(tick); }; this.job = requestAnimationFrame(tick); }

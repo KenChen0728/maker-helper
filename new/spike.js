@@ -91,7 +91,7 @@ const pair = (a, b, note = "") => `def legs(left, right):${note}
 
 legs(${P(a)}, ${P(b)})`;
 export const HUES = { red: ["紅色", "== color.RED"], blue: ["藍色", "in (color.BLUE, color.AZURE)"] }, ACTS = { back: ["往後逃", "go(-1)", "往後逃"], spin: ["轉圈圈", "spin()", "原地轉"], stop: ["停住", "stay()", "停住不動"] };
-/* 沒裝眼睛：一直往前走，鼻子碰到怕的顏色就逃。裝了眼睛（距離感測器）才多問一句：看到幾公分內有東西。
+/* 沒裝耳朵：一直往前走，眼睛看到怕的顏色就逃。裝了耳朵（距離感測器）才多問一句：看到幾公分內有東西。
    tell：要不要寫中文說明（給人看的才寫，傳進主機的不寫） */
 export function code({ see, speed, flee, hue, act, turn }, parts, tell) {
   const g = gait(turn, parts.legs), c = t => tell ? "  # " + t : "", h = t => tell ? "\n# " + t : "", H = HUES[hue], A = ACTS[act], eye = parts.eye !== null && parts.eye !== undefined;
@@ -116,9 +116,9 @@ def spin():${c("原地轉圈圈")}
 async def main():
     now = ""
     while True:${c("一直重複，從上面開始問")}
-        if color_sensor.color(${P(parts.nose)}) ${H[1]}:${c("鼻子碰到" + H[0])}
+        if color_sensor.color(${P(parts.nose)}) ${H[1]}:${c("眼睛看到" + H[0])}
             want = "flee"
-${eye ? `        elif 0 < distance_sensor.distance(${P(parts.eye)}) < SEE * 10:${c("不然，眼睛看到東西（公分乘 10 是公釐）")}
+${eye ? `        elif 0 < distance_sensor.distance(${P(parts.eye)}) < SEE * 10:${c("不然，耳朵聽到前面有東西（公分乘 10 是公釐）")}
             want = "go"
         else:${c("都沒有")}
             want = "wait"` : `        else:${c("不然")}

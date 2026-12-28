@@ -5,7 +5,7 @@
    調到底 1.5 秒還在變歪，就自己換另一邊調（fix）。
    藍色插銷在最上面的時候，馬達是幾度，由孩子對一次（parts.top，一個插座記一個數字）；之後每次開始，左邊自己轉到差半圈的地方。
    four/play.py 把這裡產生的程式接到 MuJoCo 的四腳年獸上真的跑過。 */
-import { HUES } from "./spike.js?v=2026.12.28.3";
+import { HUES } from "./spike.js?v=2026.12.28.4";
 
 const P = i => "port." + "ABCDEF"[i];
 /* 碰到怕的顏色以後做什麼：叫什麼、呼叫哪一個、說明 */
@@ -91,7 +91,7 @@ async def still():${c("等兩邊都停好")}
 `;
 const none = () => "", talk = t => "  # " + t;
 
-/* 牠的腦袋。沒裝眼睛：一直往前走，鼻子碰到怕的顏色就逃；裝了眼睛（距離感測器）才多問一句 */
+/* 牠的腦袋。沒裝耳朵：一直往前走，眼睛看到怕的顏色就逃；裝了耳朵（距離感測器）才多問一句 */
 export function code({ see, speed, flee, hue, act, turn = 0, two }, parts, tell) {
   const c = tell ? talk : none, h = t => tell ? "\n# " + t : "", H = HUES[hue], A = ACTS[act], eye = parts.eye !== null && parts.eye !== undefined, g = side(parts, turn);
   const nums = `${h("可以改的數字，就是牠的腦袋")}
@@ -129,9 +129,9 @@ async def main():
     await line_up()
     now = ""
     while True:${c("一直重複，從上面開始問")}
-        if color_sensor.color(${P(parts.nose)}) ${H[1]}:${c("鼻子碰到" + H[0])}
+        if color_sensor.color(${P(parts.nose)}) ${H[1]}:${c("眼睛看到" + H[0])}
             want = "flee"
-${eye ? `        elif 0 < distance_sensor.distance(${P(parts.eye)}) < SEE * 10:${c("不然，眼睛看到東西（公分乘 10 是公釐）")}
+${eye ? `        elif 0 < distance_sensor.distance(${P(parts.eye)}) < SEE * 10:${c("不然，耳朵聽到前面有東西（公分乘 10 是公釐）")}
             want = "go"
         else:${c("都沒有")}
             want = "wait"` : `        else:${c("不然")}

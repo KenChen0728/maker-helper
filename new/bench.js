@@ -1,7 +1,7 @@
 /* 從旁邊看的走路機：機器人在工作台上走，看得到腳尖畫的圈、身體走的路線、踩在哪裡。
    單位是孔距，x 往前（畫面右邊）、y 往上。畫的都是 linkage.js 算出來的，沒有另外編。
    挑一台、改改看、大螢幕的簡報都用這一支。 */
-import { BEAM, TURN, pose, rodOf, layer, bolts } from "./linkage.js?v=2026.12.28.3";
+import { BEAM, TURN, pose, rodOf, layer, bolts } from "./linkage.js?v=2026.12.28.4";
 
 const NS = "http://www.w3.org/2000/svg", el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; }, f = n => (Math.round(n * 1000) / 1000).toString(), still = matchMedia("(prefers-reduced-motion:reduce)");
 export const HOLE = { "#1b2329": "#6a7880", "#5fb0cb": "#2d7893", "#a8456b": "#642440", "#e6b63d": "#94701c" }, GREEN = "#2f8059", RED = "#c1392d", BLUE = "#2b6c8c", GREY = "#93a1a6";
@@ -13,14 +13,14 @@ const pin = (x, y, c = "#1b2329") => `<circle cx="${f(x)}" cy="${f(-y)}" r=".330
 /* 主機和馬達（馬達軸在原點，照 LDraw 的尺寸）。藍牙按鈕那一頭在前面 */
 const hub = box(-7.5, -1.45, 5, 2.95, "#5fb0cb", .3) + box(-2.75, -1.5, 4.25, 3, "#f3efe2", .25) + `<path d="M-2.750 1.500l.500-.800v-1.400l-.500-.800" fill="#5fb0cb"/>` + box(-7.5, 1.5, 11, 3.1, "#e6b63d", .18) + box(-7.5, 4.4, 11, 1.1, "#f7f4ea", .3) + [0, -2, -4].map(x => box(x - .78, 4.5, 1.56, .8, "#c9c4b6", .1) + box(x - .55, 4.62, 1.1, .34, "#4a5358", .05)).join("") + [[2, 2], [2, 3], [2, 4], [-6, 2], [-6, 3], [-6, 4], [0, 2], [-4, 2]].map(([x, y]) => dot(x, y, .3, "#a87f22")).join("");
 const plate = dot(0, 0, 1.45, "#7fc3d6") + [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => dot(x, y, .3, "#3a8199")).join("") + `<path d="M-.300 0h.600M0-.300v.600" stroke="#3a8199" stroke-width=".200"/>`;
-/* 四隻腳年獸的頭，從右邊看：桃紅方框、黃色短棍、鼻子、角、眼睛。位置跟 four.js 的 head 一樣 */
+/* 四隻腳年獸的頭，從右邊看：桃紅方框、黃色短棍、眼睛、角、耳朵。位置跟 four.js 的 head 一樣 */
 const HORN = [...Array.from({ length: 7 }, (_, i) => i), 7.2].map(y => y + 6), headOf = S => box(4.52, 5.55, .92, 8.1, "#d3a02c", .4) + HORN.slice(0, 7).map(y => `<path d="M4.98 ${f(-y - .3)}v.6" stroke="#94701c" stroke-width=".16"/>`).join("") + box(3.54, -1.46, .92, 10.92, "#a8456b", .2) + [0, 2, 4, 6, 8].map(y => dot(4, y, .3, "#642440")).join("") + box(4.5, -2.43, 1.36, 2.86, "#1b2329", .16) + box(5.84, -2.46, 1.6, 2.92, "#fbf8ef", .4) + (S.eye === "yes" ? box(4.5, 1.56, 1.5, 2.88, "#1b2329", .16) + box(5.98, 1.55, 2.46, 2.9, "#fbf8ef", .5) : "") + `<path d="M4.1 .2C4.2 4 4 6.900 2.600 6.900C.900 6.900 .200 6.500 0 5.300" transform="scale(1 -1)" fill="none" stroke="#e9e0c4" stroke-width=".42"/>`;
 const EDGE = { fl: ["前腳的長棍"], rl: ["後腳的長棍"], fr: ["前腳的短棍"], rr: ["後腳的短棍"], arm: ["曲柄的棍子"], pin: ["支點的插銷"] };
 export const nick = k => (EDGE[k] || [""])[0];
 
 let many = 0;
 export class Bench {
-  /* mini：挑一台、簡報縮圖用，只留機器人和桌面。kid：給國小生看的，不畫身體走的線，尺從鼻子開始量 */
+  /* mini：挑一台、簡報縮圖用，只留機器人和桌面。kid：給國小生看的，不畫身體走的線，尺從眼睛開始量 */
   constructor(root, { mini = false, kid = false, pick } = {}) {
     this.mini = mini; this.kid = kid; const id = this.id = "bn" + ++many; root.innerHTML = `<svg class="bench${mini ? " tiny" : ""}" aria-hidden="true"><defs><pattern id="${id}p" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".055" fill="#a9b9bd"/></pattern></defs><rect class="grid" fill="url(#${id}p)"/><g class="world"></g><g class="floor"></g><g class="bot"></g></svg>`;
     this.svg = root.firstChild; [this.grid, this.world, this.floor, this.bot] = [".grid", ".world", ".floor", ".bot"].map(q => this.svg.querySelector(q)); this.u = 0; this.speed = 1; this.go = false; this.last = 0; this.cam = 0;

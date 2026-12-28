@@ -4,11 +4,11 @@
    挑好了按「照這樣換」，去 body.js 看怎麼拆、怎麼裝；裝好了，連著的主機可以真的走 5 圈，跟電腦算的比。
    孩子那一頁（Stroll）和大螢幕的簡報（vis.js 的 feet）用同一條跑道（Track）。
    這是兩隻腳划的那一台（paddle）；四隻腳的在 pace.js。 */
-import { Walker, LEGS, AXLE, TAIL } from "./gait.js?v=2026.12.28.3";
-import { ROD, same } from "./robot.js?v=2026.12.28.3";
-import { laps } from "./spike.js?v=2026.12.28.3";
-import { Line } from "./link.js?v=2026.12.28.3";
-import { Bot, Kit } from "./bots.js?v=2026.12.28.3";
+import { Walker, LEGS, AXLE, TAIL } from "./gait.js?v=2026.12.28.4";
+import { ROD, same } from "./robot.js?v=2026.12.28.4";
+import { laps } from "./spike.js?v=2026.12.28.4";
+import { Line } from "./link.js?v=2026.12.28.4";
+import { Bot, Kit } from "./bots.js?v=2026.12.28.4";
 
 const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; }, f = n => n.toFixed(1), still = matchMedia("(prefers-reduced-motion:reduce)");
 const YEL = "#e6b63d", BONE = "#efeadc", AZU = "#5fb0cb", DIM = "#41899f", INK = "#1b2329", RED = "#e0614c", OK = "#8fbf9a";
@@ -38,7 +38,7 @@ const wheel = ([r, e]) => `<g transform="translate(${e} 0)">` + dot(0, 0, r, AZU
 const RODS = { bent: [["Z", 2]], short: [["7", 2]], cross: [["9", 4], ["9", 4, true]] };
 const legSVG = ({ legs, shoe }) => { const L = LEGS[legs]; if (L.wheel) return wheel(L.wheel) + dot(-8, 0, 2.6, "#75868f") + dot(8, 0, 2.6, "#d3bd8c"); return (legs === "cross" ? "" : box(-11.6, -3.7, 23.2, 7.4, "#8f999d", 3.7)) + RODS[legs].map(r => rod(...r)).join("") + (shoe === "soft" ? L.tips.map(band).join("") : "") + (legs === "cross" ? [[-8, 0], [8, 0], [0, -8], [0, 8]].map(([a, b]) => dot(a, b, 2.6, "#3f86c9")).join("") : dot(-8, 0, 2.6, "#c3ccce") + dot(8, 0, 2.6, "#c3ccce")); };
 const tailSVG = k => { const [x, r, z] = TAIL[k], y = -z - r; return k === "ball" ? box(x - 4, 8, 8, 24, AZU, 4) + [12, 20, 28].map(q => dot(x, -q, 2, DIM)).join("") + `<path d="M${x - 11} ${y + 2}V${y - 4}A11 11 0 0 1 ${x + 11} ${y - 4}V${y + 2}Z" fill="${DIM}"/>` + dot(x, y, r, "#fbf8ef") + `<path d="M${x - 11} ${y + 1}V${y - 4}A11 11 0 0 1 ${x + 11} ${y - 4}V${y + 1}Z" fill="${AZU}"/>` : `<path d="M12 -36V-4H-4" fill="none" stroke="#2f6f84" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 -36V-4H-4" fill="none" stroke="${AZU}" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>` + [36, 28, 20, 12, 4].map(q => dot(12, -q, 2, DIM)).join("") + dot(x, y, r, "#2c363c") + dot(x, y, r - 4, BONE) + dot(x, y, 2, INK); };
-/* 主機 0～88，馬達 16～88，鼻子前面到 128 */
+/* 主機 0～88，馬達 16～88，眼睛前面到 128 */
 const bodySVG = ({ tail }) => `<path d="M18 -14C-26 -20 -24 -96 14 -92C30 -90 26 -70 27 -52" fill="none" stroke="#e9e0c4" stroke-width="3.6"/><path d="M112 -56C106 -84 60 -92 45 -72C42 -66 43 -60 43 -52" fill="none" stroke="#e9e0c4" stroke-width="3.6"/>` + (tail === "ball" ? tailSVG(tail) : "") + box(16, 0, 39, 24, AZU, 2) + box(54, 0, 34, 24, BONE, 3) + box(0, 24, 88, 24, YEL, 2) + box(0, 47, 88, 9, BONE, 3) + [[12, 44], [12, 36], [12, 28], [76, 44], [76, 36], [76, 28], [28, 28], [60, 28]].map(([x, z]) => dot(x, -z, 2.5, "#a87f22")).join("") + [22, 38, 54].map(x => box(x, 46, 11, 6.4, "#cfc9b8", 1)).join("")
   + box(88, 40, 8, 8, "#a8456b", 1.5) + box(95.4, 40.6, 9, 6.8, "#aeb7ba", 1) + box(104, 32.4, 11, 23.2, "#75868f", 3) + box(104.6, 33, 10.4, 22, INK, 2.6) + box(114.6, 32.6, 13, 22.8, "#fbf8ef", 4) + (tail === "ball" ? "" : tailSVG(tail)) + dot(AXLE[0], -AXLE[1], 11.6, "#7fc3d6") + [[-8, 0], [8, 0], [0, -8], [0, 8]].map(([a, b]) => dot(AXLE[0] + a, -AXLE[1] + b, 2.2, DIM)).join("");
 /* 從旁邊看的一整台，簡報用。原點在主機後面、馬達的底 */
