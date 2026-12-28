@@ -5,7 +5,7 @@
    調到底 1.5 秒還在變歪，就自己換另一邊調（fix）。
    藍色插銷在最上面的時候，馬達是幾度，由孩子對一次（parts.top，一個插座記一個數字）；之後每次開始，左邊自己轉到差半圈的地方。
    four/play.py 把這裡產生的程式接到 MuJoCo 的四腳年獸上真的跑過。 */
-import { HUES } from "./spike.js?v=2026.12.28.8";
+import { HUES } from "./spike.js?v=2026.12.28.9";
 
 const P = i => "port." + "ABCDEF"[i];
 /* 碰到怕的顏色以後做什麼：叫什麼、呼叫哪一個、說明 */
@@ -216,8 +216,9 @@ async def main():
 runloop.run(main())
 `; };
 /* 走歪了，量一量（老師 2026-12-28 說可以用程式來測）：先歸零，再走 4 圈、不調方向，分開算右腳踩的半圈和左腳踩的半圈，各把車頭轉了幾度。
+   other：起步時換右腳先轉到後面（老師 2026-12-28 想的試法：換邊就反過來，是起步的關係；還是同一邊，是身體的關係）。
    最後印一行：foot 右腳 左腳 左右差半圈最多差幾度。前兩個是一圈 0.1 度，往左是正的。duo/probe.py 用知道答案的機器對過 */
-export const probe = ({ turn = 0 }, parts) => `${head(side(parts, turn), "motor", none, "SPEED = 30", true)}
+export const probe = ({ turn = 0, other = false }, parts) => `${other ? head(side(parts, turn), "motor", none, "SPEED = 30", true).replace("more = (RIGHT_TOP - motor", "more = (RIGHT_TOP + 180 - motor").replace("先歸零：右邊的米色插銷轉到最前面", "換右邊先轉半圈，左邊留在最前面") : head(side(parts, turn), "motor", none, "SPEED = 30", true)}
 async def main():
     await line_up()
     await runloop.sleep_ms(300)
