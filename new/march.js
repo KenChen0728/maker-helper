@@ -5,7 +5,7 @@
    調到底 1.5 秒還在變歪，就自己換另一邊調（fix）。
    藍色插銷在最上面的時候，馬達是幾度，由孩子對一次（parts.top，一個插座記一個數字）；之後每次開始，左邊自己轉到差半圈的地方。
    four/play.py 把這裡產生的程式接到 MuJoCo 的四腳年獸上真的跑過。 */
-import { HUES } from "./spike.js?v=2026.12.28.6";
+import { HUES } from "./spike.js?v=2026.12.28.7";
 
 const P = i => "port." + "ABCDEF"[i];
 /* 碰到怕的顏色以後做什麼：叫什麼、呼叫哪一個、說明 */
@@ -31,7 +31,11 @@ fix = [-3, 0, 0]${c("歪 1 度，左邊就少轉 3 度")}
 
 async def line_up():${c("左邊轉到跟右邊差半圈，" + (two ? "兩隻腳才會輪流踩" : "斜對角的腳才會一起踩"))}
     motor.stop(RIGHT)
-    for i in range(2):
+${two ? `    for i in range(2):${c("先歸零：右邊的米色插銷轉到最前面")}
+        more = (RIGHT_TOP - motor.absolute_position(RIGHT) + 180) % 360 - 180
+        if abs(more) > 3:
+            await motor.run_for_degrees(RIGHT, int(more), 360)
+` : ""}    for i in range(2):
         r = motor.absolute_position(RIGHT) - RIGHT_TOP
         l = LEFT_TOP - motor.absolute_position(LEFT)
         more = (r - l) % 360 - 180${c("左邊還要轉幾度，才剛好差 180")}
@@ -151,7 +155,7 @@ ${eye ? `        elif 0 < distance_sensor.distance(${P(parts.eye)}) < SEE * 10:$
 runloop.run(main())
 `; }
 /* 剛好走幾圈就停：剛組好先走 3 圈看看；換了孔走 5 圈，跟電腦算的比 */
-export const laps = ({ speed, turn = 0, n = 5 }, parts) => `${head(side(parts, turn), "motor", none, `SPEED = ${speed}`)}
+export const laps = ({ speed, turn = 0, n = 5, two }, parts) => `${head(side(parts, turn), "motor", none, `SPEED = ${speed}`, two)}
 async def main():
     aim[0] = yaw()
     await line_up()
@@ -165,5 +169,49 @@ async def main():
 
 runloop.run(main())
 `;
+/* 歸零：兩邊都轉回「站好了」記下來的角度，走最近的那一邊，然後停住（老師 2026-12-28 說一開始應該先歸零） */
+export const zero = ({ turn = 0 }, parts) => { const g = side(parts, turn); return `import runloop, motor
+from hub import port
+
+async def home(leg, top):
+    motor.stop(leg)
+    for i in range(3):
+        more = (top - motor.absolute_position(leg) + 180) % 360 - 180
+        if abs(more) > 2:
+            await motor.run_for_degrees(leg, int(more), 200)
+
+async def main():
+    await home(${P(g.r)}, ${g.rt})
+    await home(${P(g.l)}, ${g.lt})
+
+runloop.run(main())
+`; };
+/* 走歪了，量一量（老師 2026-12-28 說可以用程式來測）：先歸零，再走 4 圈、不調方向，分開算右腳踩的半圈和左腳踩的半圈，各把車頭轉了幾度。
+   最後印一行：foot 右腳 左腳 左右差半圈最多差幾度。前兩個是一圈 0.1 度，往左是正的。duo/probe.py 用知道答案的機器對過 */
+export const probe = ({ turn = 0 }, parts) => `${head(side(parts, turn), "motor", none, "SPEED = 30", true)}
+async def main():
+    await line_up()
+    await runloop.sleep_ms(300)
+    turn = [0, 0]
+    worst = 0
+    last = motion_sensor.tilt_angles()[0]
+    while goal[0] < 1440:
+        step(PACE, PACE)
+        await runloop.sleep_ms(20)
+        now = motion_sensor.tilt_angles()[0]
+        half = int((motor.relative_position(RIGHT) + home[0] - 75) % 360 // 180)
+        turn[half] += (now - last + 1800) % 3600 - 1800
+        last = now
+        off = abs((motor.relative_position(RIGHT) + motor.relative_position(LEFT) + 180) % 360 - 180)
+        if off > worst:
+            worst = off
+    await still()
+    motor.stop(RIGHT)
+    motor.stop(LEFT)
+    print("foot %d %d %d" % (turn[0] // 4, turn[1] // 4, worst))
+    await runloop.sleep_ms(200)
+
+runloop.run(main())
+`;
 /* 兩隻腳走路的那台（duo.js）：同一套，碰到怕的顏色只往後逃（老師 2026-12-28 說的） */
-export const duo = { code: (o, p, tell) => code({ ...o, act: "back", two: true }, p, tell), laps };
+export const duo = { code: (o, p, tell) => code({ ...o, act: "back", two: true }, p, tell), laps: (o, p) => laps({ ...o, two: true }, p) };
