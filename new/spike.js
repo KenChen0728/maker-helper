@@ -90,7 +90,7 @@ const pair = (a, b, note = "") => `def legs(left, right):${note}
     motor_pair.pair(motor_pair.PAIR_1, left, right)
 
 legs(${P(a)}, ${P(b)})`;
-export const HUES = { red: ["紅色", "== color.RED"], blue: ["藍色", "in (color.BLUE, color.AZURE)"] }, ACTS = { back: ["往後逃", "go(-1)", "往後逃"], spin: ["轉圈圈", "spin()", "原地轉"], stop: ["停住", "stay()", "停住不動"] };
+export const HUES = { red: ["紅色", "== color.RED"], blue: ["藍色", "in (color.BLUE, color.AZURE)"], yellow: ["黃色", "== color.YELLOW"] }, ACTS = { back: ["往後逃", "go(-1)", "往後逃"], spin: ["轉圈圈", "spin()", "原地轉"], stop: ["停住", "stay()", "停住不動"] };
 /* 沒裝耳朵：一直往前走，眼睛看到怕的顏色就逃。裝了耳朵（距離感測器）才多問一句：看到幾公分內有東西。
    tell：要不要寫中文說明（給人看的才寫，傳進主機的不寫） */
 export function code({ see, speed, flee, hue, act, turn }, parts, tell) {

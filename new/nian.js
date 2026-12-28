@@ -39,7 +39,7 @@ export function side(g, see = false) {
   return S;
 }
 
-export const TOOLS = { hand: ["手", null], red: ["紅紙", "#c43a2c"], blue: ["藍紙", "#3f6f9f"] };
+export const TOOLS = { hand: ["手", null], red: ["紅紙", "#c43a2c"], blue: ["藍紙", "#3f6f9f"], yellow: ["黃紙", "#e6b63d"] };
 /* 一隻手拿著紙：四根手指繞到紙後面、從左邊露出指尖，大拇指壓在紙的前面；沒有紙就是張開的手掌。原點在紙的中間。
    跟年獸一樣是剪紙的畫法：每一塊底下一層影子，不描邊；袖口把手腕收掉，才不會像斷掉（2026-12-28 他說拿紙的手怪怪的） */
 const SKIN = "#e9c09b", FOLD = "#c8936c", NAIL = "#f6dcc6", CUFF = "#efe6d2", SLEEVE = "#6f7f58";
@@ -84,7 +84,7 @@ export class Stage {
   }
   /* 舞台多寬、多高（公分）跟著螢幕走：手機看到 76 公分，電腦看到 130 公分 */
   fit() {
-    const r = this.svg.getBoundingClientRect(); if (!r.width || !r.height) return; const A = r.width / r.height, W = Math.max(76, Math.min(140, 46 * A)), H = W / A, first = !this.W; this.W = W; this.H = H; this.svg.setAttribute("viewBox", `0 ${(-H + 7).toFixed(2)} ${W.toFixed(2)} ${H.toFixed(2)}`); this.home = Math.min(W - 40, 78); if (first || this.st === "wait") this.pos = this.home; this.scene(); this.draw();
+    const r = this.svg.getBoundingClientRect(); if (!r.width || !r.height) return; const A = r.width / r.height, W = Math.max(76, Math.min(140, 46 * A)), H = W / A, first = !this.W; this.W = W; this.H = H; this.svg.setAttribute("viewBox", `0 ${(-H + 7).toFixed(2)} ${W.toFixed(2)} ${H.toFixed(2)}`); this.home = Math.min(W - 40, 78); if (first || this.st === "wait" && !this.real) this.pos = this.home; this.scene(); this.draw();
   }
   scene() {
     const g = this.bg, W = this.W; g.replaceChildren(); // 除夕看不到月亮，只有星星
@@ -96,8 +96,8 @@ export class Stage {
   hold(kind, x, y) { if (!kind) { this.obj = null; this.o.replaceChildren(); this.kind = null; } else { if (this.kind !== kind) { this.o.replaceChildren(); hand(this.o, kind); this.kind = kind; } this.obj = { kind, x, y }; } this.run(); }
   /* 接上真的樂高：螢幕上的年獸照著牠做。cm 是牠前面多遠有東西，color 是眼睛看到的顏色；沒裝的零件畫淡一點 */
   mirror(r) {
-    const S = this.S, dim = (g, v) => g.setAttribute("opacity", v ? 1 : .22); this.real = r; S.look(r ? r.eye : this.eye); dim(S.eyes, !r || r.nose); for (const g of [S.legA, S.legB]) dim(g, !r || r.legs > 0); for (const g of [S.legC, S.legD]) dim(g, !r || r.legs > 1);
-    if (!r) return this.hold(null); const kind = r.color === 9 ? "red" : r.color === 3 || r.color === 4 ? "blue" : r.cm !== null ? "hand" : null, d = r.color === 9 || r.color === 3 ? Math.min(1.5, r.cm ?? 1.5) : r.cm; if (kind && d !== null && this.home - d > 6) this.hold(kind, this.home - d - (kind === "hand" ? 4 : 4.8), -11.5); else this.hold(null);
+    const S = this.S, dim = (g, v) => g.setAttribute("opacity", v ? 1 : .22), old = this.real; this.real = r; if (r && (!old || r.run && !old.run)) { this.from = r.far; this.late = 0; } // 每次開始都從起跑的地方走 S.look(r ? r.eye : this.eye); dim(S.eyes, !r || r.nose); for (const g of [S.legA, S.legB]) dim(g, !r || r.legs > 0); for (const g of [S.legC, S.legD]) dim(g, !r || r.legs > 1);
+    if (!r) return this.hold(null); const kind = r.color === 9 ? "red" : r.color === 3 || r.color === 4 ? "blue" : r.color === 7 ? "yellow" : r.cm !== null ? "hand" : null, d = [9, 3, 4, 7].includes(r.color) ? Math.min(1.5, r.cm ?? 1.5) : r.cm; if (kind && d !== null && this.pos - d > 6) this.hold(kind, this.pos - d - (kind === "hand" ? 4 : 4.8), -11.5); else this.hold(null);
   }
   run() { if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(n => this.tick(n)); } }
   tell(s) { if (this.told !== s) { this.told = s; this.say(s); } }
@@ -106,7 +106,11 @@ export class Stage {
     const still = !this.real && this.st === "wait" && !this.obj && Math.abs(this.pos - this.home) < .1 && (this.eye || this.quick || this.calm); if (still || this.svg.closest("[hidden]")) { this.on = false; return; } requestAnimationFrame(m => this.tick(m));
   }
   step(dt, t) {
-    if (this.real) { this.st = this.real.now || "wait"; this.pos = this.home; const still = this.st === "wait" || this.st === "flee" && this.act === "stop"; if (!still) this.walk += dt * 11; this.turn = this.st === "flee" && this.act === "spin" ? this.turn + dt * 7 : 0; return; }
+    if (this.real) { // 真的馬達轉多少，螢幕上的牠就走多遠（老師 2026-12-28 要的）；走進村子，燈熄掉，再從右邊走出來
+      const r = this.real, k = this.quick ? 1 : Math.min(1, dt * 9), go = () => this.home - (r.far - this.from); this.walk += (r.laps * 2 * Math.PI - this.walk) * k;
+      if (this.late > 0) { this.late -= dt; if (this.late <= 0) { this.lamp.setAttribute("fill", "#f2c878"); this.from = r.far + this.W - 20 - this.home; this.pos = this.W - 4; } return; }
+      if (go() > this.W - 20) this.from = r.far + this.W - 20 - this.home; this.pos += (go() - this.pos) * k; if (this.pos < 13) { this.late = 1.6; this.lamp.setAttribute("fill", "#25343c"); }
+      this.st = r.now === "flee" ? "flee" : r.v > .3 ? "go" : r.v < -.3 ? "home" : r.now === "wait" ? "wait" : r.run && r.now === "go" ? "go" : "wait"; this.turn = this.st === "flee" && this.act === "spin" ? this.turn + dt * 7 : 0; return; }
     const o = this.obj, edge = o ? o.x + (o.kind === "hand" ? 4 : 4.8) : 0, d = o ? this.pos - edge : 1e9, level = o && o.y > -21 && o.y < 2, near = level && d < 1.9 && d > -7, speed = this.eye ? 8 + this.speed * .52 : 3 + this.speed * .22; this.d = d;
     if (this.st === "in") { this.t -= dt; if (this.t <= 0) { this.st = this.eye ? "wait" : "home"; this.rest = 1.4; this.lamp.setAttribute("fill", "#f2c878"); } else return; }
     if (this.st === "flee") { this.t -= dt; if (this.act === "back") this.pos = Math.min(this.W - 20, this.pos + (10 + this.speed * .45) * dt); if (this.act === "spin") this.turn += dt * (3 + this.speed * .08); if (this.act !== "stop") this.walk += dt * 13; if (this.t <= 0) { this.st = "wait"; this.turn = 0; this.rest = .3; this.tell("wait"); } return; }
@@ -128,7 +132,7 @@ export class Stage {
     const S = this.S, go = this.st === "go" || this.st === "home", fl = this.st === "flee", w = this.quick ? 0 : this.walk; const sw = p => (go || fl && this.act !== "stop" || (this.st === "wait" && !this.obj && Math.abs(this.pos - this.home) > .1)) ? Math.sin(w + p) : 0, rot = (g, a, x, y) => g.setAttribute("transform", `rotate(${a.toFixed(1)} ${x} ${y})`);
     const face = this.turn ? this.quick ? Math.sign(Math.cos(this.turn)) || 1 : Math.cos(this.turn) : 1; this.b.setAttribute("transform", `translate(${this.pos.toFixed(2)} ${(-Math.abs(sw(0)) * .7).toFixed(2)})` + (face === 1 ? "" : ` translate(18 0) scale(${face.toFixed(3)} 1) translate(-18 0)`)); // 轉圈圈：像紙片一樣轉過去再轉回來
     rot(S.legA, sw(0) * 16, 15, -8); rot(S.legB, sw(Math.PI) * 16, 11.5, -7); rot(S.legC, sw(Math.PI) * 16, 22.6, -8); rot(S.legD, sw(0) * 16, 26, -8); rot(S.tail, sw(1) * 7, 27, -9); rot(S.jaw, go ? -11 : fl ? -4 : 2, 13, -7); rot(S.head, fl ? 7 : go ? -3 : 0, 14, -12);
-    for (const c of S.iris) c.setAttribute("fill", fl ? { red: "#e0503d", blue: "#6fa3d6" }[this.hue] || "#e0503d" : INK.eye); S.eyes.setAttribute("transform", fl ? "translate(0 -.6)" : ""); // 看到怕的顏色，眼睛裡就是那個顏色
+    for (const c of S.iris) c.setAttribute("fill", fl ? { red: "#e0503d", blue: "#6fa3d6", yellow: "#fff0a8" }[this.hue] || "#e0503d" : INK.eye); S.eyes.setAttribute("transform", fl ? "translate(0 -.6)" : ""); // 看到怕的顏色，眼睛裡就是那個顏色
     const x = this.pos + 5, L = Math.min(this.see + 5, x), n = Math.max(2, Math.round((L - 5) / 7)); let d = ""; for (let i = 1; i <= n; i++) { const R = 5 + (L - 5) * i / n, u = R * Math.cos(.200), v = R * Math.sin(.200); d += `M${(x - u).toFixed(2)} ${(-14 - v).toFixed(2)}A${R.toFixed(2)} ${R.toFixed(2)} 0 0 0 ${(x - u).toFixed(2)} ${(-14 + v).toFixed(2)}`; } // 聲音一圈一圈出去，最遠那一圈就是聽得到的地方
     this.beam.setAttribute("d", d); this.beam.setAttribute("opacity", !(this.real ? this.real.eye : this.eye) || fl ? "0" : go ? ".75" : ".4");
     if (this.obj) this.o.setAttribute("transform", `translate(${this.obj.x.toFixed(2)} ${this.obj.y.toFixed(2)})`);

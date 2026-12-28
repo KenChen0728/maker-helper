@@ -3,21 +3,21 @@
    link 連上主機（#beastlink）：照三步打開、連上，看零件找齊了沒；會走路的先把腳站好，讓電腦記住馬達現在幾度，左右才對得齊；再走走看，走反了就換過來
    code 改程式（#beastmake）：積木已經拼好，只能改數字和白色的格子。沒連主機，就用螢幕上的年獸試；連上了，按一下就傳進去，牠在想哪一塊，那一塊就亮
    主機的線在 link.js，換到「換一孔」那一頁也不用再連。 */
-import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.28.7";
-import { HUES, ACTS } from "./spike.js?v=2026.12.28.7";
-import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.28.7";
-import { zero } from "./march.js?v=2026.12.28.7";
-import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.28.7";
-import { still } from "./body.js?v=2026.12.28.7";
-import { treading } from "./stroll.js?v=2026.12.28.7";
-import { trot } from "./pace.js?v=2026.12.28.7";
+import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.28.8";
+import { HUES, ACTS } from "./spike.js?v=2026.12.28.8";
+import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.28.8";
+import { zero } from "./march.js?v=2026.12.28.8";
+import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.28.8";
+import { still } from "./body.js?v=2026.12.28.8";
+import { treading } from "./stroll.js?v=2026.12.28.8";
+import { trot } from "./pace.js?v=2026.12.28.8";
 
 const $ = id => document.getElementById(id);
 /* 只有眼睛（顏色感測器）的時候怎麼說；裝了耳朵（距離感測器），說法不一樣 */
 const SAY = { start: ["牠怕什麼？", "牠一直往村子走。拿一樣東西，擋在牠的眼睛前面。"], go: ["牠往村子走了", "拿一樣東西，擋在牠的眼睛前面。"], bite: ["手擋不住牠", "換一樣東西試試看。"], in: ["走進村子，燈熄了", "再試一次，在牠進來以前擋住。"], beside: ["東西跑到牠旁邊了", "要擋在牠的眼睛前面。"] };
 const EYED = { start: ["牠豎起耳朵了", "前面有東西才會衝。拿一樣東西，慢慢靠近牠。"], wait: ["牠沒發現你", "再靠近一點。"], go: ["發現了，衝過來！", "耳朵聽回音，量你離牠幾公分。"], bite: ["手擋不住牠", "快跑，換一樣東西試試看。"], in: ["衝進村子，燈熄了", "再試一次，在牠進來以前擋住。"], beside: ["跑到牠旁邊了", "耳朵只聽得到前面，站到牠面前。"] };
 const DID = { back: ["牠逃了", "就往回跑"], spin: ["牠轉暈了", "就原地轉圈圈"], stop: ["牠不敢動", "就停住"] };
-const NUMS = [["see", 10, 60, 10], ["speed", 10, 100, 10], ["flee", 1, 5, 1]], OPTS = { hue: [HUES, "怕的顏色"], act: [ACTS, "碰到以後"] }, INK = { red: TOOLS.red[1], blue: TOOLS.blue[1] };
+const NUMS = [["see", 10, 60, 10], ["speed", 10, 100, 10], ["flee", 1, 5, 1]], OPTS = { hue: [HUES, "怕的顏色"], act: [ACTS, "碰到以後"] }, INK = { red: TOOLS.red[1], blue: TOOLS.blue[1], yellow: TOOLS.yellow[1] };
 const FLIP = "反了，換過來", ADD = "加裝耳朵";
 /* 幾台年獸說法不一樣的地方：走走看的按鈕、在走的時候看什麼、走完問什麼、對了、接下來 */
 const WALKS = { go: "讓牠走走看", watch: "看牠往哪邊走", ask: ["牠往哪邊走？", "有眼睛那一頭走在前面，就對了。"], good: "對，往前走", fine: "牠會走了。接下來換一個孔，看哪裡不一樣。", next: "換一孔試試看" };
@@ -57,7 +57,7 @@ export const Chase = {
     if (!this.s) this.init(); if (this.mode !== mode || this.B !== Bot.now) this.asked = false; this.mode = mode; this.B = Bot.now; if (this.B.only) this.s.act = this.B.only; Line.kind = Bot.now; Line.on = (e, x) => this.hear(e, x); Line.ready(); this.phase = mode === "fear" ? 0 : mode === "link" || Line.linked ? 2 : 1; this.met = this.met && mode === "fear";
     this.s.eye = mode === "fear" ? false : Kit.s.now.eye === "yes"; this.key = ""; this.fit(); this.view(); if (this.phase === 2) this.live(); this.s.fit(); this.s.run();
   },
-  leave() { Line.on = () => { }; this.wish = false; this.shelf(); this.pony(false); $("plugS").was = ""; cancelAnimationFrame(this.auto); this.s.hold(null); if (Line.hub && Line.hub.running) Line.stop(); },
+  leave() { this.overed(); this.rung = false; Line.on = () => { }; this.wish = false; this.shelf(); this.pony(false); $("plugS").was = ""; cancelAnimationFrame(this.auto); this.s.hold(null); if (Line.hub && Line.hub.running) Line.stop(); },
   init() {
     this.s = new Stage($("stage"), k => this.say(k)); this.met = false; this.phase = 0;
     for (const k in TOOLS) { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.innerHTML = `<svg viewBox="-8 -9 16 23" aria-hidden="true"></svg>`; hand(b.firstChild, k); b.append(TOOLS[k][0]); $("hands").append(b); this.drag(b, k); }
@@ -67,7 +67,7 @@ export const Chase = {
     });
     $("realT").addEventListener("click", () => { this.wish = !this.wish; this.shelf(); });
     $("nB").addEventListener("click", () => { if (this.phase === 0) Bot.to("make"); else { this.phase = 2; this.view(); this.live(); $("nH").focus({ preventScroll: true }); } });
-    $("liB").addEventListener("click", () => this.press()); $("liS").addEventListener("click", () => this.side()); $("plugS").addEventListener("click", e => { if (e.target.closest("[data-zero]")) this.home0(); if (e.target.closest("[data-probe]")) this.weigh(); }); $("liC").addEventListener("click", () => { const p = Line.parts; $("codeT").textContent = this.B.code(this.want(Line.turn), p.legs && p.legs.length > 1 && p.nose !== null ? { ...p, top: this.top } : { legs: [4, 5], eye: this.s.eye ? 2 : null, nose: 3 }, true); $("codeV").hidden = false; $("codeX").focus(); });
+    $("liB").addEventListener("click", () => this.press()); $("liS").addEventListener("click", () => this.side()); $("liG").addEventListener("click", () => { this.rung = false; this.guard(); }); $("plugS").addEventListener("click", e => { if (e.target.closest("[data-zero]")) this.home0(); if (e.target.closest("[data-probe]")) this.weigh(); }); $("liC").addEventListener("click", () => { const p = Line.parts; $("codeT").textContent = this.B.code(this.want(Line.turn), p.legs && p.legs.length > 1 && p.nose !== null ? { ...p, top: this.top } : { legs: [4, 5], eye: this.s.eye ? 2 : null, nose: 3 }, true); $("codeV").hidden = false; $("codeX").focus(); });
     $("codeC").addEventListener("click", async e => { try { await navigator.clipboard.writeText($("codeT").textContent); e.target.textContent = "複製好了"; } catch { const r = document.createRange(); r.selectNodeContents($("codeT")); getSelection().removeAllRanges(); getSelection().addRange(r); e.target.textContent = "已選好，按 Ctrl+C"; } });
     const shut = () => { $("codeV").hidden = true; ($("realB").hidden ? $("nH") : $("liC")).focus(); }; $("codeX").addEventListener("click", shut); $("codeV").addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
   },
@@ -101,7 +101,7 @@ export const Chase = {
   idle() { const t = this.phase ? this.s.eye ? EYED.start : ["牠的腦袋只有兩句話", "改一個白色的格子，再拿紙擋擋看。"] : this.met ? ["想改牠的腦袋嗎？", "牠會走、會逃，都是程式決定的。"] : SAY.start; $("nH").textContent = t[0]; $("nP").textContent = t[1]; },
   lit(k) { this.at = /go|bite|other|beside/.test(k) ? "go" : k; for (const r of $("brain").querySelectorAll(".rule")) r.classList.toggle("on", r.dataset.r === this.at); if (this.shown) this.mark(); },
   /* 螢幕上的年獸在做什麼，用一句話說 */
-  tell(k) { const H = HUES[this.s.hue][0], not = HUES[this.s.hue === "red" ? "blue" : "red"][0], D = DID[this.s.act]; return k === "other" ? [`${not}，牠不怕`, "眼睛認得顏色，再換一張。"] : k === "flee" ? [`${H}！${D[0]}`, `眼睛一看到${H}，${D[1]}。`] : (this.s.eye ? EYED : SAY)[k]; },
+  tell(k) { const H = HUES[this.s.hue][0], o = this.s.obj, not = (HUES[o && o.kind] || HUES[this.s.hue === "red" ? "blue" : "red"])[0], D = DID[this.s.act]; return k === "other" ? [`${not}，牠不怕`, "眼睛認得顏色，再換一張。"] : k === "flee" ? [`${H}！${D[0]}`, `眼睛一看到${H}，${D[1]}。`] : (this.s.eye ? EYED : SAY)[k]; },
   say(k) {
     if (this.phase === 2) return; const s = this.tell(k); this.lit(k); if (k === "flee" && !this.met && !this.phase) { this.met = true; setTimeout(() => this.phase || ($("nB").hidden = false), 900); }
     if (!s || k === "wait" && !this.s.obj || k === "go" && !this.s.eye && !this.s.obj && !this.tried) return k === "wait" || k === "go" ? this.idle() : 0; this.tried = true; $("nH").textContent = s[0]; $("nP").textContent = s[1];
@@ -123,10 +123,16 @@ export const Chase = {
   hear(e, x) {
     if (this.phase !== 2) { if (e === "state") this.view(); return; }
     if (e === "gone" || e === "linked") { this.asked = this.changed = this.ran = false; if (e === "gone") this.s.mirror(null); this.fit(); this.view(); this.live(); if (e === "linked") $("nH").focus({ preventScroll: true }); return; }
-    if (e === "say" && /^foot /.test(x)) { this.crook = x.split(" ").slice(1).map(Number); return this.live(); }
+    if (e === "say" && /^fear \d/.test(x)) { Line.now = null; return this.scare(+x.slice(5)); } if (e === "say" && x === "over") { Line.now = null; this.finish = true; return; } if (this.game && (e === "stop" || e === "gone")) { this.overed(this.finish); this.finish = false; }
+    if (e === "say" && /^foot /.test(x)) { Line.now = null; this.crook = x.split(" ").slice(1).map(Number); return this.live(); }
     if (e === "say") { if (!/^(go|flee|wait)$/.test(x)) return; return this.live(); } if (e === "stop") { this.zeroing = false; if (this.mode === "link" && this.ran && !Line.broke) this.asked = true; return this.live(); }
-    if (e === "parts") { const p = Line.parts; this.s.mirror({ now: Line.now, cm: p.eye === null || p.mm < 0 ? null : p.mm / 10, color: p.nose === null ? null : p.color, legs: p.legs.length, eye: p.eye !== null, nose: p.nose !== null }); if (x) { this.fit(); this.live(); } else if (this.B.aim && !this.top) this.live(); return; }
+    if (e === "parts") { const p = Line.parts; this.pace(p); this.s.mirror({ far: this.far, laps: this.laps, v: this.v, run: !!Line.hub.running, now: Line.now, cm: p.eye === null || p.mm < 0 ? null : p.mm / 10, color: p.nose === null ? null : p.color, legs: p.legs.length, eye: p.eye !== null, nose: p.nose !== null }); if (x) { this.fit(); this.live(); } else if (this.B.aim && !this.top) this.live(); return; }
     this.live();
+  },
+  /* 兩顆馬達各轉了多少，換成往前走幾公分（一圈走多遠，用電腦算的那個數字）。只有一邊在轉是在對齊，不算走路 */
+  pace(p) {
+    const L = p.legs || [], way = this.B.ahead(L, Line.turn), old = this.degs || {}, D = L.map((i, j) => i in old ? ((p.deg[i] - old[i] + 540) % 360 - 180) * way[j] : 0); this.degs = p.deg; this.far = this.far || 0; this.laps = this.laps || 0; this.v = 0;
+    if (D.length < 2) return; const both = Math.abs(D[0]) > 1 && Math.abs(D[1]) > 1 && D[0] * D[1] > 0, d = (D[0] + D[1]) / 2; this.laps += d / 360; if (both) { this.v = d / 360 * this.B.lap(Kit.s.now); this.far += this.v; }
   },
   /* 會走路的：腳站好的時候，馬達各是幾度（對過才有） */
   get top() { return Line.hub ? upright(Line.hub.name, Line.parts.legs || []) : null; },
@@ -140,7 +146,7 @@ export const Chase = {
   found() { const p = Line.parts, L = p.legs || [], at = i => "ABCDEF"[i], C = p.nose == null ? null : SEEN[p.color], row = (on, t, s) => `<li${on ? ' class="on"' : ""}><b>${t}</b><span>${s}</span></li>`; return `<ul class="found">${row(L.length > 0, "左邊的馬達", L.length > 0 ? `插在 ${at(L[0])}` : "還沒找到")}${row(L.length > 1, "右邊的馬達", L.length > 1 ? `插在 ${at(L[1])}` : "還沒找到")}${row(p.nose != null, "眼睛", p.nose == null ? "還沒找到" : C ? `看到<i style="background:${C[1]}"></i>${C[0]}` : "拿紅紙給牠看")}${p.eye != null ? row(true, "耳朵", p.mm < 0 ? "前面沒東西" : `前面 ${Math.round(p.mm / 10)} 公分`) : ""}</ul>${this.mode === "link" && this.B.aim && this.top && !Line.hub.running ? `<button class="sub homing" type="button" data-zero>${this.B.zero[0]}</button>${this.B.probe ? `<button class="sub homing" type="button" data-probe>走歪了？量一量</button>` : ""}` : ""}`; },
   /* 現在該說什麼、按鈕寫什麼 */
   live() {
-    if (this.phase !== 2) return; const h = Line.hub, link = this.mode === "link", B = this.B, T = TALK[B.id], aim = B.aim && Line.linked && Line.legs > 1 && !this.top, set = (t, d, b, s) => { $("nH").textContent = t; $("nP").textContent = d; $("liB").textContent = b || ""; $("liB").hidden = !b; $("liS").textContent = s || ""; $("liS").hidden = !s; }, now = Line.now; this.lit(now || ""); $("brain").classList.toggle("off", !!Line.busy);
+    $("liG").hidden = true; if (this.phase !== 2) return; const h = Line.hub, link = this.mode === "link", B = this.B, T = TALK[B.id], aim = B.aim && Line.linked && Line.legs > 1 && !this.top, set = (t, d, b, s) => { $("nH").textContent = t; $("nP").textContent = d; $("liB").textContent = b || ""; $("liB").hidden = !b; $("liS").textContent = s || ""; $("liS").hidden = !s; }, now = Line.now; this.lit(now || ""); $("brain").classList.toggle("off", !!Line.busy);
     const box = $("plugS"), none = Line.known && !Line.any, asks = this.asked && !aim, html = !Line.linked ? none ? "" : Line.guide() : aim ? this.stand() : asks ? `<div class="tread">${B.aim ? "" : treading()}</div>` : this.found(); box.hidden = !(!Line.linked || link || aim); if (!link && Line.linked) $("brain").hidden = !!aim; this.shelf(); if (!box.hidden && box.was !== html) { this.pony(false); box.was = html; box.innerHTML = html; } this.pony(asks && B.aim && link); box.classList.toggle("off", !!Line.busy && Line.linked);
     if (Line.busy) return set(Line.busy, Line.linked ? "很快，不用一秒。" : Line.how === "air" ? "跳出來的視窗，選你們盒子上的號碼。" : "跳出來的視窗，選清單裡的那一個。", "", "");
     if (!Line.linked) { if (none) return set("這台不能連主機", "請用電腦或 Chromebook 的 Chrome 開這一頁。", "", link ? "" : "用螢幕上的年獸試"); return set(Line.fail ? "還沒連上" : "先把主機打開", Line.fail || "照下面三步做。", LINK, Line.ok.air && Line.ok.wire ? Line.how === "air" ? WIRE : AIR : link ? "" : "用螢幕上的年獸試"); }
@@ -152,6 +158,8 @@ export const Chase = {
       if (h.running) return this.zeroing === "probe" ? set("正在量", "走 4 圈，自己會停。先不要碰牠。", "停", "") : this.zeroing ? set(B.zero[1], B.zero[2], "停", "") : set(T.watch, "有眼睛那一頭是前面。", "停", ""); if (this.asked) return set(...T.ask, T.good, FLIP); if (this.crook) return set(...this.crooked(), T.next, "再走一次"); if (Kit.s.went) return set("連好了", low || T.fine, T.next, "再走一次");
       return set(p.nose == null ? "馬達找到了，眼睛還沒" : "都找到了", low || (B.aim ? "放在地上，讓牠走 3 圈，自己會停。" : "把牠放在地上，讓牠走三秒。"), T.go, B.aim ? B.stand[4] : "離線");
     }
+    const g = this.game; $("liG").hidden = !(this.B.match && this.top && !h.running && p.nose != null && !g); if (g && h.running) { const s = g.end ? Math.max(0, Math.ceil((g.end - performance.now()) / 1000)) : 60, H = HUES[this.s.hue][0]; return g.k < 0 ? set("準備", "牠先歸零，叫一聲就開始。", "停", "") : set(`現在怕${H}`, now === "flee" ? "牠往後逃了！" : `快拿${H}的紙，擋在牠的眼睛前面。還有 ${s} 秒。`, "停", ""); }
+    if (this.rung && !h.running) return set("時間到", "看牠停在哪裡。離村子最近的那一隻贏。", "送給年獸", "離線");
     if (p.nose == null) return set("還沒找到眼睛", "顏色感測器的線插緊一點，要插到底。", "", "離線");
     if (h.running && now) return set(now === "go" ? this.s.eye ? "看到東西，往前衝" : "一直往前走" : now === "wait" ? "什麼都沒有，停下來" : `碰到${HUES[this.s.hue][0]}，${ACTS[this.s.act][0]}`, this.changed ? "改過了，要再送一次牠才知道。" : now === "go" ? `拿${HUES[this.s.hue][0]}的紙，擋在牠的眼睛前面。` : `連著「${h.name}」。`, this.changed ? "再送一次" : "停", this.changed ? "停" : Kit.s.went ? "" : FLIP);
     if (h.running) return set("送過去了", "看牠怎麼走。", "停", ""); set("積木拼好了", low || "白色的格子都可以改，改好再送過去。", "送給年獸", "離線");
@@ -160,8 +168,17 @@ export const Chase = {
     const t = $("liB").textContent; if (Line.busy) return; if (!Line.linked) { this.asked = this.changed = this.ran = false; return Line.link(); } if (t === "停") return Line.stop();
     if (this.B.aim && t === this.B.stand[3]) { const p = Line.parts, at = {}; for (const i of p.legs) at[i] = square(p.deg[i]); Kit.put({ top: { name: Line.hub.name, at } }); this.fit(); this.view(); return this.live(); }
     if (this.mode === "link") { const T = TALK[this.B.id]; if (t === T.good) { Kit.put({ went: true }); this.asked = false; return this.live(); } if (t === T.next) return Bot.to("walk"); return this.stroll(); }
-    this.changed = false; const top = this.top; if (!await Line.run((p, turn) => this.B.code(this.want(turn), { ...p, top })) && Line.linked) $("nP").textContent = "沒有傳成功，再按一次。";
+    this.rung = false; this.changed = false; const top = this.top; if (!await Line.run((p, turn) => this.B.code(this.want(turn), { ...p, top })) && Line.linked) $("nP").textContent = "沒有傳成功，再按一次。";
   },
+  /* 守村子：60 秒，每 20 秒換一種怕的顏色。順序每次重抽，跟現在怕的不一樣開始；主機自己叫一聲、換燈，這裡跟著改 */
+  async guard() {
+    if (Line.busy || !this.top) return; const all = Object.keys(HUES), L = []; while (L.length < 3) { const h = all[Math.random() * all.length | 0]; if (h !== (L.length ? L[L.length - 1] : this.s.hue)) L.push(h); }
+    const top = this.top; this.mine = this.mine || this.s.hue; this.game = { L, k: -1, end: 0 }; this.changed = false; if (!await Line.run((p, turn) => this.B.match({ ...this.want(turn), hues: L }, { ...p, top }))) { this.overed(); if (Line.linked) $("nP").textContent = "沒有傳成功，再按一次。"; }
+  },
+  /* 主機說現在怕第幾種 */
+  scare(k) { const g = this.game; if (!g) return; if (!g.end) { g.end = performance.now() + 6e4; g.t = setInterval(() => this.live(), 500); } g.k = k; this.s.hue = g.L[k]; this.paint(); this.live(); },
+  /* 比完、按停、斷線：怕的顏色改回他們自己選的 */
+  overed(done) { const g = this.game; if (!g) return; clearInterval(g.t); this.game = null; this.rung = !!done; this.s.hue = this.mine; this.mine = null; this.paint(); this.live(); },
   /* 歸零：兩邊轉回站好的位置就停。不是走路，所以停了不問往哪邊走 */
   async home0() { if (Line.busy || !this.top) return; const top = this.top; this.asked = this.ran = false; this.crook = null; this.zeroing = true; if (!await Line.run((p, turn) => zero({ turn }, { ...p, top })) && Line.linked) { this.zeroing = false; this.live(); $("nP").textContent = "沒有傳成功，再按一次。"; } },
   /* 走歪了：走 4 圈，主機的陀螺儀分開算右腳踩、左腳踩各把車頭轉幾度（march.js 的 probe） */

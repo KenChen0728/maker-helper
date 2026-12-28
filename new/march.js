@@ -5,7 +5,7 @@
    調到底 1.5 秒還在變歪，就自己換另一邊調（fix）。
    藍色插銷在最上面的時候，馬達是幾度，由孩子對一次（parts.top，一個插座記一個數字）；之後每次開始，左邊自己轉到差半圈的地方。
    four/play.py 把這裡產生的程式接到 MuJoCo 的四腳年獸上真的跑過。 */
-import { HUES } from "./spike.js?v=2026.12.28.7";
+import { HUES } from "./spike.js?v=2026.12.28.8";
 
 const P = i => "port." + "ABCDEF"[i];
 /* 碰到怕的顏色以後做什麼：叫什麼、呼叫哪一個、說明 */
@@ -169,6 +169,35 @@ async def main():
 
 runloop.run(main())
 `;
+/* 守村子（老師 2026-12-28 晚上定的玩法）：同一支腦袋跑 60 秒，每 20 秒換一種怕的顏色，換的時候叫一聲、中間按鈕的燈變成那個顏色。hues 是網頁抽好的三種。
+   印 fear 0～2 讓網頁知道換了；時間到印 over，自己停 */
+export const match = two => ({ hues, ...o }, parts) => {
+  const t = code({ ...o, hue: "red", act: two ? "back" : o.act, two }, parts), swap = (s, a, b) => { if (!s.includes(a)) throw new Error("match " + a); return s.replace(a, b); }, lamp = { red: "RED", blue: "BLUE", yellow: "YELLOW" };
+  let s = swap(t, "from hub import port, motion_sensor", "from time import ticks_ms, ticks_diff\nfrom hub import port, motion_sensor, light, sound");
+  s = swap(s, "async def main():", `SCARED = [${hues.map(h => h === "blue" ? "(color.BLUE, color.AZURE)" : `(color.${lamp[h]},)`).join(", ")}]
+LAMP = [${hues.map(h => "color." + lamp[h]).join(", ")}]
+
+async def main():`);
+  s = swap(s, "    while True:", `    k = -1
+    began = ticks_ms()
+    while True:
+        gone = ticks_diff(ticks_ms(), began) // 1000
+        if gone >= 60:
+            break
+        if gone // 20 != k:
+            k = gone // 20
+            light.color(light.POWER, LAMP[k])
+            sound.beep(880, 350, 100)
+            print("fear %d" % k)`);
+  s = swap(s, `color_sensor.color(${P(parts.nose)}) ${HUES.red[1]}`, `color_sensor.color(${P(parts.nose)}) in SCARED[k]`);
+  return swap(s, "\nrunloop.run(main())", `    motor.stop(RIGHT)
+    motor.stop(LEFT)
+    print("over")
+    await sound.beep(660, 250, 100)
+    await sound.beep(440, 700, 100)
+
+runloop.run(main())`);
+};
 /* 歸零：兩邊都轉回「站好了」記下來的角度，走最近的那一邊，然後停住（老師 2026-12-28 說一開始應該先歸零） */
 export const zero = ({ turn = 0 }, parts) => { const g = side(parts, turn); return `import runloop, motor
 from hub import port
