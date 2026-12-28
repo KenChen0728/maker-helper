@@ -1,27 +1,27 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）；會不會走是照力學算的（gait.js）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.28.5";
-import { SAMPLES } from "./samples.js?v=2026.12.28.5";
-import { Bed } from "./bed.js?v=2026.12.28.5";
-import { LAYERS } from "./part.js?v=2026.12.28.5";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.28.5";
-import { toPath } from "./geo.js?v=2026.12.28.5";
-import { side, maskPath, face, hand } from "./nian.js?v=2026.12.28.5";
-import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.28.5";
-import { Lane, trot } from "./pace.js?v=2026.12.28.5";
-import { drawn } from "./roll.js?v=2026.12.28.5";
-import { ROD } from "./robot.js?v=2026.12.28.5";
-import { BOTS } from "./bots.js?v=2026.12.28.5";
-import { bag, still as frame } from "./body.js?v=2026.12.28.5";
-import { brick } from "./link.js?v=2026.12.28.5";
-import { beam, portrait } from "./bench.js?v=2026.12.28.5";
-import { asset } from "./deck.js?v=2026.12.28.5";
-import * as HEAD from "./head.js?v=2026.12.28.5";
-import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.28.5";
-import { pic } from "./store.js?v=2026.12.28.5";
-import { Street } from "./street.js?v=2026.12.28.5";
-import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.28.5";
+import { Paper, autoCut } from "./paper.js?v=2026.12.28.6";
+import { SAMPLES } from "./samples.js?v=2026.12.28.6";
+import { Bed } from "./bed.js?v=2026.12.28.6";
+import { LAYERS } from "./part.js?v=2026.12.28.6";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.28.6";
+import { toPath } from "./geo.js?v=2026.12.28.6";
+import { side, maskPath, face, hand } from "./nian.js?v=2026.12.28.6";
+import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.28.6";
+import { Lane, trot } from "./pace.js?v=2026.12.28.6";
+import { drawn } from "./roll.js?v=2026.12.28.6";
+import { ROD } from "./robot.js?v=2026.12.28.6";
+import { BOTS } from "./bots.js?v=2026.12.28.6";
+import { bag, still as frame } from "./body.js?v=2026.12.28.6";
+import { brick } from "./link.js?v=2026.12.28.6";
+import { beam, portrait } from "./bench.js?v=2026.12.28.6";
+import { asset } from "./deck.js?v=2026.12.28.6";
+import * as HEAD from "./head.js?v=2026.12.28.6";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.28.6";
+import { pic } from "./store.js?v=2026.12.28.6";
+import { Street } from "./street.js?v=2026.12.28.6";
+import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.28.6";
 
 /* 這一張畫的是哪一台年獸 */
 const which = step => BOTS[step && step.bot] || BOTS.duo;
@@ -151,7 +151,7 @@ export const VIS = {
   /* 蓋身體：跟孩子電腦上是同一份步驟。大螢幕用立體的，零件一個一個飛進來；手機、還沒載到、畫不出來，就用拍好的 */
   onebyone(box, c, step) {
     const B = which(step), L = B.steps(), N = L.length; let k = (c.n || 0) % N, b = null; const pic = () => { box.innerHTML = frame(k, B); }, tell = () => { const x = L[k]; c.done(k ? `${k}. ${x.h}` : x.h); c.say(c.small ? k ? `第 ${k} 步：${x.h}` : x.h : x.b || x.p); if (c.bag) c.bag(k && x.take ? bag(x.take, 13) : ""); };
-    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.28.5").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; B.mount(b, B.view(B.START)); b.step(L, k, true); }).catch(() => { });
+    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.28.6").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; B.mount(b, B.view(B.START)); b.step(L, k, true); }).catch(() => { });
     return n => { const was = k; k = (n ?? k + 1) % N; tell(); b ? b.step(L, k, k !== was + 1) : pic(); };
   },
   /* 連主機：一步一步按。會走路的多一步：先把腳站好。最後一張看牠往哪邊走 */

@@ -1,10 +1,10 @@
 /* 立體圖：走路機（set、walk；四隻腳的年獸也是，頭上的零件放在 more），和兩隻腳划的年獸（load、explode）。照著組的每一步、拆開看、立體的走走看。
    零件是自己畫的簡單樣子，尺寸和孔位照真的（孔距 8 公釐）。單位是孔距：x 往前、y 往上、z 往機器人的右邊。
    three.js 很大，只有看立體圖的時候才載這個檔。 */
-import * as THREE from "./three.module.min.js?v=2026.12.28.5";
-import { BEAM, TURN, TIP, pose, layer, plugs } from "./linkage.js?v=2026.12.28.5";
-import { solids, apart } from "./kit.js?v=2026.12.28.5";
-import { ROD } from "./robot.js?v=2026.12.28.5";
+import * as THREE from "./three.module.min.js?v=2026.12.28.6";
+import { BEAM, TURN, TIP, pose, layer, plugs } from "./linkage.js?v=2026.12.28.6";
+import { solids, apart } from "./kit.js?v=2026.12.28.6";
+import { ROD } from "./robot.js?v=2026.12.28.6";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), still = matchMedia("(prefers-reduced-motion:reduce)"), mix = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
 const INKY = "#20292f", crossHole = () => made("crossHole", () => { const s = new THREE.Shape(), a = .32, b = .12; [[b, a], [b, b], [a, b], [a, -b], [b, -b], [b, -a], [-b, -a], [-b, -b], [-a, -b], [-a, b], [-b, b], [-b, a]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return new THREE.ShapeGeometry(s); });
@@ -28,6 +28,8 @@ const beams = {}; function beamGeo(id, f = 1) {
 const pins = {}; const pinGeo = len => { if (pins[len]) return pins[len]; const w = len - .1, s = new THREE.Shape(); s.absarc(0, 0, .292, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absarc(0, 0, .16, 0, Math.PI * 2, true); s.holes = [h]; const tube = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelSize: .025, bevelThickness: .03, bevelSegments: 1, curveSegments: 12 }); tube.translate(0, 0, -w / 2); return pins[len] = flat(tube); };
 /* 插銷的十字那一頭；灰色接頭；輪子；都是 z 方向，兩面一樣 */
 const parts = {}; const made = (k, f) => parts[k] = parts[k] || f(); const tube = (r, w, d, z = 0) => { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, Math.PI * 2, false); if (w) { const h = new THREE.Path(); h.absarc(0, 0, w, 0, Math.PI * 2, true); s.holes = [h]; } return flat(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: r > 1 ? 36 : 14 }).translate(0, 0, z - d / 2)); };
+/* 小輪子盤面上六組淺淺的紋路 */
+const ribs = () => made("ribs", () => { const L = []; for (let i = 0; i < 6; i++) for (const d of [-1, 1]) { const g = new THREE.PlaneGeometry(.400, .080); g.translate(.710, d * .110, 0); g.rotateZ(i * Math.PI / 3); L.push(g.toNonIndexed()); } return join(L); });
 const crossBar = d => { const s = new THREE.Shape(), a = .29, b = .1; [[b, a], [b, b], [a, b], [a, -b], [b, -b], [b, -a], [-b, -a], [-b, -b], [-a, -b], [-a, b], [-b, b], [-b, a]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return flat(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(0, 0, -d / 2)); };
 const tanGeo = () => made("tan", () => join([tube(.29, .15, .93).translate(0, 0, -.5), tube(.4, 0, .1), crossBar(.93).translate(0, 0, .5)]));
 /* 一頭是插銷、一頭是兩格長的軸；套筒套在軸上，擋住外面的棍子 */
@@ -86,7 +88,7 @@ export class Brick {
       else if (s.k === "nose") { h.rotation.y = Math.PI / 2; add(slab(2.9, 2.86, .32, 1.32, .06), INKY, [0, 0, .67]); add(slab(2.96, 2.92, .5, 1.6, .16), "#f6f3ea", [0, 0, 2.13]); add(new THREE.CircleGeometry(1.02, 36), INKY, [0, 0, 2.936], { cast: false }); add(new THREE.RingGeometry(.56, .86, 36), "#fdfcf6", [0, 0, 2.942], { cast: false }); for (const x of [1, -1]) add(new THREE.CircleGeometry(.3, 16), "#4b585f", [x, 0, .004], { turn: [0, Math.PI, 0], cast: false }); for (const x of [1, -1]) for (const y of [1, -1]) add(new THREE.CircleGeometry(.3, 16), "#4b585f", [x * 1.456, y, .52], { turn: [0, x * Math.PI / 2, 0], cast: false }); }
       else if (s.k === "eye") { h.rotation.y = Math.PI / 2; add(slab(6.98, 2.88, .3, 1.5, .05), INKY, [0, 0, .25]); add(slab(6.96, 2.9, .7, 2.45, .16), "#f6f3ea", [0, 0, 2.225]); for (const x of [1.9, -1.9]) { add(new THREE.CircleGeometry(1.08, 36), INKY, [x, 0, 3.456], { cast: false }); add(new THREE.RingGeometry(.62, .84, 36), "#fdfcf6", [x, 0, 3.462], { cast: false }); add(new THREE.CircleGeometry(.36, 24), "#5b6a72", [x, 0, 3.464], { cast: false }); } for (const x of [1, -1]) for (const y of [1, -1]) add(new THREE.CircleGeometry(.3, 16), "#4b585f", [x * 3.496, y, 0], { turn: [0, x * Math.PI / 2, 0], cast: false }); }
       else if (s.k === "ball") { for (const z of [2, -2]) add(beamGeo("3"), "#5fb0cb", [0, -1, z], { turn: [0, Math.PI / 2, 0] }).rotation.set(0, Math.PI / 2, Math.PI / 2); add(slab(4, .9, .1, .9), "#5fb0cb", [0, 0, 0], { turn: [0, Math.PI / 2, 0] }); add(new THREE.CylinderGeometry(.62, .8, 1.3, 24), "#5fb0cb", [0, -.75, 0]); add(new THREE.SphereGeometry(1.38, 36, 20, 0, Math.PI * 2, 0, 2.02), "#5fb0cb", [0, -2.3, 0]); add(new THREE.SphereGeometry(1.19, 32, 20), "#f8f6ee", [0, -2.3, 0]); }
-      else if (s.k === "big") { add(wheelGeo(), "#2a333a"); add(tyreGeo(2.78, 3.5, 1.74), "#5fb0cb"); } else if (s.k === "small") { add(join([tube(1.03, .3, .94)]), "#f3f0e6"); add(tyreGeo(1, 1.48, .88), "#20292f"); add(crossHole(), "#8d8674", [0, 0, .476], { cast: false }); add(crossHole(), "#8d8674", [0, 0, -.476], { turn: [0, Math.PI, 0], cast: false }); }
+      else if (s.k === "big") { add(wheelGeo(), "#2a333a"); add(tyreGeo(2.78, 3.5, 1.74), "#5fb0cb"); } else if (s.k === "small") { add(join([tube(1.03, .3, .94)]), "#f3f0e6"); for (const z of [1, -1]) add(ribs(), "#d3cdbc", [0, 0, .478 * z], { turn: z > 0 ? undefined : [0, Math.PI, 0], cast: false }); add(tyreGeo(1, 1.48, .88), "#20292f"); add(crossHole(), "#8d8674", [0, 0, .476], { cast: false }); add(crossHole(), "#8d8674", [0, 0, -.476], { turn: [0, Math.PI, 0], cast: false }); }
       else if (s.k === "bush") { h.rotation.set(...turn[s.dir]); add(bushGeo(), "#aab3b6"); }
       else if (s.k === "band") { h.rotation.z = (s.tilt || 0) * Math.PI / 180; add(bandGeo(), "#e8b92f"); }
       else if (s.path) { add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(s.path.map(p => V(...p))), 60, .2, 8), "#e9e0c4"); add(slab(1.74, .94, .12, 1), "#dfe4e2", [s.port[0], 4.9, 4 * s.port[1]]); }
