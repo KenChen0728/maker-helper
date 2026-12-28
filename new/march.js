@@ -5,7 +5,7 @@
    調到底 1.5 秒還在變歪，就自己換另一邊調（fix）。
    藍色插銷在最上面的時候，馬達是幾度，由孩子對一次（parts.top，一個插座記一個數字）；之後每次開始，左邊自己轉到差半圈的地方。
    four/play.py 把這裡產生的程式接到 MuJoCo 的四腳年獸上真的跑過。 */
-import { HUES } from "./spike.js?v=2026.12.28.9";
+import { HUES } from "./spike.js?v=2026.12.28.10";
 
 const P = i => "port." + "ABCDEF"[i];
 /* 碰到怕的顏色以後做什麼：叫什麼、呼叫哪一個、說明 */
@@ -29,22 +29,30 @@ aim = [0]${c("要走的方向")}
 bend = [0]${c("左邊多轉幾度，走歪了就用這個調回來")}
 fix = [-3, 0, 0]${c("歪 1 度，左邊就少轉 3 度")}
 
-async def line_up():${c("左邊轉到跟右邊差半圈，" + (two ? "兩隻腳才會輪流踩" : "斜對角的腳才會一起踩"))}
+async def ${two ? "even" : "line_up"}():${c("左邊轉到跟右邊差半圈，" + (two ? "兩隻腳才會輪流踩" : "斜對角的腳才會一起踩"))}
     motor.stop(RIGHT)
-${two ? `    for i in range(2):${c("先歸零：右邊的米色插銷轉到最前面")}
-        more = (RIGHT_TOP - motor.absolute_position(RIGHT) + 180) % 360 - 180
-        if abs(more) > 3:
-            await motor.run_for_degrees(RIGHT, int(more), 360)
-` : ""}    for i in range(2):
+    for i in range(2):
         r = motor.absolute_position(RIGHT) - RIGHT_TOP
         l = LEFT_TOP - motor.absolute_position(LEFT)
         more = (r - l) % 360 - 180${c("左邊還要轉幾度，才剛好差 180")}
         if abs(more) > 3:
             await motor.run_for_degrees(LEFT, -int(more), 360)
     home[0] = motor.absolute_position(RIGHT) - RIGHT_TOP
+    goal[0] = goal[1] = 0
     motor.reset_relative_position(RIGHT, 0)
     motor.reset_relative_position(LEFT, 0)
-
+${two ? `
+async def line_up():${c("歸零：右腳在最前面、左腳在最後面，一前一後才能走")}
+    await even()
+    more = (180 - home[0]) % 360 - 180
+    if abs(more) > 4:${c("還沒到，就兩隻腳一起走過去，車身才不會被推歪")}
+        way = PACE if more > 0 else -PACE
+        while abs(goal[0]) < abs(more) - 2:
+            step(way, way)
+            await runloop.sleep_ms(20)
+        await still()
+        await even()
+` : ""}
 def speed(way, late):${c("落後就快一點，超前就慢一點")}
     return int(max(-1000, min(1000, way * 50 + late * 8)))
 
@@ -169,35 +177,79 @@ async def main():
 
 runloop.run(main())
 `;
-/* 守村子（老師 2026-12-28 晚上定的玩法）：同一支腦袋跑 60 秒，每 20 秒換一種怕的顏色，換的時候叫一聲、中間按鈕的燈變成那個顏色。hues 是網頁抽好的三種。
-   印 fear 0～2 讓網頁知道換了；時間到印 over，自己停 */
-export const match = two => ({ hues, ...o }, parts) => {
-  const t = code({ ...o, hue: "red", act: two ? "back" : o.act, two }, parts), swap = (s, a, b) => { if (!s.includes(a)) throw new Error("match " + a); return s.replace(a, b); }, lamp = { red: "RED", blue: "BLUE", yellow: "YELLOW" };
-  let s = swap(t, "from hub import port, motion_sensor", "from time import ticks_ms, ticks_diff\nfrom hub import port, motion_sensor, light, sound");
-  s = swap(s, "async def main():", `SCARED = [${hues.map(h => h === "blue" ? "(color.BLUE, color.AZURE)" : `(color.${lamp[h]},)`).join(", ")}]
+/* 守村子（老師 2026-12-28 晚上定的玩法）：60 秒。拿對顏色牠就往後退，退完停一下，嗶一聲換一種怕的顏色再走；拿錯顏色，牠快走 2 秒就恢復。
+   hues 三種顏色、order 換的順序都是網頁抽的。印 fear 0～2（換了）、flee、rush（拿錯了）、go，時間到印 over。
+   拿錯的紙要拿開再拿來才算下一次，桌子的顏色被看成黃色也不會一直衝 */
+export const match = two => ({ speed, flee, turn = 0, hues, order }, parts) => { const lamp = { red: "RED", blue: "BLUE", yellow: "YELLOW" }, fast = Math.min(100, Math.max(speed + 20, speed * 2)); return `${head(side(parts, turn), "motor, color_sensor, color", none, `SPEED = ${speed}
+FLEE = ${flee}`, two).replace("import port, motion_sensor", "import port, motion_sensor, light, sound").replace("import runloop,", "from time import ticks_ms, ticks_diff\nimport runloop,")}
+FAST = ${fast * RATE / 50}
+SCARED = [${hues.map(h => h === "blue" ? "(color.BLUE, color.AZURE)" : `(color.${lamp[h]},)`).join(", ")}]
 LAMP = [${hues.map(h => "color." + lamp[h]).join(", ")}]
+ORDER = [${order.join(", ")}]
 
-async def main():`);
-  s = swap(s, "    while True:", `    k = -1
+def change(k):
+    light.color(light.POWER, LAMP[k])
+    sound.beep(880, 350, 100)
+    print("fear %d" % k)
+
+async def main():
+    aim[0] = yaw()
+    await line_up()
+    n = 0
+    k = ORDER[0]
+    change(k)
     began = ticks_ms()
-    while True:
-        gone = ticks_diff(ticks_ms(), began) // 1000
-        if gone >= 60:
-            break
-        if gone // 20 != k:
-            k = gone // 20
-            light.color(light.POWER, LAMP[k])
-            sound.beep(880, 350, 100)
-            print("fear %d" % k)`);
-  s = swap(s, `color_sensor.color(${P(parts.nose)}) ${HUES.red[1]}`, `color_sensor.color(${P(parts.nose)}) in SCARED[k]`);
-  return swap(s, "\nrunloop.run(main())", `    motor.stop(RIGHT)
+    rush = 0
+    wrong = 0
+    held = 0
+    while ticks_diff(ticks_ms(), began) < 60000:
+        seen = color_sensor.color(${P(parts.nose)})
+        if seen in SCARED[k]:
+            print("flee")
+            for i in range(FLEE * 50):
+                straight(-PACE, -PACE)
+                await runloop.sleep_ms(20)
+            for i in range(30):
+                rest()
+                await runloop.sleep_ms(20)
+            n = (n + 1) % len(ORDER)
+            k = ORDER[n]
+            change(k)
+            rush = wrong = 0
+            held = 10
+            for i in range(30):
+                rest()
+                await runloop.sleep_ms(20)
+            continue
+        bad = False
+        for s in SCARED:
+            if seen in s:
+                bad = True
+        wrong = wrong + 1 if bad else 0
+        if wrong == 4 and not held:
+            rush = 100
+            print("rush")
+            sound.beep(220, 300, 100)
+        if bad and wrong >= 4:
+            held = 10
+        elif held and not bad:
+            held -= 1
+        if rush:
+            straight(FAST, FAST)
+            rush -= 1
+            if not rush:
+                print("go")
+        else:
+            straight(PACE, PACE)
+        await runloop.sleep_ms(20)
+    motor.stop(RIGHT)
     motor.stop(LEFT)
     print("over")
     await sound.beep(660, 250, 100)
     await sound.beep(440, 700, 100)
 
-runloop.run(main())`);
-};
+runloop.run(main())
+`; };
 /* 歸零：兩邊都轉回「站好了」記下來的角度，走最近的那一邊，然後停住（老師 2026-12-28 說一開始應該先歸零） */
 export const zero = ({ turn = 0 }, parts) => { const g = side(parts, turn); return `import runloop, motor
 from hub import port
@@ -215,10 +267,18 @@ async def main():
 
 runloop.run(main())
 `; };
+/* 兩隻腳的歸零：直接停在一腳前、一腳後，按「走走看」就能走。兩腳都在前面才開始的話，左腳要先在地上轉半圈，會把車身推歪（老師 2026-12-28 看出來的） */
+export const split = ({ turn = 0 }, parts) => `${head(side(parts, turn), "motor", none, "SPEED = 25", true)}
+async def main():
+    await line_up()
+    motor.stop(RIGHT)
+    motor.stop(LEFT)
+
+runloop.run(main())
+`;
 /* 走歪了，量一量（老師 2026-12-28 說可以用程式來測）：先歸零，再走 4 圈、不調方向，分開算右腳踩的半圈和左腳踩的半圈，各把車頭轉了幾度。
-   other：起步時換右腳先轉到後面（老師 2026-12-28 想的試法：換邊就反過來，是起步的關係；還是同一邊，是身體的關係）。
    最後印一行：foot 右腳 左腳 左右差半圈最多差幾度。前兩個是一圈 0.1 度，往左是正的。duo/probe.py 用知道答案的機器對過 */
-export const probe = ({ turn = 0, other = false }, parts) => `${other ? head(side(parts, turn), "motor", none, "SPEED = 30", true).replace("more = (RIGHT_TOP - motor", "more = (RIGHT_TOP + 180 - motor").replace("先歸零：右邊的米色插銷轉到最前面", "換右邊先轉半圈，左邊留在最前面") : head(side(parts, turn), "motor", none, "SPEED = 30", true)}
+export const probe = ({ turn = 0 }, parts) => `${head(side(parts, turn), "motor", none, "SPEED = 30", true)}
 async def main():
     await line_up()
     await runloop.sleep_ms(300)
@@ -243,5 +303,5 @@ async def main():
 
 runloop.run(main())
 `;
-/* 兩隻腳走路的那台（duo.js）：同一套，碰到怕的顏色只往後逃（老師 2026-12-28 說的） */
-export const duo = { code: (o, p, tell) => code({ ...o, act: "back", two: true }, p, tell), laps: (o, p) => laps({ ...o, two: true }, p) };
+/* 兩隻腳走路的那台（duo.js）：同一套，碰到怕的顏色往後逃或停住（老師 2026-12-28 說留這兩種；這台不太能原地轉） */
+export const duo = { code: (o, p, tell) => code({ ...o, act: o.act === "stop" ? "stop" : "back", two: true }, p, tell), laps: (o, p) => laps({ ...o, two: true }, p) };
