@@ -3,8 +3,8 @@
    從旁邊看牠走 5 圈（bench.js 畫的，走多遠是 linkage.js 算的，跟 MuJoCo 對過），一種一種比。
    挑好了按「照這樣換」，去 body.js 看怎麼換；換好了，連著的主機真的走 5 圈，跟電腦算的比。
    孩子那一頁（Pace）和簡報（vis.js 的 gait、change）用同一條跑道（Lane）。 */
-import { Line } from "./link.js?v=2026.12.30.2";
-import { BOTS, Bot, Kit, upright } from "./bots.js?v=2026.12.30.2";
+import { Line } from "./link.js?v=2026.12.30.3";
+import { BOTS, Bot, Kit, upright } from "./bots.js?v=2026.12.30.3";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), TURNS = 5;
 /* ---------- 跑道：從旁邊看牠走，左上角是每一次走多遠 ---------- */
@@ -26,12 +26,12 @@ export const trot = (el, B = Bot.now, S = B.START, speed = .8) => { const b = ne
 const TRY = "走走看", REAL = "真的走 5 圈", SWAP = "照這樣換", LINKUP = "連上主機";
 export const Pace = {
   enter() {
-    if (this.B !== Bot.now) this.init(); this.on = true; Line.kind = Bot.now; Line.on = (e, x) => this.hear(e, x); Line.ready(); this.real = false; this.t.b.fit();
+    if (this.B !== Bot.now) this.init(); /* app.js 的 plain 每次都把返回換回網頁上寫的，所以每次進來都要重設 */ $("pcB").href = "#" + this.B.id; this.on = true; Line.kind = Bot.now; Line.on = (e, x) => this.hear(e, x); Line.ready(); this.real = false; this.t.b.fit();
     if (Kit.s.swapped) { Kit.put({ swapped: false }); this.S = { ...Kit.s.now }; this.t.set(this.S); this.say("換好了", Line.linked ? "先讓電腦走一次，再讓真的走 5 圈，比比看。" : "先讓電腦走一次，再連上主機，讓真的走。"); $("pcG").textContent = TRY; } this.show();
   },
   leave() { this.on = false; Line.on = () => { }; if (this.busy) this.stop(); this.t.stop(); if (Line.hub && Line.hub.running) Line.stop(); },
   init() {
-    const first = !this.B, B = this.B = Bot.now; this.S = { ...Kit.s.now }; this.tries = []; this.t = new Lane($("pcS"), B); $("pcB").href = "#" + B.id; this.t.set(this.S); this.ask(); $("pcG").textContent = TRY;
+    const first = !this.B, B = this.B = Bot.now; this.S = { ...Kit.s.now }; this.tries = []; this.t = new Lane($("pcS"), B); this.t.set(this.S); this.ask(); $("pcG").textContent = TRY;
     $("pcM").dataset.n = B.WAYS.length; $("pcM").innerHTML = B.WAYS.map(w => `<button type="button" class="mod way" data-w="${w.id}"><small></small><b>${w.n}</b>${B.joint(w)}</button>`).join(""); if (!first) return;
     $("pcM").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (b) this.pick(b.dataset.w); }); $("pcG").addEventListener("click", () => this.busy ? (this.stop(), this.ask()) : this.go()); $("pcR").addEventListener("click", () => this.other());
   },
