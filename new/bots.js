@@ -1,14 +1,14 @@
 /* 幾台年獸，用同一套網頁：組裝、連主機、換零件、改程式、簡報。
    duo 兩隻腳走路、後面兩顆輪子的，基本款（duo.js 零件，march.js 的 duo 程式，roll.js 從旁邊看）；beast 四隻腳走路的（four.js 零件，march.js 程式，pace.js 換一孔走走看）；paddle 兩隻腳划的（robot.js，spike.js，stroll.js）。
    網址開頭是哪一個（beastbuild、paddlebuild），現在就是哪一台：app.js 換頁的時候叫 use。每一台做到哪裡，各記各的。 */
-import * as four from "./four.js?v=2026.12.30.10";
-import * as two from "./robot.js?v=2026.12.30.10";
-import * as duo from "./duo.js?v=2026.12.30.10";
-import { Bench } from "./bench.js?v=2026.12.30.10";
-import { Roll } from "./roll.js?v=2026.12.30.10";
-import * as march from "./march.js?v=2026.12.30.10";
-import * as spike from "./spike.js?v=2026.12.30.10";
-import * as K from "./klass.js?v=2026.12.30.10";
+import * as four from "./four.js?v=2026.12.30.11";
+import * as two from "./robot.js?v=2026.12.30.11";
+import * as duo from "./duo.js?v=2026.12.30.11";
+import { Bench } from "./bench.js?v=2026.12.30.11";
+import { Roll } from "./roll.js?v=2026.12.30.11";
+import * as march from "./march.js?v=2026.12.30.11";
+import * as spike from "./spike.js?v=2026.12.30.11";
+import * as K from "./klass.js?v=2026.12.30.11";
 
 /* 左邊、右邊的馬達，讀數往哪邊變才是往前走；按過「反了」就對調 */
 const swing = (L, turn) => turn % 2 ? [1, -1] : [-1, 1];
