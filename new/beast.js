@@ -3,14 +3,14 @@
    link 連上主機（#beastlink）：照三步打開、連上，看零件找齊了沒；會走路的先把腳站好，讓電腦記住馬達現在幾度，左右才對得齊；再走走看，走反了就換過來
    code 改程式（#beastmake）：積木已經拼好，只能改數字和白色的格子。沒連主機，就用螢幕上的年獸試；連上了，按一下就傳進去，牠在想哪一塊，那一塊就亮
    主機的線在 link.js，換到「換一孔」那一頁也不用再連。 */
-import { Stage, TOOLS, hand, wands } from "./nian.js?v=2026.12.30.5";
-import { HUES, ACTS } from "./spike.js?v=2026.12.30.5";
-import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.30.5";
-import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.30.5";
-import { zero } from "./march.js?v=2026.12.30.5";
-import { still } from "./body.js?v=2026.12.30.5";
-import { treading } from "./stroll.js?v=2026.12.30.5";
-import { trot } from "./pace.js?v=2026.12.30.5";
+import { Stage, TOOLS, hand, wands } from "./nian.js?v=2026.12.30.6";
+import { HUES, ACTS } from "./spike.js?v=2026.12.30.6";
+import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.30.6";
+import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.30.6";
+import { zero } from "./march.js?v=2026.12.30.6";
+import { still } from "./body.js?v=2026.12.30.6";
+import { treading } from "./stroll.js?v=2026.12.30.6";
+import { trot } from "./pace.js?v=2026.12.30.6";
 
 const $ = id => document.getElementById(id);
 /* 只有眼睛（顏色感測器）的時候怎麼說；裝了耳朵（距離感測器），說法不一樣 */

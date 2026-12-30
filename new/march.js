@@ -5,7 +5,7 @@
    調到底 1.5 秒還在變歪，就自己換另一邊調（fix）。
    藍色插銷在最上面的時候，馬達是幾度，由孩子對一次（parts.top，一個插座記一個數字）；之後每次開始，左邊自己轉到差半圈的地方。
    four/play.py 把這裡產生的程式接到 MuJoCo 的四腳年獸上真的跑過。 */
-import { HUES } from "./spike.js?v=2026.12.30.5";
+import { HUES } from "./spike.js?v=2026.12.30.6";
 
 const P = i => "port." + "ABCDEF"[i];
 /* 碰到怕的顏色以後做什麼：叫什麼、呼叫哪一個、說明 */
@@ -177,13 +177,15 @@ async def main():
 
 runloop.run(main())
 `;
-/* 守村子（老師 2026-12-28 晚上定的玩法）：60 秒。拿對顏色牠就往後退，退完停一下，嗶一聲換一種怕的顏色再走；拿錯顏色，牠快走 2 秒就恢復。
+/* 守村子（老師 2026-12-28 晚上定的玩法）：60 秒。拿對顏色牠就往後退，退完停一下，嗶一聲換一種怕的顏色再走；拿錯顏色，牠就往前衝。
+   2026-12-30 他說的：燈是黃色，除了沒東西以外，只要不是黃色都要衝。所以什麼顏色都算（以前只認紅藍黃，綠和桃紅沒反應）；拿著不放就一直衝，拿開再衝到滿 2 秒。
    hues 三種顏色、order 換的順序都是網頁抽的。印 fear 0～2（換了）、flee、rush（拿錯了）、go，時間到印 over。
-   拿錯的紙要拿開再拿來才算下一次，桌子的顏色被看成黃色也不會一直衝 */
+   沒東西的時候感測器回 -1，暗暗的遠處有時候回黑色，這兩種都當成沒東西。連續看到 6 次（約 0.12 秒）才算拿錯，積木剛伸進來的那一下不算 */
 export const match = two => ({ speed, flee, turn = 0, hues, order }, parts) => { const lamp = { red: "RED", blue: "BLUE", yellow: "YELLOW" }, fast = Math.min(100, Math.max(speed + 20, speed * 2)); return `${head(side(parts, turn), "motor, color_sensor, color", none, `SPEED = ${speed}
 FLEE = ${flee}`, two).replace("import port, motion_sensor", "import port, motion_sensor, light, sound").replace("import runloop,", "from time import ticks_ms, ticks_diff\nimport runloop,")}
 FAST = ${fast * RATE / 50}
 SCARED = [${hues.map(h => h === "blue" ? "(color.BLUE, color.AZURE)" : `(color.${lamp[h]},)`).join(", ")}]
+NOTHING = (None, -1, color.BLACK)
 LAMP = [${hues.map(h => "color." + lamp[h]).join(", ")}]
 ORDER = [${order.join(", ")}]
 
@@ -201,7 +203,6 @@ async def main():
     began = ticks_ms()
     rush = 0
     wrong = 0
-    held = 0
     while ticks_diff(ticks_ms(), began) < 60000:
         seen = color_sensor.color(${P(parts.nose)})
         if seen in SCARED[k]:
@@ -216,24 +217,16 @@ async def main():
             k = ORDER[n]
             change(k)
             rush = wrong = 0
-            held = 10
             for i in range(30):
                 rest()
                 await runloop.sleep_ms(20)
             continue
-        bad = False
-        for s in SCARED:
-            if seen in s:
-                bad = True
-        wrong = wrong + 1 if bad else 0
-        if wrong == 4 and not held:
+        wrong = 0 if seen in NOTHING else wrong + 1
+        if wrong >= 6:
+            if not rush:
+                print("rush")
+                sound.beep(220, 300, 100)
             rush = 100
-            print("rush")
-            sound.beep(220, 300, 100)
-        if bad and wrong >= 4:
-            held = 10
-        elif held and not bad:
-            held -= 1
         if rush:
             straight(FAST, FAST)
             rush -= 1
