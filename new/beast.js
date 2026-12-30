@@ -1,16 +1,16 @@
 /* 趕年獸。幾台年獸共用（現在是哪一台看 bots.js），同一個畫面，三個入口：
-   fear 牠怕什麼（#beastfear，大螢幕第一張）：拿手、藍紙、紅紙擋住牠
+   fear 牠怕什麼（#beastfear，大螢幕第一張）：拿手、藍紙、紅紙擋住牠；看過牠逃，才能看牠的程式。這裡只看不改，改的在「改程式」
    link 連上主機（#beastlink）：照三步打開、連上，看零件找齊了沒；會走路的先把腳站好，讓電腦記住馬達現在幾度，左右才對得齊；再走走看，走反了就換過來
    code 改程式（#beastmake）：積木已經拼好，只能改數字和白色的格子。沒連主機，就用螢幕上的年獸試；連上了，按一下就傳進去，牠在想哪一塊，那一塊就亮
    主機的線在 link.js，換到「換一孔」那一頁也不用再連。 */
-import { Stage, TOOLS, hand, wands } from "./nian.js?v=2026.12.30.6";
-import { HUES, ACTS } from "./spike.js?v=2026.12.30.6";
-import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.30.6";
-import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.30.6";
-import { zero } from "./march.js?v=2026.12.30.6";
-import { still } from "./body.js?v=2026.12.30.6";
-import { treading } from "./stroll.js?v=2026.12.30.6";
-import { trot } from "./pace.js?v=2026.12.30.6";
+import { Stage, TOOLS, hand, wands } from "./nian.js?v=2026.12.30.7";
+import { HUES, ACTS } from "./spike.js?v=2026.12.30.7";
+import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.30.7";
+import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.30.7";
+import { zero } from "./march.js?v=2026.12.30.7";
+import { still } from "./body.js?v=2026.12.30.7";
+import { treading } from "./stroll.js?v=2026.12.30.7";
+import { trot } from "./pace.js?v=2026.12.30.7";
 
 const $ = id => document.getElementById(id);
 /* 只有眼睛（顏色感測器）的時候怎麼說；裝了耳朵（距離感測器），說法不一樣 */
@@ -68,8 +68,8 @@ export const Chase = {
     /* 做棒子：三張圖照著做，做完就在這一頁試顏色、守村子 */
     $("wandS").innerHTML = ["每一種顏色拿兩塊積木，再拿一根灰色的長軸。", "兩塊疊起來，軸從上面插到底。搖一搖，不會掉就好了。", "紅、藍、黃各做一支。手抓上面，寬的那一面朝著牠的眼睛。"].map((t, i) => `<li><div data-w="${i}">${wands()}</div><p>${i + 1}. ${t}</p></li>`).join("");
     const done = () => { $("wandV").hidden = true; $("wandT").focus(); }; $("wandT").addEventListener("click", () => { $("wandV").hidden = false; $("wandV").scrollTop = 0; $("wandX").focus(); }); for (const k of ["wandX", "wandG"]) $(k).addEventListener("click", done); $("wandV").addEventListener("keydown", e => { if (e.key === "Escape") done(); });
-    $("realT").addEventListener("click", () => { this.wish = !this.wish; this.shelf(); });
-    $("nB").addEventListener("click", () => { if (this.phase === 0) Bot.to("make"); else { this.phase = 2; this.view(); this.live(); $("nH").focus({ preventScroll: true }); } });
+    $("realT").addEventListener("click", () => { this.wish = !this.wish; this.shelf(); if (this.phase === 0 && $("realT").hidden) { this.idle(); $("nB").focus({ preventScroll: true }); } });
+    $("nB").addEventListener("click", () => { if (this.phase === 0) { this.wish = true; this.shelf(); this.idle(); $("realT").focus({ preventScroll: true }); } else { this.phase = 2; this.view(); this.live(); $("nH").focus({ preventScroll: true }); } });
     $("liB").addEventListener("click", () => this.press()); $("liS").addEventListener("click", () => this.side()); $("liG").addEventListener("click", () => { this.rung = false; this.guard(); }); $("plugS").addEventListener("click", e => { if (e.target.closest("[data-zero]")) this.home0(); if (e.target.closest("[data-probe]")) this.weigh(); if (e.target.closest("[data-hand]")) this.stood(); const f = e.target.closest("[data-face]"); if (f) this.face(+f.dataset.face); }); $("liC").addEventListener("click", () => { const p = Line.parts; $("codeT").textContent = this.B.code(this.want(Line.turn), p.legs && p.legs.length > 1 && p.nose !== null ? { ...p, top: this.top } : { legs: [4, 5], eye: this.s.eye ? 2 : null, nose: 3 }, true); $("codeV").hidden = false; $("codeX").focus(); });
     $("codeC").addEventListener("click", async e => { try { await navigator.clipboard.writeText($("codeT").textContent); e.target.textContent = "複製好了"; } catch { const r = document.createRange(); r.selectNodeContents($("codeT")); getSelection().removeAllRanges(); getSelection().addRange(r); e.target.textContent = "已選好，按 Ctrl+C"; } });
     const shut = () => { $("codeV").hidden = true; ($("realB").hidden ? $("nH") : $("liC")).focus(); }; $("codeX").addEventListener("click", shut); $("codeV").addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
@@ -81,7 +81,7 @@ export const Chase = {
     for (const b of $("brain").querySelectorAll("[data-o]")) { const k = b.dataset.o, v = this.s[k], t = OPTS[k][0][v][0]; if (b.dataset.at === v) continue; b.dataset.at = v; b.innerHTML = (INK[v] ? `<i style="background:${INK[v]}"></i>` : "") + t + turnIcon; b.setAttribute("aria-label", `${OPTS[k][1]}：${t}，按一下換一個`); } this.draw();
   },
   /* 真的積木：想看才打開（wish），白色格子那一塊看得到的時候才有 */
-  shelf() { const can = !$("brain").hidden, on = !!this.wish && can, T = $("realT"); this.shown = on; T.hidden = !can; T.setAttribute("aria-pressed", on); T.lastChild.textContent = on ? "收起積木" : "看真的積木"; $("realB").hidden = !on; this.draw(); },
+  shelf() { const fear = this.mode === "fear", can = fear ? this.met : !$("brain").hidden, on = !!this.wish && can, T = $("realT"); this.shown = on; T.hidden = fear ? !on : !can; $("beastmake").dataset.peek = fear && on; requestAnimationFrame(() => this.s.fit()); if (fear) $("nB").hidden = !can || on; $("liC").hidden = fear; $("realH").innerHTML = fear ? "這就是牠的程式。<br>牠在想哪一段，那一段就亮。" : "用樂高的積木寫，大概長這樣。白色的就是下面那幾格。"; $("realP").hidden = fear; T.setAttribute("aria-pressed", on); T.lastChild.textContent = on ? "收起積木" : "看真的積木"; $("realB").hidden = !on; this.draw(); },
   draw() { if (!this.shown) return; const P = Line.parts, p = Line.linked && P.legs && P.legs.length > 1 && P.nose != null ? P : { legs: [4, 5], eye: 2, nose: 3 }, S = $("realS"), html = real(this.s, p); if (S.was !== html) { S.was = html; S.innerHTML = html; $("realB").style.setProperty("--rows", (this.s.eye ? 28.2 : 20.8) + (this.s.act === "stop" ? 2.34 : 0)); } this.mark(); },
   /* 牠在想哪一句，積木的那一段也亮 */
   mark() { for (const r of $("realS").querySelectorAll("[data-b]")) r.classList.toggle("on", r.dataset.b === this.at); },
@@ -101,12 +101,12 @@ export const Chase = {
     const p = this.phase, link = this.mode === "link", on = Line.linked; this.s.calm = p === 2; if (p !== 2) this.s.mirror(null); $("beastmake").dataset.phase = p; $("beastmake").dataset.mode = this.mode; $("brain").hidden = !p || link || p === 2 && !on; $("plugS").hidden = p !== 2 || on && !link; $("hands").hidden = p === 2; $("wandT").hidden = this.mode !== "code" || !p; $("live").hidden = p !== 2;
     $("nB").hidden = p === 0 ? !this.met : p === 2 || !Line.any; $("nB").textContent = p ? "裝進樂高" : "看牠的腦袋"; $("nN").hidden = p !== 1 || Line.any || !Line.known; if (p < 2) this.idle(); this.shelf(); requestAnimationFrame(() => this.s.fit());
   },
-  idle() { const t = this.phase ? this.s.eye ? EYED.start : ["牠的腦袋只有兩句話", "改一個白色的格子，再拿紙擋擋看。"] : this.met ? ["想改牠的腦袋嗎？", "牠會走、會逃，都是程式決定的。"] : SAY.start; $("nH").textContent = t[0]; $("nP").textContent = t[1]; },
+  idle() { const t = this.phase ? this.s.eye ? EYED.start : ["牠的腦袋只有兩句話", "改一個白色的格子，再拿紙擋擋看。"] : this.met ? this.wish ? ["牠只會照著做", "再拿紙擋擋看，看哪一段會亮。"] : ["想看牠的腦袋嗎？", "牠會走、會逃，都是程式決定的。"] : SAY.start; $("nH").textContent = t[0]; $("nP").textContent = t[1]; },
   lit(k) { this.at = /go|bite|other|beside/.test(k) ? "go" : k; for (const r of $("brain").querySelectorAll(".rule")) r.classList.toggle("on", r.dataset.r === this.at); if (this.shown) this.mark(); },
   /* 螢幕上的年獸在做什麼，用一句話說 */
   tell(k) { const H = HUES[this.s.hue][0], o = this.s.obj, not = (HUES[o && o.kind] || HUES[this.s.hue === "red" ? "blue" : "red"])[0], D = DID[this.s.act]; return k === "other" ? [`${not}，牠不怕`, "眼睛認得顏色，再換一張。"] : k === "flee" ? [`${H}！${D[0]}`, `眼睛一看到${H}，${D[1]}。`] : (this.s.eye ? EYED : SAY)[k]; },
   say(k) {
-    if (this.phase === 2) return; const s = this.tell(k); this.lit(k); if (k === "flee" && !this.met && !this.phase) { this.met = true; setTimeout(() => this.phase || ($("nB").hidden = false), 900); }
+    if (this.phase === 2) return; const s = this.tell(k); this.lit(k); if (k === "flee" && !this.met && !this.phase) { this.met = true; setTimeout(() => this.phase || this.shelf(), 900); }
     if (!s || k === "wait" && !this.s.obj || k === "go" && !this.s.eye && !this.s.obj && !this.tried) return k === "wait" || k === "go" ? this.idle() : 0; this.tried = true; $("nH").textContent = s[0]; $("nP").textContent = s[1];
   },
   drag(b, k) {

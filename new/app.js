@@ -1,21 +1,21 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.30.6";
-import { start, watch, state as store } from "./store.js?v=2026.12.30.6";
-import { theme, themes, coming } from "./courses.js?v=2026.12.30.6";
-import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.30.6";
-import { Edit } from "./edit.js?v=2026.12.30.6";
-import { stage } from "./art.js?v=2026.12.30.6";
-import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.30.6";
-import { Show, Desk } from "./show.js?v=2026.12.30.6";
-import { Make, wide, snap as shoot } from "./make.js?v=2026.12.30.6";
-import { Chase } from "./beast.js?v=2026.12.30.6";
-import { Stroll } from "./stroll.js?v=2026.12.30.6";
-import { Pace } from "./pace.js?v=2026.12.30.6";
-import { Body } from "./body.js?v=2026.12.30.6";
-import { Bot, Kit } from "./bots.js?v=2026.12.30.6";
-import { Lab } from "./walker.js?v=2026.12.30.6";
-import * as K from "./klass.js?v=2026.12.30.6";
-import { leave } from "./leave.js?v=2026.12.30.6";
+import { FIRE, VERSION } from "./site.js?v=2026.12.30.7";
+import { start, watch, state as store } from "./store.js?v=2026.12.30.7";
+import { theme, themes, coming } from "./courses.js?v=2026.12.30.7";
+import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.30.7";
+import { Edit } from "./edit.js?v=2026.12.30.7";
+import { stage } from "./art.js?v=2026.12.30.7";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.30.7";
+import { Show, Desk } from "./show.js?v=2026.12.30.7";
+import { Make, wide, snap as shoot } from "./make.js?v=2026.12.30.7";
+import { Chase } from "./beast.js?v=2026.12.30.7";
+import { Stroll } from "./stroll.js?v=2026.12.30.7";
+import { Pace } from "./pace.js?v=2026.12.30.7";
+import { Body } from "./body.js?v=2026.12.30.7";
+import { Bot, Kit } from "./bots.js?v=2026.12.30.7";
+import { Lab } from "./walker.js?v=2026.12.30.7";
+import * as K from "./klass.js?v=2026.12.30.7";
+import { leave } from "./leave.js?v=2026.12.30.7";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake", "beastbuild", "beastwalk", "pacewalk", "walker"], PLAY = /cover|papermake|beast|pacewalk|walker/; // PLAY：孩子看的那幾頁
@@ -45,8 +45,8 @@ let at = null, view = "", out = null, word = "";
 /* 從簡報打開互動頁：deckAt 記住是哪一份，左上角就是「回簡報」。手機叫大螢幕打開、或手機換了頁，大螢幕自己跟著走（led＝上次跟到哪裡） */
 let prior = "", deckAt = "", led; const sign = () => { const k = K.now(); return k ? [k.i, k.n, k.open || ""].join() : ""; };
 function follow() { const s = sign(), k = K.now(), from = view === "show" ? at : deckAt; if (!k || !from || s === led || view === "show" && !Show.live) return false; led = s; if (view === "show") { if (!k.open) return false; location.hash = k.open; return true; } if (k.open === at) return false; location.hash = k.open || deckAt; return true; }
-const plain = () => { const b = $(view).querySelector(".back"); b.first = b.first || [b.textContent, b.getAttribute("href")]; [b.textContent] = b.first; b.setAttribute("href", b.first[1]); b.onclick = null; }; // 上次從簡報進來改過的字，先換回原本的
-const homing = () => { const b = $(view).querySelector(".back"); b.textContent = "‹ 回簡報"; b.href = "#" + deckAt; b.onclick = null; if (b.dataset.out) b.dataset.out = b.textContent; };
+const plain = () => { const b = $(view).querySelector(".back"); b.first = b.first || [b.textContent, b.getAttribute("href")]; [b.textContent] = b.first; b.setAttribute("href", b.first[1]); b.onclick = null; const f = $(view).querySelector(".fwd"); if (f) f.hidden = true; }; // 上次從簡報進來改過的字，先換回原本的
+const homing = () => { const b = $(view).querySelector(".back"); b.textContent = "‹ 回簡報"; b.href = "#" + deckAt; b.onclick = null; if (b.dataset.out) b.dataset.out = b.textContent; let f = $(view).querySelector(".fwd"); if (!f) { f = document.createElement("a"); f.className = "fwd"; f.textContent = "下一張 ›"; f.onclick = () => { Show.hop = true; }; b.after(f); } f.href = b.href; f.hidden = false; };
 function go(first) {
   let h = location.hash.slice(1); if (!h) h = signed.ok ? "home" : "door"; let r = route(h);
   if (!may(r[1], h)) { if (r[1] === "me") { signed.after = h; h = "login"; } else { const w = inside(); if (w && r[1] === "in") h = w.big ? "screen" : theme(w.id).kid; else { word = word || (K.pass() ? "這個號碼過期了，再跟老師拿新的。" : "先輸入老師給的號碼。"); K.pass(""); h = "door"; } } r = route(h); if (location.hash.slice(1) !== h) try { history.replaceState(null, "", "#" + h); } catch { } }
