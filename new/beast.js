@@ -3,14 +3,14 @@
    link 連上主機（#beastlink）：照三步打開、連上，看零件找齊了沒；會走路的先把腳站好，讓電腦記住馬達現在幾度，左右才對得齊；再走走看，走反了就換過來
    code 改程式（#beastmake）：積木已經拼好，只能改數字和白色的格子。沒連主機，就用螢幕上的年獸試；連上了，按一下就傳進去，牠在想哪一塊，那一塊就亮
    主機的線在 link.js，換到「換一孔」那一頁也不用再連。 */
-import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.30.4";
-import { HUES, ACTS } from "./spike.js?v=2026.12.30.4";
-import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.30.4";
-import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.30.4";
-import { zero } from "./march.js?v=2026.12.30.4";
-import { still } from "./body.js?v=2026.12.30.4";
-import { treading } from "./stroll.js?v=2026.12.30.4";
-import { trot } from "./pace.js?v=2026.12.30.4";
+import { Stage, TOOLS, hand, wands } from "./nian.js?v=2026.12.30.5";
+import { HUES, ACTS } from "./spike.js?v=2026.12.30.5";
+import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.30.5";
+import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.30.5";
+import { zero } from "./march.js?v=2026.12.30.5";
+import { still } from "./body.js?v=2026.12.30.5";
+import { treading } from "./stroll.js?v=2026.12.30.5";
+import { trot } from "./pace.js?v=2026.12.30.5";
 
 const $ = id => document.getElementById(id);
 /* 只有眼睛（顏色感測器）的時候怎麼說；裝了耳朵（距離感測器），說法不一樣 */
@@ -57,7 +57,7 @@ export const Chase = {
     if (!this.s) this.init(); if (this.mode !== mode || this.B !== Bot.now) this.asked = false; this.mode = mode; this.B = Bot.now; if (this.B.acts && !this.B.acts.includes(this.s.act)) this.s.act = this.B.acts[0]; Line.kind = Bot.now; Line.on = (e, x) => this.hear(e, x); Line.ready(); this.phase = mode === "fear" ? 0 : mode === "link" || Line.linked ? 2 : 1; this.met = this.met && mode === "fear";
     this.s.eye = mode === "fear" ? false : Kit.s.now.eye === "yes"; this.key = ""; this.fit(); this.view(); if (this.phase === 2) this.live(); this.s.fit(); this.s.run();
   },
-  leave() { this.overed(); this.rung = false; Line.on = () => { }; this.wish = false; this.shelf(); this.pony(false); $("plugS").was = ""; cancelAnimationFrame(this.auto); this.s.hold(null); if (Line.hub && Line.hub.running) Line.stop(); },
+  leave() { $("wandV").hidden = true; this.overed(); this.rung = false; Line.on = () => { }; this.wish = false; this.shelf(); this.pony(false); $("plugS").was = ""; cancelAnimationFrame(this.auto); this.s.hold(null); if (Line.hub && Line.hub.running) Line.stop(); },
   init() {
     this.s = new Stage($("stage"), k => this.say(k)); this.met = false; this.phase = 0;
     for (const k in TOOLS) { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.innerHTML = `<svg viewBox="-8 -9 16 23" aria-hidden="true"></svg>`; hand(b.firstChild, k); b.append(TOOLS[k][0]); $("hands").append(b); this.drag(b, k); }
@@ -65,6 +65,9 @@ export const Chase = {
       const b = e.target.closest("[data-d]"), o = e.target.closest("[data-o]"), x = e.target.closest("[data-eye]"), n = e.target.closest(".num"); if (x) return this.lens(x.dataset.eye); if (n && !b) return this.glow(n.querySelector("[data-v]").dataset.v); if (b) { const [k, lo, hi, st] = NUMS.find(n => n[0] === b.dataset.k); this.s[k] = Math.max(lo, Math.min(hi, this.s[k] + st * b.dataset.d)); }
       else if (o) { const k = o.dataset.o, all = k === "act" && this.B.acts || Object.keys(OPTS[k][0]); this.s[k] = all[(all.indexOf(this.s[k]) + 1) % all.length]; } else return; this.nums(); this.s.draw(); if (this.phase === 2) { this.changed = true; this.live(); } this.glow(b ? b.dataset.k : o.dataset.o);
     });
+    /* 做棒子：三張圖照著做，做完就在這一頁試顏色、守村子 */
+    $("wandS").innerHTML = ["每一種顏色拿兩塊積木，再拿一根灰色的長軸。", "兩塊疊起來，軸從上面插到底。搖一搖，不會掉就好了。", "紅、藍、黃各做一支。手抓上面，寬的那一面朝著牠的眼睛。"].map((t, i) => `<li><div data-w="${i}">${wands()}</div><p>${i + 1}. ${t}</p></li>`).join("");
+    const done = () => { $("wandV").hidden = true; $("wandT").focus(); }; $("wandT").addEventListener("click", () => { $("wandV").hidden = false; $("wandV").scrollTop = 0; $("wandX").focus(); }); for (const k of ["wandX", "wandG"]) $(k).addEventListener("click", done); $("wandV").addEventListener("keydown", e => { if (e.key === "Escape") done(); });
     $("realT").addEventListener("click", () => { this.wish = !this.wish; this.shelf(); });
     $("nB").addEventListener("click", () => { if (this.phase === 0) Bot.to("make"); else { this.phase = 2; this.view(); this.live(); $("nH").focus({ preventScroll: true }); } });
     $("liB").addEventListener("click", () => this.press()); $("liS").addEventListener("click", () => this.side()); $("liG").addEventListener("click", () => { this.rung = false; this.guard(); }); $("plugS").addEventListener("click", e => { if (e.target.closest("[data-zero]")) this.home0(); if (e.target.closest("[data-probe]")) this.weigh(); if (e.target.closest("[data-hand]")) this.stood(); const f = e.target.closest("[data-face]"); if (f) this.face(+f.dataset.face); }); $("liC").addEventListener("click", () => { const p = Line.parts; $("codeT").textContent = this.B.code(this.want(Line.turn), p.legs && p.legs.length > 1 && p.nose !== null ? { ...p, top: this.top } : { legs: [4, 5], eye: this.s.eye ? 2 : null, nose: 3 }, true); $("codeV").hidden = false; $("codeX").focus(); });
@@ -95,7 +98,7 @@ export const Chase = {
   },
   want(turn) { return { see: this.s.see, speed: this.s.speed, flee: this.s.flee, hue: this.s.hue, act: this.s.act, turn }; },
   view() {
-    const p = this.phase, link = this.mode === "link", on = Line.linked; this.s.calm = p === 2; if (p !== 2) this.s.mirror(null); $("beastmake").dataset.phase = p; $("beastmake").dataset.mode = this.mode; $("brain").hidden = !p || link || p === 2 && !on; $("plugS").hidden = p !== 2 || on && !link; $("hands").hidden = p === 2; $("live").hidden = p !== 2;
+    const p = this.phase, link = this.mode === "link", on = Line.linked; this.s.calm = p === 2; if (p !== 2) this.s.mirror(null); $("beastmake").dataset.phase = p; $("beastmake").dataset.mode = this.mode; $("brain").hidden = !p || link || p === 2 && !on; $("plugS").hidden = p !== 2 || on && !link; $("hands").hidden = p === 2; $("wandT").hidden = this.mode !== "code" || !p; $("live").hidden = p !== 2;
     $("nB").hidden = p === 0 ? !this.met : p === 2 || !Line.any; $("nB").textContent = p ? "裝進樂高" : "看牠的腦袋"; $("nN").hidden = p !== 1 || Line.any || !Line.known; if (p < 2) this.idle(); this.shelf(); requestAnimationFrame(() => this.s.fit());
   },
   idle() { const t = this.phase ? this.s.eye ? EYED.start : ["牠的腦袋只有兩句話", "改一個白色的格子，再拿紙擋擋看。"] : this.met ? ["想改牠的腦袋嗎？", "牠會走、會逃，都是程式決定的。"] : SAY.start; $("nH").textContent = t[0]; $("nP").textContent = t[1]; },

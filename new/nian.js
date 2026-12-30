@@ -139,3 +139,8 @@ export class Stage {
   }
   cm(ev) { const r = this.svg.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * this.W, (ev.clientY - r.top) / r.height * this.H - this.H + 7]; }
 }
+/* 擋年獸的棒子：兩塊同色的 2×4 積木，灰色十字軸從上面插到底。照零件的尺寸畫（公釐）。
+   外面那一層的 data-w：0 分開、1 裝起來、2 三支都在（index.html 的 .wand）。簡報和孩子的「改程式」共用 */
+export const wands = () => { const C = { red: ["#c43a2c", "#a12d22", "#d95a4b"], blue: ["#3f6f9f", "#31597f", "#5a89b8"], yellow: ["#e6b63d", "#c4972a", "#f0ca66"] }, brick = ([a, b, h]) => [-12, -4, 4, 12].map(x => `<path d="M${x - 2.4} -11.4h4.8v2h-4.8Z" fill="${h}"/>`).join("") + `<path d="M-16 -9.6H16V0H-16Z" fill="${a}"/><path d="M-16 -9.6H16V-8.6H-16Z" fill="${h}"/><path d="M-16 -1H16V0H-16Z" fill="${b}"/>`, rod = `<path d="M-2.4 -72H2.4V0H-2.4Z" fill="#aeb7ba"/><path d="M-.8 -72H.8V0H-.8Z" fill="#8d979b"/>`;
+  return `<svg viewBox="-86 -84 172 100" role="img" aria-label="兩塊同色積木疊起來，灰色軸從上面插進去">${Object.entries(C).map(([k, v], i) => `<g class="wand${i ? " more" : ""}" transform="translate(${[0, -52, 52][i]} 0)"><g class="ax">${rod}</g><g class="lo">${brick(v)}</g><g class="up">${brick(v)}</g></g>`).join("")}</svg>`;
+};

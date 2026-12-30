@@ -1,21 +1,21 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.30.4";
-import { start, watch, state as store } from "./store.js?v=2026.12.30.4";
-import { theme, themes, coming } from "./courses.js?v=2026.12.30.4";
-import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.30.4";
-import { Edit } from "./edit.js?v=2026.12.30.4";
-import { stage } from "./art.js?v=2026.12.30.4";
-import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.30.4";
-import { Show, Desk } from "./show.js?v=2026.12.30.4";
-import { Make, wide, snap as shoot } from "./make.js?v=2026.12.30.4";
-import { Chase } from "./beast.js?v=2026.12.30.4";
-import { Stroll } from "./stroll.js?v=2026.12.30.4";
-import { Pace } from "./pace.js?v=2026.12.30.4";
-import { Body } from "./body.js?v=2026.12.30.4";
-import { Bot, Kit } from "./bots.js?v=2026.12.30.4";
-import { Lab } from "./walker.js?v=2026.12.30.4";
-import * as K from "./klass.js?v=2026.12.30.4";
-import { leave } from "./leave.js?v=2026.12.30.4";
+import { FIRE, VERSION } from "./site.js?v=2026.12.30.5";
+import { start, watch, state as store } from "./store.js?v=2026.12.30.5";
+import { theme, themes, coming } from "./courses.js?v=2026.12.30.5";
+import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.30.5";
+import { Edit } from "./edit.js?v=2026.12.30.5";
+import { stage } from "./art.js?v=2026.12.30.5";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.30.5";
+import { Show, Desk } from "./show.js?v=2026.12.30.5";
+import { Make, wide, snap as shoot } from "./make.js?v=2026.12.30.5";
+import { Chase } from "./beast.js?v=2026.12.30.5";
+import { Stroll } from "./stroll.js?v=2026.12.30.5";
+import { Pace } from "./pace.js?v=2026.12.30.5";
+import { Body } from "./body.js?v=2026.12.30.5";
+import { Bot, Kit } from "./bots.js?v=2026.12.30.5";
+import { Lab } from "./walker.js?v=2026.12.30.5";
+import * as K from "./klass.js?v=2026.12.30.5";
+import { leave } from "./leave.js?v=2026.12.30.5";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake", "beastbuild", "beastwalk", "pacewalk", "walker"], PLAY = /cover|papermake|beast|pacewalk|walker/; // PLAY：孩子看的那幾頁
