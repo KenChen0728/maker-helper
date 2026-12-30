@@ -1,30 +1,31 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）；會不會走是照力學算的（gait.js）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.30.8";
-import { SAMPLES } from "./samples.js?v=2026.12.30.8";
-import { Bed } from "./bed.js?v=2026.12.30.8";
-import { LAYERS } from "./part.js?v=2026.12.30.8";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.30.8";
-import { toPath } from "./geo.js?v=2026.12.30.8";
-import { side, maskPath, face, hand, wands } from "./nian.js?v=2026.12.30.8";
-import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.30.8";
-import { Lane, trot } from "./pace.js?v=2026.12.30.8";
-import { drawn } from "./roll.js?v=2026.12.30.8";
-import { ROD } from "./robot.js?v=2026.12.30.8";
-import { BOTS } from "./bots.js?v=2026.12.30.8";
-import { bag, still as frame } from "./body.js?v=2026.12.30.8";
-import { brick } from "./link.js?v=2026.12.30.8";
-import { beam, portrait } from "./bench.js?v=2026.12.30.8";
-import { asset } from "./deck.js?v=2026.12.30.8";
-import * as HEAD from "./head.js?v=2026.12.30.8";
-import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.30.8";
-import { pic } from "./store.js?v=2026.12.30.8";
-import { Street } from "./street.js?v=2026.12.30.8";
-import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.30.8";
+import { Paper, autoCut } from "./paper.js?v=2026.12.30.9";
+import { SAMPLES } from "./samples.js?v=2026.12.30.9";
+import { Bed } from "./bed.js?v=2026.12.30.9";
+import { LAYERS } from "./part.js?v=2026.12.30.9";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.30.9";
+import { toPath } from "./geo.js?v=2026.12.30.9";
+import { side, maskPath, face, hand, wands } from "./nian.js?v=2026.12.30.9";
+import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.30.9";
+import { Lane, trot } from "./pace.js?v=2026.12.30.9";
+import { drawn } from "./roll.js?v=2026.12.30.9";
+import { ROD } from "./robot.js?v=2026.12.30.9";
+import { BOTS } from "./bots.js?v=2026.12.30.9";
+import { bag, still as frame } from "./body.js?v=2026.12.30.9";
+import { brick } from "./link.js?v=2026.12.30.9";
+import { beam, portrait } from "./bench.js?v=2026.12.30.9";
+import { asset } from "./deck.js?v=2026.12.30.9";
+import * as HEAD from "./head.js?v=2026.12.30.9";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.30.9";
+import { pic } from "./store.js?v=2026.12.30.9";
+import { Street } from "./street.js?v=2026.12.30.9";
+import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.30.9";
 
 /* 這一張畫的是哪一台年獸 */
 const which = step => BOTS[step && step.bot] || BOTS.duo;
+let hills = 0; // 每一張故事的漸層要有自己的名字
 const still = matchMedia("(prefers-reduced-motion:reduce)"), nap = t => new Promise(r => setTimeout(r, t));
 const svg = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`, canvas = box => { box.innerHTML = "<canvas></canvas>"; return box.firstChild; };
 /* 打開以後的小圖：摺 k 次打一個洞 */
@@ -132,11 +133,16 @@ export const VIS = {
     box.innerHTML = svg("-10 -4 234 116", [[door, 35, "貼春聯"], [bang, 110, "放鞭炮"], [gift, 180, "拿紅包"]].map(([g, x, t], i) => `<g class="ny" data-i="${i}">${g}</g><g class="nyt" data-i="${i}">${T(x, 109, 11, t, "#f3ecdc")}</g>`).join(""));
     let k = c.n || 0; const set = n => { k = n % 4; for (const g of box.querySelectorAll("[data-i]")) g.classList.toggle("on", +g.dataset.i < k); c.say(k === 3 ? "這三樣，有什麼一樣的地方？" : ""); }; set(k); return n => set(n ?? k + 1);
   },
-  /* 年獸的故事，四幕：山裡、進村、碰到紅色、逃走。同一隻年獸走來走去 */
+  /* 年獸的故事，四幕：山洞裡、進村、碰到紅色、轉身逃回山洞。同一隻年獸走來走去，離山洞越近越小 */
   story(box, c) {
     const house = (x, s, n) => `<g transform="translate(${x} 0) scale(${s})"><path d="M0 0V-13H16V0Z" fill="#33464f"/><path d="M-2.500 -12.400L8 -20L18.500 -12.400Z" fill="#22323a"/><path class="lampw" d="M10.600 -9.600h3.600v3.600h-3.600Z"/><path d="M3 0V-9.400H8.400V0Z" fill="#6b4a35"/><g class="chun c${n}"><path d="M.800 -9.600h1.700v7.400h-1.700ZM8.900 -9.600h1.200v7.400h-1.200ZM3 -11.600h5.400v1.500h-5.400Z" fill="#d2402f"/><path d="M16.800 -11.500v1.400" stroke="#e8b94a" stroke-width=".300"/><ellipse cx="16.800" cy="-8.400" rx="1.700" ry="1.500" fill="#d2402f"/></g></g>`;
-    box.innerHTML = svg("0 -40 116 46", `<path d="M58 0L74 -23L82 -15L95 -33L116 -10V0Z" fill="#1d2f39"/><path d="M95 -33L90 -26L94.500 -27.500L97 -24.500L101.500 -26Z" fill="#7f97a0"/>${[[8, -35], [22, -30], [37, -36], [52, -29], [66, -35], [108, -34], [80, -31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".350" fill="#8fa3ab"/>`).join("")}<g class="peep"><ellipse cx="92" cy="-14" rx="2" ry="2.200" fill="#f0b64d"/><ellipse cx="98" cy="-14" rx="2" ry="2.200" fill="#f0b64d"/><path d="M92 -15.500v3M98 -15.500v3" stroke="#0c1c22" stroke-width=".900"/></g><path d="M0 0H116V6H0Z" fill="#2b3a42"/>${house(4, .900, 1)}${house(24, 1.050, 0)}<g class="bang">${[[49, -5, 1], [53, -10, .700], [47, -13, .600]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -5L1.300 -1.700L4.800 -2.400L2.300 .200L4.300 3.200L1 2.100L-.600 5L-1.700 1.900L-5 2.500L-2.700 -.200L-4.500 -3L-1.200 -2Z" fill="#f0b64d"/>`).join("")}</g><g class="nian"><g class="step"></g></g>`);
-    side(box.querySelector(".step"), false); const S = ["很久以前，山裡住著一隻年獸。", "過年前一晚，牠跑進村子，大家都躲起來。", "有一家貼了紅春聯，還放鞭炮。牠嚇一大跳！", "牠逃走了！從此過年，家家都貼春聯、放鞭炮。"];
+    const id = "hill" + ++hills, hill = (d, a, b, y) => `<linearGradient id="${id}${a}" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="${y}"><stop offset="0" style="stop-color:var(--night)"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="${d}" fill="url(#${id}${a})"/>`;
+    /* 山大到看不到頂，上面融進夜裡；左右都畫到畫面外，螢幕多寬都不會露出邊 */
+    box.innerHTML = svg("0 -40 116 46", `${[[8, -35], [22, -30], [37, -36], [49, -31], [-14, -33], [-34, -36], [-52, -31], [58, -37]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".350" fill="#8fa3ab"/>`).join("")}${hill("M36 0C44 -5 49 -14 55 -19C60 -23 62 -33 69 -42L240 -42L240 0Z", "a", "#1f323d", -4)}${hill("M50 0C57 -3 62 -9 66 -17C70 -25 77 -30 81 -42L240 -42L240 0Z", "b", "#2b424e", 0)}
+      <path d="M69 -13L73 -19L74.500 -13.500ZM120 -19L126 -27L128 -19.500ZM136 -8L143 -16L146 -8ZM57 -4L61 -8.500L63 -4Z" fill="#35505d" opacity=".55"/>
+      <path d="M77 .500C75 -8 77 -18 83 -22.500C89 -27 100 -27.500 106 -23C113 -18 115 -8 113 .500Z" fill="#3d5966"/><path d="M80 .500C78.500 -7 80.500 -16 85.500 -20C91 -24 99 -24 104 -20.500C109.500 -16 111.500 -7 110 .500Z" fill="#0b141a"/><path d="M76 .500L78.500 -5L83 -6.500L86 -2.500L87 .500ZM105 .500L107 -4L111.500 -6L116 -2L117 .500Z" fill="#46636f"/><path d="M83 -6.500L86 -2.500L87 .500H82ZM111.500 -6L116 -2L117 .500H112Z" fill="#34505c"/>
+      <g class="peep" transform="translate(95 -9.500) scale(.62)"></g><path d="M-140 0H260V200H-140Z" fill="#2b3a42"/><path d="M-140 0H260V.500H-140Z" fill="#3a4c55"/><path d="M80 .500H110C104 2.500 84 2.500 60 6H20C44 3.500 70 2.500 80 .500Z" fill="#374a53"/>${house(1, .680, 1)}${house(16, .600, 2)}${house(29.500, .760, 0)}<g class="bang">${[[49, -4, .800], [52.500, -8.500, .600], [47.500, -10.500, .500]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -5L1.300 -1.700L4.800 -2.400L2.300 .200L4.300 3.200L1 2.100L-.600 5L-1.700 1.900L-5 2.500L-2.700 -.200L-4.500 -3L-1.200 -2Z" fill="#f0b64d"/>`).join("")}</g><g class="nian"><g class="turn"><g class="step"></g></g></g>`);
+    side(box.querySelector(".step"), false); face(box.querySelector(".peep"), true); const S = ["很久以前，山裡住著一隻年獸。", "過年前一晚，牠跑進村子，大家都躲起來。", "有一家貼了紅春聯，還放鞭炮。牠嚇一大跳！", "牠轉身逃回山裡！從此過年，家家都貼春聯、放鞭炮。"];
     let k = c.n || 0; const set = n => { k = n % 4; box.dataset.w = k; c.say(S[k]); }; set(k); return n => set(n ?? k + 1);
   },
   /* 今天要做的：組好的樣子，和牠會做的兩件事 */
@@ -174,7 +180,7 @@ export const VIS = {
   /* 蓋身體：跟孩子電腦上是同一份步驟。大螢幕用立體的，零件一個一個飛進來；手機、還沒載到、畫不出來，就用拍好的 */
   onebyone(box, c, step) {
     const B = which(step), L = B.steps(), N = L.length; let k = (c.n || 0) % N, b = null; const pic = () => { box.innerHTML = frame(k, B); }, tell = () => { const x = L[k]; c.done(k ? `${k}. ${x.h}` : x.h); c.say(c.small ? k ? `第 ${k} 步：${x.h}` : x.h : x.b || x.p); if (c.bag) c.bag(k && x.take ? bag(x.take, 13) : ""); };
-    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.30.8").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; B.mount(b, B.view(B.START)); b.step(L, k, true); }).catch(() => { });
+    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.30.9").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; B.mount(b, B.view(B.START)); b.step(L, k, true); }).catch(() => { });
     return n => { const was = k; k = (n ?? k + 1) % N; tell(); b ? b.step(L, k, k !== was + 1) : pic(); };
   },
   /* 連主機：一步一步按。會走路的多一步：先把腳站好。最後一張看牠往哪邊走 */

@@ -4,10 +4,10 @@
    走起來斜對角的兩隻腳一起動，跟狗小跑步一樣（查過的資料在 research.md）。
    用 MuJoCo 3D 走過：往前、往後逃、原地轉都不會倒，桌面很滑（摩擦 0.15）一樣走（four/mj.py）；孔位、互撞用 four/check.mjs 檢查。
    座標跟 linkage.js 一樣：孔距，馬達中心是原點，x 往前、y 往上、z 往牠的右邊。 */
-import { solids as linkage } from "./kit.js?v=2026.12.30.8";
-import { test } from "./linkage.js?v=2026.12.30.8";
-import { KIT, ORDER, ROD, motorFace } from "./robot.js?v=2026.12.30.8";
-import { beam, line } from "./bench.js?v=2026.12.30.8";
+import { solids as linkage } from "./kit.js?v=2026.12.30.9";
+import { test } from "./linkage.js?v=2026.12.30.9";
+import { KIT, ORDER, ROD, motorFace } from "./robot.js?v=2026.12.30.9";
+import { beam, line } from "./bench.js?v=2026.12.30.9";
 
 /* 裝了頭（方框、眼睛、角、紙臉）以後的重心；加裝耳朵再往前一點 */
 const COM = { no: [-1.28, 1.75], yes: [-.75, 1.83] };
