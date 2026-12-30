@@ -1,21 +1,21 @@
 /* 幾台年獸，用同一套網頁：組裝、連主機、換零件、改程式、簡報。
    duo 兩隻腳走路、後面兩顆輪子的，基本款（duo.js 零件，march.js 的 duo 程式，roll.js 從旁邊看）；beast 四隻腳走路的（four.js 零件，march.js 程式，pace.js 換一孔走走看）；paddle 兩隻腳划的（robot.js，spike.js，stroll.js）。
    網址開頭是哪一個（beastbuild、paddlebuild），現在就是哪一台：app.js 換頁的時候叫 use。每一台做到哪裡，各記各的。 */
-import * as four from "./four.js?v=2026.12.28.10";
-import * as two from "./robot.js?v=2026.12.28.10";
-import * as duo from "./duo.js?v=2026.12.28.10";
-import { Bench } from "./bench.js?v=2026.12.28.10";
-import { Roll } from "./roll.js?v=2026.12.28.10";
-import * as march from "./march.js?v=2026.12.28.10";
-import * as spike from "./spike.js?v=2026.12.28.10";
-import * as K from "./klass.js?v=2026.12.28.10";
+import * as four from "./four.js?v=2026.12.30.1";
+import * as two from "./robot.js?v=2026.12.30.1";
+import * as duo from "./duo.js?v=2026.12.30.1";
+import { Bench } from "./bench.js?v=2026.12.30.1";
+import { Roll } from "./roll.js?v=2026.12.30.1";
+import * as march from "./march.js?v=2026.12.30.1";
+import * as spike from "./spike.js?v=2026.12.30.1";
+import * as K from "./klass.js?v=2026.12.30.1";
 
 /* 左邊、右邊的馬達，讀數往哪邊變才是往前走；按過「反了」就對調 */
 const swing = (L, turn) => turn % 2 ? [1, -1] : [-1, 1];
 export const BOTS = {
-  /* stand：腳對齊那一步怎麼說（標題、說明、對了、按鈕、再來一次）；hub：簡報上同一步怎麼說。acts：碰到怕的顏色只能選這幾種
+  /* stand：腳對齊那一步怎麼說（標題、說明、對了、按鈕、再來一次）；face：不用手轉，馬達自己先轉到記號對齊的 0 度，還不對就一次轉 90 度；hub：簡報上同一步怎麼說。acts：碰到怕的顏色只能選這幾種
      aim：要先把腳站直，記下馬達幾度，左右才對得齊。ways：走反了有幾種換法，記在 flip。first：剛組好，走一下看看 */
-  duo: { id: "duo", ...duo, Side: Roll, ahead: swing, lap: S => duo.real(S) / 5, match: march.match(true), code: march.duo.code, laps: march.duo.laps, first: (o, p) => march.duo.laps({ ...o, n: 3 }, p), aim: true, ways: 2, flip: "mh-flip2-", walk: "換一孔走走看", short: "換一孔", acts: ["back", "stop"], stand: ["先把兩隻腳站好", "慢慢轉腳，左右兩根米色插銷都轉到最前面，跟圖一樣。", "在最前面", "站好了", "重新站好"], zero: ["歸零，一腳前、一腳後", "正在歸零", "右腳到最前面，左腳到最後面，自己會停。"], reset: march.split, probe: march.probe, hub: ["兩隻腳站好", "米色插銷都在最前面"] },
+  duo: { id: "duo", ...duo, Side: Roll, ahead: swing, lap: S => duo.real(S) / 5, match: march.match(true), code: march.duo.code, laps: march.duo.laps, first: (o, p) => march.duo.laps({ ...o, n: 3 }, p), aim: true, ways: 2, flip: "mh-flip2-", walk: "換一孔走走看", short: "換一孔", acts: ["back", "stop"], stand: ["先把兩隻腳站好", "慢慢轉腳，左右兩根米色插銷都轉到最前面，跟圖一樣。", "對齊了", "站好了", "重新站好"], face: { go: "自己轉到最前面", hand: "我用手轉好了", more: ["左腳再轉 90 度", "右腳再轉 90 度"] }, zero: ["歸零，一腳前、一腳後", "正在歸零", "右腳到最前面，左腳到最後面，自己會停。"], reset: march.split, probe: march.probe, hub: ["兩隻腳站好", "米色插銷都在最前面"] },
   beast: { id: "beast", ...four, Side: Bench, ahead: swing, lap: S => four.far(S) / 5, match: march.match(false), stand: ["先把四隻腳站直", "慢慢轉腳，左右兩根藍色插銷都轉到最上面，跟圖一樣。", "直直的", "站直了", "重新站直"], reset: march.zero, zero: ["歸零，四隻腳轉回站直", "正在歸零", "四隻腳轉回站直，自己會停。"], hub: ["四隻腳站直", "兩根藍色插銷都在最上面"], code: march.code, laps: march.laps, first: (o, p) => march.laps({ ...o, n: 3 }, p), aim: true, ways: 2, flip: "mh-flip4-", walk: "換一孔走走看", short: "換一孔" },
   paddle: { id: "paddle", ...two, ahead: (L, turn) => [[-1, 1], [1, -1], [-1, -1], [1, 1]][turn % 4], lap: () => 8, code: spike.code, laps: spike.laps, first: spike.walk, aim: false, ways: 4, flip: "mh-flip-", walk: "換腳試試看", short: "換腳" }
 };
