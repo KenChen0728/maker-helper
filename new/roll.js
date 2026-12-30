@@ -1,8 +1,8 @@
 /* 從旁邊看兩隻腳走路的年獸在桌上走（duo.js 的 gait 算的）。用法跟 bench.js 的 Bench 一樣，「換一孔」那一頁和簡報才能共用同一條跑道。
    單位是孔距，x 往前（畫面右邊）、y 往上；尺上一格 1 公分。 */
-import { beam, line } from "./bench.js?v=2026.12.30.9";
-import { pose, gait, far, START, AXLE } from "./duo.js?v=2026.12.30.9";
-import { ROD, SMALL } from "./robot.js?v=2026.12.30.9";
+import { beam, line } from "./bench.js?v=2026.12.30.10";
+import { pose, gait, far, START, AXLE } from "./duo.js?v=2026.12.30.10";
+import { ROD, SMALL } from "./robot.js?v=2026.12.30.10";
 
 const f = n => (Math.round(n * 1000) / 1000).toString(), still = matchMedia("(prefers-reduced-motion:reduce)"), GREEN = "#2f8059", RED = "#c1392d", GREY = "#93a1a6", YEL = "#e6b63d", DARK = "#1b2329";
 const box = (x, y, w, h, c, r = 0) => `<rect x="${f(x)}" y="${f(-y - h)}" width="${f(w)}" height="${f(h)}" rx="${r}" fill="${c}"/>`, dot = (x, y, r, c) => `<circle cx="${f(x)}" cy="${f(-y)}" r="${r}" fill="${c}"/>`, tan = (x, y) => dot(x, y, .34, "#d3bd8c") + `<path d="M${f(x - .2)} ${f(-y)}h.4M${f(x)} ${f(-y - .2)}v.4" stroke="#8d7a4e" stroke-width=".12"/>`, blue = (x, y) => dot(x, y, .3, "#3f86c9");
