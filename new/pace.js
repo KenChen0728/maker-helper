@@ -3,8 +3,8 @@
    從旁邊看牠走 5 圈（bench.js 畫的，走多遠是 linkage.js 算的，跟 MuJoCo 對過），一種一種比。
    挑好了按「照這樣換」，去 body.js 看怎麼換；換好了，連著的主機真的走 5 圈，跟電腦算的比。
    孩子那一頁（Pace）和簡報（vis.js 的 gait、change）用同一條跑道（Lane）。 */
-import { Line } from "./link.js?v=2026.12.30.1";
-import { BOTS, Bot, Kit, upright } from "./bots.js?v=2026.12.30.1";
+import { Line } from "./link.js?v=2026.12.30.2";
+import { BOTS, Bot, Kit, upright } from "./bots.js?v=2026.12.30.2";
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)"), TURNS = 5;
 /* ---------- 跑道：從旁邊看牠走，左上角是每一次走多遠 ---------- */
@@ -31,7 +31,7 @@ export const Pace = {
   },
   leave() { this.on = false; Line.on = () => { }; if (this.busy) this.stop(); this.t.stop(); if (Line.hub && Line.hub.running) Line.stop(); },
   init() {
-    const first = !this.B, B = this.B = Bot.now; this.S = { ...Kit.s.now }; this.tries = []; this.t = new Lane($("pcS"), B); $("pcB").href = "#" + B.id; this.t.set(this.S); this.ask();
+    const first = !this.B, B = this.B = Bot.now; this.S = { ...Kit.s.now }; this.tries = []; this.t = new Lane($("pcS"), B); $("pcB").href = "#" + B.id; this.t.set(this.S); this.ask(); $("pcG").textContent = TRY;
     $("pcM").dataset.n = B.WAYS.length; $("pcM").innerHTML = B.WAYS.map(w => `<button type="button" class="mod way" data-w="${w.id}"><small></small><b>${w.n}</b>${B.joint(w)}</button>`).join(""); if (!first) return;
     $("pcM").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (b) this.pick(b.dataset.w); }); $("pcG").addEventListener("click", () => this.busy ? (this.stop(), this.ask()) : this.go()); $("pcR").addEventListener("click", () => this.other());
   },
@@ -39,7 +39,7 @@ export const Pace = {
   ask() { this.say("換一孔，走走看", this.B.HOLE.ask); },
   stop() { this.busy = false; this.t.set(this.S); $("pcG").textContent = TRY; },
   /* 四張卡：挑的那一張框起來，手上那一台寫「手上這台」 */
-  show() { const now = Kit.s.now.way; for (const b of $("pcM").children) { const w = this.B.way(b.dataset.w), on = w.id === this.S.way; b.setAttribute("aria-pressed", on); b.querySelector("small").textContent = w.id === now ? "手上這台" : this.B.HOLE.now(w); } this.foot(); },
+  show() { $("pcN").href = "#" + this.B.id + "make"; $("pcN").hidden = !Kit.s.tried; const now = Kit.s.now.way; for (const b of $("pcM").children) { const w = this.B.way(b.dataset.w), on = w.id === this.S.way; b.setAttribute("aria-pressed", on); b.querySelector("small").textContent = w.id === now ? "手上這台" : this.B.HOLE.now(w); } this.foot(); },
   get want() { return { ...Kit.s.now, way: this.S.way }; },
   /* 旁邊那一顆：跟手上那台不一樣，就去看怎麼換；一樣的話，連著主機就讓真的走 */
   foot() { const b = $("pcR"), mine = this.B.same(this.want, Kit.s.now), run = Line.hub && Line.hub.running, only = this.B.HOLE.look.includes(this.S.way); b.hidden = only && !mine; b.textContent = Line.busy ? "正在傳" : !mine ? SWAP : run ? "停住" : Line.linked ? REAL : LINKUP; b.disabled = !!Line.busy; b.classList.toggle("ready", !mine || Line.linked); },
@@ -47,7 +47,7 @@ export const Pace = {
   go() {
     this.busy = true; $("pcG").textContent = "停"; this.say("看腳尖畫的圈", "綠色是踩著往後推，紅色是抬起來往前跨。"); if (matchMedia("(max-height:479px)").matches) $("pcS").scrollIntoView({ block: "nearest" });
     this.t.go(cm => {
-      this.busy = false; $("pcG").textContent = "再走一次"; const S = this.S, L = this.tries, i = L.findIndex(t => t[0] === this.B.way(S.way).n); if (i < 0) L.push([this.B.way(S.way).n, cm]); this.t.list(L); this.say(cm < 0 ? `轉 5 圈，倒退 ${-cm} 公分` : cm < 2 ? "轉了 5 圈，還在原地" : `轉 5 圈，走了 ${cm} 公分`, this.B.WHY[S.way]); this.foot();
+      this.busy = false; $("pcG").textContent = "再走一次"; Kit.put({ tried: true }); $("pcN").hidden = false; const S = this.S, L = this.tries, i = L.findIndex(t => t[0] === this.B.way(S.way).n); if (i < 0) L.push([this.B.way(S.way).n, cm]); this.t.list(L); this.say(cm < 0 ? `轉 5 圈，倒退 ${-cm} 公分` : cm < 2 ? "轉了 5 圈，還在原地" : `轉 5 圈，走了 ${cm} 公分`, this.B.WHY[S.way]); this.foot();
     }, () => this.on);
   },
   other() {

@@ -1,10 +1,10 @@
 /* 立體圖：走路機（set、walk；四隻腳的年獸也是，頭上的零件放在 more），和兩隻腳划的年獸（load、explode）。照著組的每一步、拆開看、立體的走走看。
    零件是自己畫的簡單樣子，尺寸和孔位照真的（孔距 8 公釐）。單位是孔距：x 往前、y 往上、z 往機器人的右邊。
    three.js 很大，只有看立體圖的時候才載這個檔。 */
-import * as THREE from "./three.module.min.js?v=2026.12.30.1";
-import { BEAM, TURN, TIP, pose, layer, plugs } from "./linkage.js?v=2026.12.30.1";
-import { solids, apart } from "./kit.js?v=2026.12.30.1";
-import { ROD } from "./robot.js?v=2026.12.30.1";
+import * as THREE from "./three.module.min.js?v=2026.12.30.2";
+import { BEAM, TURN, TIP, pose, layer, plugs } from "./linkage.js?v=2026.12.30.2";
+import { solids, apart } from "./kit.js?v=2026.12.30.2";
+import { ROD } from "./robot.js?v=2026.12.30.2";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), still = matchMedia("(prefers-reduced-motion:reduce)"), mix = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
 const INKY = "#20292f", crossHole = () => made("crossHole", () => { const s = new THREE.Shape(), a = .32, b = .12; [[b, a], [b, b], [a, b], [a, -b], [b, -b], [b, -a], [-b, -a], [-b, -b], [-a, -b], [-a, b], [-b, b], [-b, a]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return new THREE.ShapeGeometry(s); });
@@ -111,7 +111,9 @@ export class Brick {
   }
   motor(add, g, s) {
     add(slab(4.25, 2.98, .3, 2.98), "#f2eee1", [-.65, 0, 2 * s]); add(slab(4.8, 2.9, .3, 2.9), "#5fb0cb", [-5.1, 0, 2 * s]); const D = new THREE.Group(), put = (geo, c, p, turn) => { const m = new THREE.Mesh(geo, mat(c)); m.userData.c = c; m.position.set(...p); if (turn) m.rotation.set(...turn); m.castShadow = m.receiveShadow = true; D.add(m); }; put(new THREE.CylinderGeometry(1.45, 1.45, .98, 40), "#86cbdf", [0, 0, 4 * s], [Math.PI / 2, 0, 0]); const turn = s > 0 ? null : [0, Math.PI, 0];
-    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(new THREE.CircleGeometry(.3, 16), "#3a8199", [x, y, 4.496 * s], turn); for (const [w, h] of [[.6, .22], [.22, .6]]) put(new THREE.PlaneGeometry(w, h), "#3a8199", [0, 0, 4.497 * s], turn); g.add(D); g.userData.disc = D; for (const x of [1, -1, -7]) for (const z of [1, 3]) { const m = new THREE.Mesh(new THREE.CircleGeometry(.3, 16), mat("#9aa7ab")); m.userData.c = "#9aa7ab"; m.position.set(x, 1.496, z * s); m.rotation.x = -Math.PI / 2; g.add(m); }
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(new THREE.CircleGeometry(.3, 16), "#3a8199", [x, y, 4.496 * s], turn); for (const [w, h] of [[.6, .22], [.22, .6]]) put(new THREE.PlaneGeometry(w, h), "#3a8199", [0, 0, 4.497 * s], turn); /* 0 度的記號，照真的馬達畫：圓盤上的黑線穿過一個洞，連到側邊的黑點；黑點對齊機身前面的空心圓圈就是 0 度 */
+    for (const [w, x] of [[.2, .5], [.13, 1.38]]) put(new THREE.PlaneGeometry(w, .08), "#14191b", [x, 0, 4.499 * s], turn); const side = [0, Math.PI / 2, 0]; put(new THREE.PlaneGeometry(.45, .08), "#14191b", [1.456, 0, 4.26 * s], side); put(new THREE.CircleGeometry(.17, 24), "#14191b", [1.462, 0, 3.9 * s], side); { const m = new THREE.Mesh(new THREE.RingGeometry(.1, .17, 28), mat("#14191b")); m.userData.c = "#14191b"; m.position.set(1.482, 0, 3.22 * s); m.rotation.y = Math.PI / 2; g.add(m); }
+    g.add(D); g.userData.disc = D; for (const x of [1, -1, -7]) for (const z of [1, 3]) { const m = new THREE.Mesh(new THREE.CircleGeometry(.3, 16), mat("#9aa7ab")); m.userData.c = "#9aa7ab"; m.position.set(x, 1.496, z * s); m.rotation.x = -Math.PI / 2; g.add(m); }
   }
   /* 組裝的時候曲柄在哪、左邊比右邊差多少：四隻腳的年獸兩邊都在最上面，像照鏡子；大學那幾台右邊在前、左邊在後 */
   get rest() { return this.four ? Math.PI / 2 : 0; }
@@ -128,7 +130,7 @@ export class Brick {
   }
   /* 第 i 步：之前裝好的變淡，這一步的飛進來 */
   step(L, i, quick) {
-    this.stop(); if (this.R) this.R.apart2 = 0; this.mode = "step"; this.L = L; this.i = i; const S = { add: [], ...L[i] }, have = new Set(L.slice(0, i).flatMap(x => x.add || [])), now = new Set(S.add), all = S.all || S.go || !S.add.length; this.ground.visible = !!(S.all || S.go); this.apart = 0; const off = new Set(S.off || []), gone = new Set(L.slice(0, i).flatMap(x => x.off || [])), all0 = !!(S.all || S.go), near = this.R || this.four; this.lay(this.rest); this.level(); for (const k in this.S) { const g = this.S[k], on = L.had ? (L.had.has(k) && !gone.has(k)) || have.has(k) || now.has(k) : all || have.has(k) || now.has(k); g.visible = on; const dim = L.had ? !all0 && !now.has(k) && !off.has(k) : !all && !now.has(k); g.traverse(m => { if (m.isMesh) m.material = mat(m.userData.c, dim); }); }
+    this.stop(); if (this.R) this.R.apart2 = 0; this.mode = "step"; this.L = L; this.i = i; const S = { add: [], ...L[i] }, have = new Set(L.slice(0, i).flatMap(x => x.add || [])), now = new Set(S.add), all = S.all || S.go || !S.add.length; this.ground.visible = !!(S.all || S.go); this.apart = 0; const off = new Set(S.off || []), gone = new Set(L.slice(0, i).flatMap(x => x.off || [])), all0 = !!(S.all || S.go), near = this.R || this.four; this.lay(this.rest); this.level(); for (const k in this.S) { const g = this.S[k], on = L.had ? (L.had.has(k) && !gone.has(k)) || have.has(k) || now.has(k) : all || have.has(k) || now.has(k); g.visible = on; const dim = !(S.keep || []).includes(k) && (L.had ? !all0 && !now.has(k) && !off.has(k) : !all && !now.has(k)); g.traverse(m => { if (m.isMesh) m.material = mat(m.userData.c, dim); }); }
     const [az, el, z] = S.see, legs = all || S.add.some(k => /^[fr][lr]/.test(k)) || L.slice(0, i).some(x => (x.add || []).some(k => /^[fr][lr]/.test(k))), hi = all || S.add.includes("wireR") ? 8 : 5.5, lo = legs ? this.low : -1.5; this.goal = near ? { az, el, zoom: z * (S.go || S.all ? .94 : .84), at: S.at3 ? V(...S.at3) : this.aim(S) } : { az, el, zoom: z * (legs ? Math.max(.8, (hi - lo + 5.5) / 21) : 1), at: S.lay === "motor" ? V(-2, -.4, 0) : V(-1, legs ? (hi + lo) / 2 : 1.4, 0) }; if (quick || this.i0 === undefined) { this.az = az; this.el = el; this.zoom = z; this.at.copy(this.goal.at); this.goal = null; } else { while (this.az - az > 180) this.az -= 360; while (this.az - az < -180) this.az += 360; } this.i0 = i;
     this.marks = S.mark || []; this.fly = still.matches ? [] : [...(S.off || []), ...S.add].filter(k => this.S[k]).map((k, j) => ({ g: this.S[k], at: this.S[k].position.clone(), k, off: off.has(k), t: k === "hub" ? 0 : .25 + Math.min(j, 7) * .22 })); this.t0 = performance.now(); if (still.matches) for (const k of off) if (this.S[k]) this.S[k].position.add(V(...approach(this.S[k].userData)).multiplyScalar(PULL)); if (S.go && !this.R) return this.walk(); if (S.go && this.R.gait) return this.roll(); this.run();
   }
