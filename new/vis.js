@@ -1,27 +1,27 @@
 /* 簡報每一張的圖。大螢幕和老師的手機用同一套，老師在手機上點圖，大螢幕也會跟著動。
    每一種圖放進 box，回傳「點一下要做什麼」。c.alive() 變成 false 就停。
    能用真的就用真的：剪紙是老師剪的照片，休息和賀卡用孩子剛剛掃的；用畫的只畫照片拍不到的（列印頭裡面、一層一層疊、腳怎麼把身體頂起來）；會不會走是照力學算的（gait.js）。 */
-import { Paper, autoCut } from "./paper.js?v=2026.12.30.7";
-import { SAMPLES } from "./samples.js?v=2026.12.30.7";
-import { Bed } from "./bed.js?v=2026.12.30.7";
-import { LAYERS } from "./part.js?v=2026.12.30.7";
-import { cutPart, stage, flat } from "./art.js?v=2026.12.30.7";
-import { toPath } from "./geo.js?v=2026.12.30.7";
-import { side, maskPath, face, hand, wands } from "./nian.js?v=2026.12.30.7";
-import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.30.7";
-import { Lane, trot } from "./pace.js?v=2026.12.30.7";
-import { drawn } from "./roll.js?v=2026.12.30.7";
-import { ROD } from "./robot.js?v=2026.12.30.7";
-import { BOTS } from "./bots.js?v=2026.12.30.7";
-import { bag, still as frame } from "./body.js?v=2026.12.30.7";
-import { brick } from "./link.js?v=2026.12.30.7";
-import { beam, portrait } from "./bench.js?v=2026.12.30.7";
-import { asset } from "./deck.js?v=2026.12.30.7";
-import * as HEAD from "./head.js?v=2026.12.30.7";
-import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.30.7";
-import { pic } from "./store.js?v=2026.12.30.7";
-import { Street } from "./street.js?v=2026.12.30.7";
-import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.30.7";
+import { Paper, autoCut } from "./paper.js?v=2026.12.30.8";
+import { SAMPLES } from "./samples.js?v=2026.12.30.8";
+import { Bed } from "./bed.js?v=2026.12.30.8";
+import { LAYERS } from "./part.js?v=2026.12.30.8";
+import { cutPart, stage, flat } from "./art.js?v=2026.12.30.8";
+import { toPath } from "./geo.js?v=2026.12.30.8";
+import { side, maskPath, face, hand, wands } from "./nian.js?v=2026.12.30.8";
+import { Track, FIRST, nameOf, robot, treading } from "./stroll.js?v=2026.12.30.8";
+import { Lane, trot } from "./pace.js?v=2026.12.30.8";
+import { drawn } from "./roll.js?v=2026.12.30.8";
+import { ROD } from "./robot.js?v=2026.12.30.8";
+import { BOTS } from "./bots.js?v=2026.12.30.8";
+import { bag, still as frame } from "./body.js?v=2026.12.30.8";
+import { brick } from "./link.js?v=2026.12.30.8";
+import { beam, portrait } from "./bench.js?v=2026.12.30.8";
+import { asset } from "./deck.js?v=2026.12.30.8";
+import * as HEAD from "./head.js?v=2026.12.30.8";
+import { CARDS, BLANK, cardArt, warm } from "./cards.js?v=2026.12.30.8";
+import { pic } from "./store.js?v=2026.12.30.8";
+import { Street } from "./street.js?v=2026.12.30.8";
+import { pedal, onehole, racks, names, five } from "./walkvis.js?v=2026.12.30.8";
 
 /* 這一張畫的是哪一台年獸 */
 const which = step => BOTS[step && step.bot] || BOTS.duo;
@@ -123,6 +123,24 @@ export const VIS = {
   both(box, c) { const L = c.cuts().filter(Boolean), p = L[0] || cutPart("red", 7), z = .84; box.innerHTML = svg("-20 -52 250 436", `<g>${`<path d="M62 12L105 -26L148 12M105 -26V-50" fill="none" stroke="#a8322a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`}${cardArt(CARDS[0], toPath((L[0] || cutPart("red", 7, true)).loops), L[0] ? deg(p) : 0)}<path d="M62 12L105 -26L148 12" fill="none" stroke="#a8322a" stroke-width="2.6" stroke-linecap="round"/><path d="M105 288V${(316).toFixed(0)}" stroke="#a8322a" stroke-width="2.6"/><g transform="translate(105 ${(316 + p.hang * z).toFixed(1)}) scale(${z}) rotate(${deg(p)})">${two(toPath(p.loops))}</g></g>`); },
   /* 要還的三樣：剪刀、打洞器、蠟筆 */
   tools(box) { box.innerHTML = svg("0 0 196 108", `<image href="${asset("tools.webp")}" width="196" height="108" preserveAspectRatio="none"/>`); },
+  /* 過年會做什麼：先只看得到影子，按一下出來一樣。都是紅色的 */
+  newyear(box, c) {
+    const R = "#c1392d", D = "#8a251c", Y = "#e8b94a", T = (x, y, s, t, f = "#20282b") => word(x, y, s, t, f), strip = x => `<path d="M${x} 20h11v52h-11Z" fill="${R}"/>`;
+    const door = `<path d="M8 12H62V88H8Z" fill="#6b4a35"/><path d="M12 16H58V88H12Z" fill="#8a6247"/><path d="M35 16V88" stroke="#5a3d2b" stroke-width="1.4"/><circle cx="31.500" cy="54" r="1.700" fill="${Y}"/><circle cx="38.500" cy="54" r="1.700" fill="${Y}"/>${strip(-4)}${strip(63)}<path d="M12 1H58V11H12Z" fill="${R}"/>${[..."新年快樂"].map((t, i) => T(20 + i * 10, 9, 8, t)).join("")}${[..."平安"].map((t, i) => T(1.500, 38 + i * 20, 10, t)).join("")}${[..."健康"].map((t, i) => T(68.500, 38 + i * 20, 10, t)).join("")}<path d="M35 22L47 34L35 46L23 34Z" fill="${R}"/>${T(35, 39, 14, "福")}`;
+    const bang = `<path d="M110 0V78" stroke="${Y}" stroke-width="1.400"/>${Array.from({ length: 7 }, (_, i) => [-1, 1].map(s => `<g transform="translate(110 ${8 + i * 10}) rotate(${s * 58})"><rect x="-3.400" y="1" width="6.800" height="14" rx="1.200" fill="${R}"/><path d="M-3.400 3.400h6.800M-3.400 12.600h6.800" stroke="${Y}" stroke-width="1.500"/></g>`).join("")).join("")}<path d="M110 72L113 80L121 77L116.500 84L123 89L114.500 89L112 97L108 89L99 91L104.500 84L98 78L107 80Z" fill="${Y}"/>`;
+    const gift = `<g transform="rotate(7 180 48)"><path d="M156 10H204V86H156Z" fill="${D}" transform="translate(1.500 2)"/><path d="M156 10H204V86H156Z" fill="${R}"/><path d="M156 10H204V24Q180 38 156 24Z" fill="${D}"/><circle cx="180" cy="31" r="5" fill="${Y}"/>${T(180, 68, 26, "福", Y)}</g>`;
+    box.innerHTML = svg("-10 -4 234 116", [[door, 35, "貼春聯"], [bang, 110, "放鞭炮"], [gift, 180, "拿紅包"]].map(([g, x, t], i) => `<g class="ny" data-i="${i}">${g}</g><g class="nyt" data-i="${i}">${T(x, 109, 11, t, "#f3ecdc")}</g>`).join(""));
+    let k = c.n || 0; const set = n => { k = n % 4; for (const g of box.querySelectorAll("[data-i]")) g.classList.toggle("on", +g.dataset.i < k); c.say(k === 3 ? "這三樣，有什麼一樣的地方？" : ""); }; set(k); return n => set(n ?? k + 1);
+  },
+  /* 年獸的故事，四幕：山裡、進村、碰到紅色、逃走。同一隻年獸走來走去 */
+  story(box, c) {
+    const house = (x, s, n) => `<g transform="translate(${x} 0) scale(${s})"><path d="M0 0V-13H16V0Z" fill="#33464f"/><path d="M-2.500 -12.400L8 -20L18.500 -12.400Z" fill="#22323a"/><path class="lampw" d="M10.600 -9.600h3.600v3.600h-3.600Z"/><path d="M3 0V-9.400H8.400V0Z" fill="#6b4a35"/><g class="chun c${n}"><path d="M.800 -9.600h1.700v7.400h-1.700ZM8.900 -9.600h1.200v7.400h-1.200ZM3 -11.600h5.400v1.500h-5.400Z" fill="#d2402f"/><path d="M16.800 -11.500v1.400" stroke="#e8b94a" stroke-width=".300"/><ellipse cx="16.800" cy="-8.400" rx="1.700" ry="1.500" fill="#d2402f"/></g></g>`;
+    box.innerHTML = svg("0 -40 116 46", `<path d="M58 0L74 -23L82 -15L95 -33L116 -10V0Z" fill="#1d2f39"/><path d="M95 -33L90 -26L94.500 -27.500L97 -24.500L101.500 -26Z" fill="#7f97a0"/>${[[8, -35], [22, -30], [37, -36], [52, -29], [66, -35], [108, -34], [80, -31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".350" fill="#8fa3ab"/>`).join("")}<g class="peep"><ellipse cx="92" cy="-14" rx="2" ry="2.200" fill="#f0b64d"/><ellipse cx="98" cy="-14" rx="2" ry="2.200" fill="#f0b64d"/><path d="M92 -15.500v3M98 -15.500v3" stroke="#0c1c22" stroke-width=".900"/></g><path d="M0 0H116V6H0Z" fill="#2b3a42"/>${house(4, .900, 1)}${house(24, 1.050, 0)}<g class="bang">${[[49, -5, 1], [53, -10, .700], [47, -13, .600]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -5L1.300 -1.700L4.800 -2.400L2.300 .200L4.300 3.200L1 2.100L-.600 5L-1.700 1.900L-5 2.500L-2.700 -.200L-4.500 -3L-1.200 -2Z" fill="#f0b64d"/>`).join("")}</g><g class="nian"><g class="step"></g></g>`);
+    side(box.querySelector(".step"), false); const S = ["很久以前，山裡住著一隻年獸。", "過年前一晚，牠跑進村子，大家都躲起來。", "有一家貼了紅春聯，還放鞭炮。牠嚇一大跳！", "牠逃走了！從此過年，家家都貼春聯、放鞭炮。"];
+    let k = c.n || 0; const set = n => { k = n % 4; box.dataset.w = k; c.say(S[k]); }; set(k); return n => set(n ?? k + 1);
+  },
+  /* 今天要做的：組好的樣子，和牠會做的兩件事 */
+  today(box, c, step) { const B = which(step); box.innerHTML = `<div class="tdy"><div>${frame(B.FILM.n - 1, B)}</div><ol>${RULES.map(r => `<li data-r="${r[0]}"><b>${r[1]}</b><span>${r[2]}</span></li>`).join("")}</ol></div>`; },
   face(box) { box.innerHTML = svg("-17 -20 34 33", ""); face(box.firstChild, false); },
   /* 擋年獸的棒子：兩塊同色的 2×4 積木，灰色十字軸從上面插到底。先看怎麼裝，再裝起來，最後三支。照零件的尺寸畫（公釐） */
   wand(box, c) {
@@ -156,7 +174,7 @@ export const VIS = {
   /* 蓋身體：跟孩子電腦上是同一份步驟。大螢幕用立體的，零件一個一個飛進來；手機、還沒載到、畫不出來，就用拍好的 */
   onebyone(box, c, step) {
     const B = which(step), L = B.steps(), N = L.length; let k = (c.n || 0) % N, b = null; const pic = () => { box.innerHTML = frame(k, B); }, tell = () => { const x = L[k]; c.done(k ? `${k}. ${x.h}` : x.h); c.say(c.small ? k ? `第 ${k} 步：${x.h}` : x.h : x.b || x.p); if (c.bag) c.bag(k && x.take ? bag(x.take, 13) : ""); };
-    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.30.7").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; B.mount(b, B.view(B.START)); b.step(L, k, true); }).catch(() => { });
+    pic(); tell(); if (!c.small) import("./brick.js?v=2026.12.30.8").then(({ Brick }) => { if (!c.alive()) return; box.innerHTML = `<div class="solid"></div>`; b = new Brick(box.firstChild); box.bye = () => { b.dispose(); b = null; }; B.mount(b, B.view(B.START)); b.step(L, k, true); }).catch(() => { });
     return n => { const was = k; k = (n ?? k + 1) % N; tell(); b ? b.step(L, k, k !== was + 1) : pic(); };
   },
   /* 連主機：一步一步按。會走路的多一步：先把腳站好。最後一張看牠往哪邊走 */
@@ -205,7 +223,7 @@ export const VIS = {
 const turns = (n, a, b) => Array.from({ length: n }, (_, i) => i % 2 ? b : a);
 export const BEATS = {
   street: ["看整條街"], windows: ["打開第一扇窗", "打開第二扇窗"], twin: ["看答案"], guess: ["打開看", "換摺兩次", "打開看", "換摺三次", "打開看"], apart: ["拆開看", "裝回去"], stack: ["開始疊", "看答案"],
-  become: [...CARDS.map(C => `變成${C.name}`), "全部一起看"], faces: ["打開"], wand: ["裝起來", "看三支"], act: turns(10, "出一題", "看答案"), sixty: ["開始倒數"], feet: turns(9, "讓牠走", "下一題"),
+  become: [...CARDS.map(C => `變成${C.name}`), "全部一起看"], faces: ["打開"], newyear: ["貼春聯", "放鞭炮", "拿紅包"], story: ["牠跑進村子", "碰到紅春聯", "牠逃走了"], wand: ["裝起來", "看三支"], act: turns(10, "出一題", "看答案"), sixty: ["開始倒數"], feet: turns(9, "讓牠走", "下一題"),
   gait: ["看答案", "看年獸走", "看腳尖"], onepin: turns(7, "讓牠走", "下一題"), parts: ["怎麼數孔", "插銷怎麼插"], change: ["照著換", "走 5 圈"],
   onebyone: BOTS.beast.steps().slice(1).map((_, i) => `第 ${i + 1} 步`), hubon: ["按藍牙鍵", "連接主機", "腳站直", "走走看"], "duo.onebyone": BOTS.duo.steps().slice(1).map((_, i) => `第 ${i + 1} 步`), "duo.hubon": ["按藍牙鍵", "連接主機", "兩隻腳站好", "走走看"], "duo.onepin": turns(5, "讓牠走", "下一題"), "paddle.onebyone": BOTS.paddle.steps().slice(1).map((_, i) => `第 ${i + 1} 步`), "paddle.hubon": ["按藍牙鍵", "連接主機", "走三秒"],
   pedal: ["裝前腳", "裝後腳", "裝另一邊"], onehole: turns(5, "看答案", "下一題"), names: ["看膝蓋", "看支點", "看長軌", "看腳"], five: ["走 5 圈"]

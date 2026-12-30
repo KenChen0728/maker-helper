@@ -1,21 +1,21 @@
 /* 換頁和看門。每一頁是哪個檔畫的，看 GO 那一段。 */
-import { FIRE, VERSION } from "./site.js?v=2026.12.30.7";
-import { start, watch, state as store } from "./store.js?v=2026.12.30.7";
-import { theme, themes, coming } from "./courses.js?v=2026.12.30.7";
-import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.30.7";
-import { Edit } from "./edit.js?v=2026.12.30.7";
-import { stage } from "./art.js?v=2026.12.30.7";
-import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.30.7";
-import { Show, Desk } from "./show.js?v=2026.12.30.7";
-import { Make, wide, snap as shoot } from "./make.js?v=2026.12.30.7";
-import { Chase } from "./beast.js?v=2026.12.30.7";
-import { Stroll } from "./stroll.js?v=2026.12.30.7";
-import { Pace } from "./pace.js?v=2026.12.30.7";
-import { Body } from "./body.js?v=2026.12.30.7";
-import { Bot, Kit } from "./bots.js?v=2026.12.30.7";
-import { Lab } from "./walker.js?v=2026.12.30.7";
-import * as K from "./klass.js?v=2026.12.30.7";
-import { leave } from "./leave.js?v=2026.12.30.7";
+import { FIRE, VERSION } from "./site.js?v=2026.12.30.8";
+import { start, watch, state as store } from "./store.js?v=2026.12.30.8";
+import { theme, themes, coming } from "./courses.js?v=2026.12.30.8";
+import { steps, planOf, clock, asks } from "./deck.js?v=2026.12.30.8";
+import { Edit } from "./edit.js?v=2026.12.30.8";
+import { stage } from "./art.js?v=2026.12.30.8";
+import { signed, setSigned, door, knock, home, greet, kind, folder, stale, make, shelve } from "./teacher.js?v=2026.12.30.8";
+import { Show, Desk } from "./show.js?v=2026.12.30.8";
+import { Make, wide, snap as shoot } from "./make.js?v=2026.12.30.8";
+import { Chase } from "./beast.js?v=2026.12.30.8";
+import { Stroll } from "./stroll.js?v=2026.12.30.8";
+import { Pace } from "./pace.js?v=2026.12.30.8";
+import { Body } from "./body.js?v=2026.12.30.8";
+import { Bot, Kit } from "./bots.js?v=2026.12.30.8";
+import { Lab } from "./walker.js?v=2026.12.30.8";
+import * as K from "./klass.js?v=2026.12.30.8";
+import { leave } from "./leave.js?v=2026.12.30.8";
 
 const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), still = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover)");
 const VIEWS = ["door", "home", "kind", "folder", "new", "plan", "edit", "desk", "show", "cover", "papermake", "beastmake", "beastbuild", "beastwalk", "pacewalk", "walker"], PLAY = /cover|papermake|beast|pacewalk|walker/; // PLAY：孩子看的那幾頁
@@ -28,7 +28,7 @@ function route(h) {
   if (h === "home") return ["home", "me", home]; if (h === "new") return ["new", "me", make]; if (h === "desk") return ["desk", "me", () => Desk.enter(), () => Desk.leave()];
   if (h === "screen") return ["show", "big", () => Show.enter(K.now().id, "screen", PLAY.test(prior)), () => Show.leave()];
   if (KIDS[h]) return ["cover", "in", () => cover(h)]; if (h === "papermake" || h === "snowmake") return ["papermake", "in", () => Make.enter(h.slice(0, -4))]; /* 幾台年獸，同一套頁面：duo 兩隻腳走路，beast 四隻腳，paddle 兩隻腳划 */
-  const b = h.match(/^(duo|beast|paddle)(fear|link|make|build|swap|walk)$/); if (b) { const [, id, p] = b, run = { fear: "fear", link: "link", make: "code" }[p], page = P => () => { Bot.use(id); P(); }; if (run) return ["beastmake", "in", page(() => { $("chB").href = "#" + id; Chase.enter(run); }), () => Chase.leave()]; if (p !== "walk") return ["beastbuild", "in", page(() => Body.enter(p)), () => Body.leave()]; const W = id === "paddle" ? Stroll : Pace; return [id === "paddle" ? "beastwalk" : "pacewalk", "in", page(() => W.enter()), () => W.leave()]; }
+  const b = h.match(/^(duo|beast|paddle)(fear|brain|link|make|build|swap|walk)$/); if (b) { const [, id, p] = b, run = { fear: "fear", brain: "brain", link: "link", make: "code" }[p], page = P => () => { Bot.use(id); P(); }; if (run) return ["beastmake", "in", page(() => { $("chB").href = "#" + id; Chase.enter(run); }), () => Chase.leave()]; if (p !== "walk") return ["beastbuild", "in", page(() => Body.enter(p)), () => Body.leave()]; const W = id === "paddle" ? Stroll : Pace; return [id === "paddle" ? "beastwalk" : "pacewalk", "in", page(() => W.enter()), () => W.leave()]; }
   if (h === "walker") return ["walker", "in", () => { const b = $("wmB"), kid = !signed.ok; b.dataset.out = kid ? "‹ 離開" : "‹ 會走的機器"; b.href = kid ? "#door" : "#cmachine"; b.onclick = e => { if (kid && b.textContent === b.dataset.out) leave(e); }; Lab.enter(); }, () => Lab.leave()];
   if (m && m[1] === "k") return ["kind", "me", () => kind(id)];
   if (m && theme(id)) { if (m[1] === "c") return ["folder", "me", n => folder(id, n)]; if (m[1] === "deck") return ["edit", "me", () => Edit.enter(id), () => Edit.leave()]; if (m[1] === "show" && steps(id).length) return ["show", "me", () => Show.enter(id, "home", PLAY.test(prior)), () => Show.leave()]; if (m[1] === "plan" && planOf(id)) return ["plan", "me", () => plan(id)]; }
@@ -36,7 +36,7 @@ function route(h) {
 }
 /* 拿號碼進來的人：號碼還能用，而且只能看自己那一堂 */
 const inside = () => K.pass() ? K.who(K.pass()) : null;
-const may = (who, h) => { if (who === "all") return true; if (who === "me") return signed.ok; const w = inside(); return who === "big" ? !!(w && w.big) : signed.ok || !!w && theme(w.id).kid === h.replace(/(make|walk|build|swap|link|fear)$/, ""); };
+const may = (who, h) => { if (who === "all") return true; if (who === "me") return signed.ok; const w = inside(); return who === "big" ? !!(w && w.big) : signed.ok || !!w && theme(w.id).kid === h.replace(/(make|walk|build|swap|link|fear|brain)$/, ""); };
 /* 第一頁畫好了，載入中的畫面淡掉 */
 const ready = () => { const w = $("wait"); if (w) requestAnimationFrame(() => { w.classList.add("off"); setTimeout(() => w.remove(), 320); }); };
 /* 手機最上面放時間和電池的那一條，顏色跟著這一頁的最上面走（style.css 的 --top） */
@@ -56,6 +56,8 @@ function go(first) {
   if (document.startViewTransition && !still.matches && !(same && view === "kind")) { const v = document.startViewTransition(swap); v.ready.catch(() => { }); v.finished.then(done, done); } else { swap(); done(); }
 }
 addEventListener("hashchange", () => go());
+/* 互動頁是從簡報打開的：簡報筆的下一頁、上一頁照樣有用 */
+addEventListener("keydown", e => { if (!deckAt || !PLAY.test(view) || !/^Page(Down|Up)$/.test(e.key) || view === "beastbuild") return; const b = $(view).querySelector(e.key === "PageDown" ? ".fwd" : ".back"); if (b) { e.preventDefault(); b.click(); } });
 
 const typing = () => { const a = document.activeElement; return !!a && $(view).contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && a.type !== "checkbox"); };
 /* 別的裝置改了什麼：教室關了，孩子和大螢幕就回大門；開著，大螢幕就跟著換頁 */

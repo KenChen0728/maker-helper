@@ -3,19 +3,19 @@
    上課模式＝大螢幕：左邊一張圖，右邊一句話。
    講桌＝老師的手機：看得到大螢幕現在的樣子，下面放大寫著現在可以怎麼說（cue）、這一步最容易錯哪裡（tip）；在這裡換頁、點圖、拍照，大螢幕跟著動。
          下面一排縮圖可以先看別張：那時候只有手機在動，按「大螢幕切到這張」才會真的切過去。 */
-import { VIS, beatsOf, LOOPS } from "./vis.js?v=2026.12.30.7";
-import { theme, kindOf, night, ended, them } from "./courses.js?v=2026.12.30.7";
-import { pane, flat } from "./art.js?v=2026.12.30.7";
-import { readPhoto } from "./photo.js?v=2026.12.30.7";
-import { Scan } from "./scan.js?v=2026.12.30.7";
-import { toPart } from "./part.js?v=2026.12.30.7";
-import { choose } from "./choose.js?v=2026.12.30.7";
-import { qr } from "./qr.js?v=2026.12.30.7";
-import { signed } from "./teacher.js?v=2026.12.30.7";
-import { time, state as store, pic } from "./store.js?v=2026.12.30.7";
-import * as K from "./klass.js?v=2026.12.30.7";
-import { leave } from "./leave.js?v=2026.12.30.7";
-import { deck, reveal, steps, dark, clock, asset, asks, phrase } from "./deck.js?v=2026.12.30.7";
+import { VIS, beatsOf, LOOPS } from "./vis.js?v=2026.12.30.8";
+import { theme, kindOf, night, ended, them } from "./courses.js?v=2026.12.30.8";
+import { pane, flat } from "./art.js?v=2026.12.30.8";
+import { readPhoto } from "./photo.js?v=2026.12.30.8";
+import { Scan } from "./scan.js?v=2026.12.30.8";
+import { toPart } from "./part.js?v=2026.12.30.8";
+import { choose } from "./choose.js?v=2026.12.30.8";
+import { qr } from "./qr.js?v=2026.12.30.8";
+import { signed } from "./teacher.js?v=2026.12.30.8";
+import { time, state as store, pic } from "./store.js?v=2026.12.30.8";
+import * as K from "./klass.js?v=2026.12.30.8";
+import { leave } from "./leave.js?v=2026.12.30.8";
+import { deck, reveal, steps, dark, clock, asset, asks, phrase } from "./deck.js?v=2026.12.30.8";
 
 /* 孩子的號碼用到哪一天 */
 const home = k => { const l = K.lent(k.id); return l ? `用到${night(l.till)}` : ""; };
@@ -29,13 +29,14 @@ function mount(box, step, c) { shut(box); box.className = "vis " + step.show[2];
 const beat = (s, n) => { const B = s && beatsOf(s) || [], pos = B.length ? n % (B.length + 1) : 0; return { B, pos, word: B[pos] || "" }; };
 const dots = ({ B, pos }) => B.length > 6 ? `<li class="txt">${pos}／${B.length}</li>` : B.map((_, i) => `<li${i < pos ? ' class="on"' : ""}></li>`).join("");
 /* 往回退到前一張，要看到放完的樣子；倒數的不要自己又開始數 */
+const d0 = x => x.show[3][0];
 const full = s => s.show[2] === "sixty" ? 0 : beat(s, 0).B.length;
 
 /* ==================== 大螢幕 ==================== */
 export const Show = {
   run: 0, own: null,
   /* who：home＝老師自己的電腦直接放；screen＝基地的大螢幕，輸入號碼進來的。again＝剛剛從這裡打開互動頁，現在回來，停在原本那一張；hop＝在那一頁按了「下一張」，回來就直接換 */
-  enter(id, who, again) { if (!this.ok) this.bind(); this.who = who; this.at = this.tapped = null; const t = theme(id); this.own = again && this.id === id && this.mine || null; this.id = id; if (this.from != null) { this.own = this.fresh(this.from); this.from = null; } const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? leave : null; $("show").className = "v show " + (dark(id) ? "dusk" : "day"); this.wake(); if (this.hop) { this.hop = false; this.go(this.st.i + 1); } this.sync(); if (!this.got && this.S.some(s => s.show[2] === "street")) this.got = setTimeout(() => { for (const f of ["street.webp", "street-lit.webp"]) new Image().src = asset(f); }, 4000); },
+  enter(id, who, again) { if (!this.ok) this.bind(); this.who = who; this.at = this.tapped = null; if (this.id !== id || !again) this.last = null; const t = theme(id); this.own = again && this.id === id && this.mine || null; this.id = id; if (this.from != null) { this.own = this.fresh(this.from); this.from = null; } const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? leave : null; $("show").className = "v show " + (dark(id) ? "dusk" : "day"); this.wake(); if (this.hop) { this.hop = false; this.go(this.st.i + 1); } this.sync(); if (!this.got && this.S.some(s => s.show[2] === "street")) this.got = setTimeout(() => { for (const f of ["street.webp", "street-lit.webp"]) new Image().src = asset(f); }, 4000); },
   leave() { this.run++; shut($("shV")); this.mine = this.own; this.at = null; this.want = ""; clearTimeout(this.nap); },
   /* 滑鼠停著不動，按鈕就先藏起來，像放簡報；動一下就回來。用手指的不藏 */
   wake() { const el = $("show"); el.classList.remove("idle"); clearTimeout(this.nap); if (matchMedia("(hover:hover)").matches) this.nap = setTimeout(() => el.classList.add("idle"), 3500); },
@@ -51,6 +52,7 @@ export const Show = {
   back() { const s = this.st; if (s.i >= 0 && beat(this.S[s.i], s.n).pos) this.change({ n: s.n - 1, open: "" }); else if (s.i > 0) this.go(s.i - 1, true); },
   sync() {
     const s = this.st, S = this.S, t = theme(this.id), i = Math.min(s.i, S.length - 1), x = S[i], at = i < 0 ? "door" : [i, x.k, x.show.slice(0, 3), x.ph, x.sp].join("|"), el = $("show"); if (!S.length) return;
+    const was = this.last; this.last = i; if (x && x.auto && !x.ph && was != null && was < i) { this.at = at; this.tapped = s.n; setTimeout(() => { if ($("show").hidden || Math.min(this.st.i, S.length - 1) !== i) return; this.at = null; location.hash = d0(x); }, 0); return; } // 換到這張就直接打開互動頁；從那一頁回來、往回翻，都不再自己打開
     if (this.at !== at) {
       this.at = at; this.tapped = s.n; const run = ++this.run, d = x && x.show, words = x && (d[0] || d[1]); el.classList.toggle("open", i < 0); const street = !!x && d[2] === "street" && !x.sp, night = dark(this.id) || street; el.classList.toggle("dusk", night); el.classList.toggle("day", !night); for (const [k, on] of Object.entries({ full: street, asks: x && x.wide && !x.ph, only: x && !words && !x.sp, beside: x && x.sp, plain: x && d[2] === "own" && !x.ph })) el.classList.toggle(k, !!on);
       const eg = $("shE"), own = x && x.sp; eg.classList.remove("bagged"); eg.dataset.sp = ""; eg.innerHTML = ""; eg.hidden = !(own || x && x.eg && !x.ph); if (!eg.hidden && !own) eg.innerHTML = `<img src="${asset(x.eg[0])}" alt=""><figcaption>${x.eg[1]}</figcaption>`;
