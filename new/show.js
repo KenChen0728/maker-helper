@@ -3,19 +3,20 @@
    上課模式＝大螢幕：左邊一張圖，右邊一句話。
    講桌＝老師的手機：看得到大螢幕現在的樣子，下面放大寫著現在可以怎麼說（cue）、這一步最容易錯哪裡（tip）；在這裡換頁、點圖、拍照，大螢幕跟著動。
          下面一排縮圖可以先看別張：那時候只有手機在動，按「大螢幕切到這張」才會真的切過去。 */
-import { VIS, beatsOf, LOOPS } from "./vis.js?v=2026.12.30.11";
-import { theme, kindOf, night, ended, them } from "./courses.js?v=2026.12.30.11";
-import { pane, flat } from "./art.js?v=2026.12.30.11";
-import { readPhoto } from "./photo.js?v=2026.12.30.11";
-import { Scan } from "./scan.js?v=2026.12.30.11";
-import { toPart } from "./part.js?v=2026.12.30.11";
-import { choose } from "./choose.js?v=2026.12.30.11";
-import { qr } from "./qr.js?v=2026.12.30.11";
-import { signed } from "./teacher.js?v=2026.12.30.11";
-import { time, state as store, pic } from "./store.js?v=2026.12.30.11";
-import * as K from "./klass.js?v=2026.12.30.11";
-import { leave } from "./leave.js?v=2026.12.30.11";
-import { deck, reveal, steps, dark, clock, asset, asks, phrase } from "./deck.js?v=2026.12.30.11";
+import { VIS, beatsOf, LOOPS } from "./vis.js?v=2026.12.30.12";
+import { theme, kindOf, night, ended, them } from "./courses.js?v=2026.12.30.12";
+import { pane, flat } from "./art.js?v=2026.12.30.12";
+import { readPhoto } from "./photo.js?v=2026.12.30.12";
+import { Scan } from "./scan.js?v=2026.12.30.12";
+import { toPart } from "./part.js?v=2026.12.30.12";
+import { choose } from "./choose.js?v=2026.12.30.12";
+import { share, DECK } from "./share.js?v=2026.12.30.12";
+import { qr } from "./qr.js?v=2026.12.30.12";
+import { signed } from "./teacher.js?v=2026.12.30.12";
+import { time, state as store, pic } from "./store.js?v=2026.12.30.12";
+import * as K from "./klass.js?v=2026.12.30.12";
+import { leave } from "./leave.js?v=2026.12.30.12";
+import { deck, reveal, steps, dark, clock, asset, asks, phrase } from "./deck.js?v=2026.12.30.12";
 
 /* 孩子的號碼用到哪一天 */
 const home = k => { const l = K.lent(k.id); return l ? `用到${night(l.till)}` : ""; };
@@ -36,7 +37,7 @@ const full = s => s.show[2] === "sixty" ? 0 : beat(s, 0).B.length;
 export const Show = {
   run: 0, own: null,
   /* who：home＝老師自己的電腦直接放；screen＝基地的大螢幕，輸入號碼進來的。again＝剛剛從這裡打開互動頁，現在回來，停在原本那一張；hop＝在那一頁按了「下一張」，回來就直接換 */
-  enter(id, who, again) { if (!this.ok) this.bind(); this.who = who; this.at = this.tapped = null; if (this.id !== id || !again) this.last = null; const t = theme(id); this.own = again && this.id === id && this.mine || null; this.id = id; if (this.from != null) { this.own = this.fresh(this.from); this.from = null; } const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? leave : null; $("show").className = "v show " + (dark(id) ? "dusk" : "day"); this.wake(); if (this.hop) { this.hop = false; this.go(this.st.i + 1); } this.sync(); if (!this.got && this.S.some(s => s.show[2] === "street")) this.got = setTimeout(() => { for (const f of ["street.webp", "street-lit.webp"]) new Image().src = asset(f); }, 4000); },
+  enter(id, who, again) { if (!this.ok) this.bind(); this.who = who; this.at = this.tapped = null; if (this.id !== id || !again) this.last = null; const t = theme(id); this.own = again && this.id === id && this.mine || null; this.id = id; if (this.from != null) { this.own = this.fresh(this.from); this.from = null; } const b = $("shB"); const out = who === "screen"; b.textContent = out ? "‹ 離開" : "‹ " + t.name; b.href = !out ? "#c" + id : signed.ok ? "#home" : "#door"; b.onclick = out ? leave : null; $("shS").hidden = out || !signed.ok; $("show").className = "v show " + (dark(id) ? "dusk" : "day"); this.wake(); if (this.hop) { this.hop = false; this.go(this.st.i + 1); } this.sync(); if (!this.got && this.S.some(s => s.show[2] === "street")) this.got = setTimeout(() => { for (const f of ["street.webp", "street-lit.webp"]) new Image().src = asset(f); }, 4000); },
   leave() { this.run++; shut($("shV")); this.mine = this.own; this.at = null; this.want = ""; clearTimeout(this.nap); },
   /* 滑鼠停著不動，按鈕就先藏起來，像放簡報；動一下就回來。用手指的不藏 */
   wake() { const el = $("show"); el.classList.remove("idle"); clearTimeout(this.nap); if (matchMedia("(hover:hover)").matches) this.nap = setTimeout(() => el.classList.add("idle"), 3500); },
@@ -74,7 +75,7 @@ export const Show = {
   file() { const n = K.cuts().filter(Boolean).length, s = this.S[this.st.i], b = $("shF"); b.hidden = !n || !s; if (!b.hidden && !b.busy) b.textContent = `下載列印檔，${n} 片`; },
   tap() { if (this.vis.tap) this.change({ n: this.st.n + 1 }); },
   bind() {
-    this.ok = 1; addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !$("show").hidden) this.wake(); }); $("shF").addEventListener("click", async () => { const b = $("shF"); if (b.busy) return; b.busy = true; const ok = await choose(K.cuts().filter(Boolean)); if (ok) b.textContent = "存好了"; setTimeout(() => { b.busy = false; this.file(); }, ok ? 4000 : 0); }); $("shNext").addEventListener("click", () => this.next()); $("shPrev").addEventListener("click", () => this.back()); $("shV").addEventListener("click", () => this.tap()); $("shR").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) this.go(+b.dataset.j); });
+    this.ok = 1; addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !$("show").hidden) this.wake(); }); $("shS").addEventListener("click", () => share("show" + this.id, "「" + theme(this.id).name + "」簡報", DECK)); $("shF").addEventListener("click", async () => { const b = $("shF"); if (b.busy) return; b.busy = true; const ok = await choose(K.cuts().filter(Boolean)); if (ok) b.textContent = "存好了"; setTimeout(() => { b.busy = false; this.file(); }, ok ? 4000 : 0); }); $("shNext").addEventListener("click", () => this.next()); $("shPrev").addEventListener("click", () => this.back()); $("shV").addEventListener("click", () => this.tap()); $("shR").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) this.go(+b.dataset.j); });
     addEventListener("keydown", e => { if ($("show").hidden) return; const k = e.key; if (["ArrowRight", "ArrowDown", "PageDown"].includes(k) || (/^( |Enter)$/.test(k) && !/BUTTON|A/.test(e.target.tagName))) { e.preventDefault(); const s = this.st; if (s.i < this.S.length - 1 || beat(this.S[s.i], s.n).word) this.next(); } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(k)) { e.preventDefault(); this.back(); } else if (k === "Escape" && this.who !== "screen") location.hash = "c" + this.id; });
   }
 };
