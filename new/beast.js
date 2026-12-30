@@ -3,14 +3,14 @@
    link 連上主機（#beastlink）：照三步打開、連上，看零件找齊了沒；會走路的先把腳站好，讓電腦記住馬達現在幾度，左右才對得齊；再走走看，走反了就換過來
    code 改程式（#beastmake）：積木已經拼好，只能改數字和白色的格子。沒連主機，就用螢幕上的年獸試；連上了，按一下就傳進去，牠在想哪一塊，那一塊就亮
    主機的線在 link.js，換到「換一孔」那一頁也不用再連。 */
-import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.30.3";
-import { HUES, ACTS } from "./spike.js?v=2026.12.30.3";
-import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.30.3";
-import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.30.3";
-import { zero } from "./march.js?v=2026.12.30.3";
-import { still } from "./body.js?v=2026.12.30.3";
-import { treading } from "./stroll.js?v=2026.12.30.3";
-import { trot } from "./pace.js?v=2026.12.30.3";
+import { Stage, TOOLS, hand } from "./nian.js?v=2026.12.30.4";
+import { HUES, ACTS } from "./spike.js?v=2026.12.30.4";
+import { Line, WIRE, AIR, LINK } from "./link.js?v=2026.12.30.4";
+import { Bot, Kit, upright, square, slant } from "./bots.js?v=2026.12.30.4";
+import { zero } from "./march.js?v=2026.12.30.4";
+import { still } from "./body.js?v=2026.12.30.4";
+import { treading } from "./stroll.js?v=2026.12.30.4";
+import { trot } from "./pace.js?v=2026.12.30.4";
 
 const $ = id => document.getElementById(id);
 /* 只有眼睛（顏色感測器）的時候怎麼說；裝了耳朵（距離感測器），說法不一樣 */
@@ -161,10 +161,10 @@ export const Chase = {
       if (h.running) return this.zeroing === "probe" ? set("正在量", "走 4 圈，自己會停。先不要碰牠。", "停", "") : set(T.watch, "有眼睛那一頭是前面。", "停", ""); if (this.asked) return set(...T.ask, T.good, FLIP); if (this.crook) return set(...this.crooked(), T.next, "再走一次"); if (Kit.s.went) return set("連好了", low || T.fine, T.next, "再走一次");
       return set(p.nose == null ? "馬達找到了，眼睛還沒" : "都找到了", low || (B.aim ? "放在地上，讓牠走 3 圈，自己會停。" : "把牠放在地上，讓牠走三秒。"), T.go, B.aim ? B.stand[4] : "離線");
     }
-    const g = this.game; $("liG").hidden = !(this.B.match && this.top && !h.running && p.nose != null && !g); if (g && h.running) { const s = g.end ? Math.max(0, Math.ceil((g.end - performance.now()) / 1000)) : 60, H = HUES[this.s.hue][0]; return g.k < 0 ? set("準備", "牠先歸零，叫一聲就開始。", "停", "") : set(`現在怕${H}`, now === "flee" ? "趕走了！嗶一聲就會換顏色，先把紙拿開。" : now === "rush" ? `拿錯了，牠衝過來了！快換${H}的紙。` : `快拿${H}的紙，擋在牠的眼睛前面。還有 ${s} 秒。`, "停", ""); }
+    const g = this.game; $("liG").hidden = !(this.B.match && this.top && !h.running && p.nose != null && !g); if (g && h.running) { const s = g.end ? Math.max(0, Math.ceil((g.end - performance.now()) / 1000)) : 60, H = HUES[this.s.hue][0]; return g.k < 0 ? set("準備", "牠先歸零，叫一聲就開始。", "停", "") : set(`現在怕${H}`, now === "flee" ? "趕走了！嗶一聲就會換顏色，先把棒子拿開。" : now === "rush" ? `拿錯了，牠衝過來了！快換${H}。` : `快拿${H}，擋在牠的眼睛前面。還有 ${s} 秒。`, "停", ""); }
     if (this.rung && !h.running) return set("時間到", "看牠停在哪裡。離村子最近的那一隻贏。", "送給年獸", "離線");
     if (p.nose == null) return set("還沒找到眼睛", "顏色感測器的線插緊一點，要插到底。", "", "離線");
-    if (h.running && now) return set(now === "go" ? this.s.eye ? "看到東西，往前衝" : "一直往前走" : now === "wait" ? "什麼都沒有，停下來" : `碰到${HUES[this.s.hue][0]}，${ACTS[this.s.act][0]}`, this.changed ? "改過了，要再送一次牠才知道。" : now === "go" ? `拿${HUES[this.s.hue][0]}的紙，擋在牠的眼睛前面。` : `連著「${h.name}」。`, this.changed ? "再送一次" : "停", this.changed ? "停" : Kit.s.went ? "" : FLIP);
+    if (h.running && now) return set(now === "go" ? this.s.eye ? "看到東西，往前衝" : "一直往前走" : now === "wait" ? "什麼都沒有，停下來" : `碰到${HUES[this.s.hue][0]}，${ACTS[this.s.act][0]}`, this.changed ? "改過了，要再送一次牠才知道。" : now === "go" ? `拿${HUES[this.s.hue][0]}，擋在牠的眼睛前面。` : `連著「${h.name}」。`, this.changed ? "再送一次" : "停", this.changed ? "停" : Kit.s.went ? "" : FLIP);
     if (h.running) return set("送過去了", "看牠怎麼走。", "停", ""); set("積木拼好了", low || "白色的格子都可以改，改好再送過去。", "送給年獸", "離線");
   },
   async press() {
