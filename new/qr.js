@@ -1,5 +1,5 @@
 /* 把網址加上 #名字 變成 QR code。在 Claude 裡看不到自己的網址，所以樣張寫死；放到自己的網站就用當下的網址。 */
-import { encode } from "./uqr.js?v=2026.12.30.12";
+import { encode } from "./uqr.js?v=2026.12.31.1";
 const SITE = window.claude || !/github\.io$/.test(location.hostname) ? "https://claude.ai/artifact/WeBmC6sPqdNomBsgC3Ut3p" : location.origin + location.pathname;
 export const link = hash => SITE + "#" + hash;
 /* 要傳給別人的：LINE 看到這個參數，會用平常的瀏覽器打開，才能登入、才能加到主畫面 */
